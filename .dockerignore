@@ -1,0 +1,15 @@
+# Docker 이미지에서 제외할 파일
+.git
+.next
+node_modules
+logs
+memory
+sessions
+tasks
+test-results
+playwright-report
+_legacy
+artifacts
+*.swp
+*.swo
+.DS_Store
