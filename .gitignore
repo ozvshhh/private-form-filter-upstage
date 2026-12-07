@@ -1,0 +1,33 @@
+\documentclass
+
+# 의존성
+node_modules
+.next
+.tsbuildinfo
+
+# 환경
+.env
+.env.local
+.env*.local
+
+# 빌드·로그
+artifacts
+logs
+memory
+sessions
+tasks
+test-results
+playwright-report
+e2e
+
+# Legacy
+_legacy
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# 실제 개인정보가 적힌 작성본 — 절대 커밋 금지 (D-33)
+data/*.hwp
+data/answer/
