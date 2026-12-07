@@ -1,0 +1,360 @@
+{
+  "_comment": "칸 추출 평가용 정답 (D-34). data/test의 빈 양식과 작성본을 셀 단위로 비교해 만든 칸 목록이다. 값은 넣지 않는다. 칸 이름은 공백·기호를 빼고 비교한다. optional=true는 찾지 못해도 감점하지 않는다. notFields는 칸으로 뽑으면 오답이다.",
+  "forms": [
+    {
+      "file": "data/test/01_출장신청서_SUMTECH.hwpx",
+      "fields": [
+        {
+          "name": "소속(과제명)",
+          "valueType": "text"
+        },
+        {
+          "name": "학과명",
+          "valueType": "text"
+        },
+        {
+          "name": "성명(학번)",
+          "valueType": "text",
+          "note": "한 셀에 이름과 (학번)이 함께 들어가는 칸"
+        },
+        {
+          "name": "출장 일자",
+          "valueType": "text"
+        },
+        {
+          "name": "출장지",
+          "valueType": "text"
+        },
+        {
+          "name": "경유지",
+          "valueType": "text"
+        },
+        {
+          "name": "기관명(학회)",
+          "valueType": "text"
+        },
+        {
+          "name": "출장 목적",
+          "valueType": "text",
+          "note": "서술형. '○ 목적 :', '○ 일시 :', '○ 장소 :' 줄이 있는 셀"
+        },
+        {
+          "name": "신청일",
+          "valueType": "date",
+          "note": "'년 월 일' 형식"
+        },
+        {
+          "name": "신청인",
+          "valueType": "text",
+          "note": "문단 안 '신청인 :' 뒤"
+        },
+        {
+          "name": "신청인 서명",
+          "valueType": "image",
+          "optional": true
+        }
+      ],
+      "notFields": [
+        "연구책임자"
+      ]
+    },
+    {
+      "file": "data/test/02_프로그램지원신청서_SUMTECH.hwpx",
+      "fields": [
+        {
+          "name": "성명",
+          "valueType": "text"
+        },
+        {
+          "name": "소속(학과)",
+          "valueType": "text"
+        },
+        {
+          "name": "학번",
+          "valueType": "text"
+        },
+        {
+          "name": "학년",
+          "valueType": "text"
+        },
+        {
+          "name": "휴대전화번호",
+          "valueType": "text"
+        },
+        {
+          "name": "이메일",
+          "valueType": "text"
+        },
+        {
+          "name": "프로그램명",
+          "valueType": "text"
+        },
+        {
+          "name": "주최/주관기관",
+          "valueType": "text"
+        },
+        {
+          "name": "대회명",
+          "valueType": "text"
+        },
+        {
+          "name": "주최",
+          "valueType": "text",
+          "note": "셀 안 '-주최:' 뒤"
+        },
+        {
+          "name": "주관",
+          "valueType": "text",
+          "note": "셀 안 '-주관:' 뒤"
+        },
+        {
+          "name": "대회일자",
+          "valueType": "text"
+        },
+        {
+          "name": "장소",
+          "valueType": "text"
+        },
+        {
+          "name": "신청 프로그램명",
+          "valueType": "text",
+          "note": "문장 속 「」 안",
+          "optional": true
+        },
+        {
+          "name": "신청일",
+          "valueType": "date",
+          "note": "'년 월 일' 형식"
+        },
+        {
+          "name": "신청자 서명",
+          "valueType": "image",
+          "optional": true
+        },
+        {
+          "name": "경진대회 규모 및 성격",
+          "valueType": "text",
+          "note": "서술형 (2쪽)"
+        },
+        {
+          "name": "참가 세부 일정",
+          "valueType": "text",
+          "note": "서술형 (2쪽)"
+        }
+      ],
+      "notFields": [
+        "관리번호",
+        "확인자"
+      ]
+    },
+    {
+      "file": "data/test/03_결과보고서_SUMTECH.hwpx",
+      "fields": [
+        {
+          "name": "성명",
+          "valueType": "text"
+        },
+        {
+          "name": "소속(학과)",
+          "valueType": "text"
+        },
+        {
+          "name": "학번",
+          "valueType": "text"
+        },
+        {
+          "name": "학년",
+          "valueType": "text"
+        },
+        {
+          "name": "휴대전화번호",
+          "valueType": "text"
+        },
+        {
+          "name": "이메일",
+          "valueType": "text"
+        },
+        {
+          "name": "프로그램명",
+          "valueType": "text"
+        },
+        {
+          "name": "주최/주관기관",
+          "valueType": "text"
+        },
+        {
+          "name": "대회명",
+          "valueType": "text"
+        },
+        {
+          "name": "주최",
+          "valueType": "text"
+        },
+        {
+          "name": "주관",
+          "valueType": "text"
+        },
+        {
+          "name": "대회일자",
+          "valueType": "text"
+        },
+        {
+          "name": "참가일자",
+          "valueType": "text"
+        },
+        {
+          "name": "장소",
+          "valueType": "text"
+        },
+        {
+          "name": "활동 결과 보고서",
+          "valueType": "text",
+          "note": "서술형"
+        },
+        {
+          "name": "활동 사진",
+          "valueType": "image",
+          "optional": true
+        },
+        {
+          "name": "작성일",
+          "valueType": "date",
+          "optional": true
+        }
+      ],
+      "notFields": [
+        "관리번호"
+      ]
+    },
+    {
+      "file": "data/test/05_영수증증빙.hwpx",
+      "fields": [
+        {
+          "name": "성명",
+          "valueType": "text",
+          "note": "문단 안 '성명 :' 뒤 (표가 아님)"
+        },
+        {
+          "name": "학번",
+          "valueType": "text",
+          "note": "문단 안 '학번 :' 뒤 (표가 아님)"
+        },
+        {
+          "name": "증빙 서류(영수증 등)",
+          "valueType": "image"
+        }
+      ],
+      "notFields": []
+    },
+    {
+      "file": "data/test/06_개인정보동의서.hwpx",
+      "fields": [
+        {
+          "name": "소속부서(학과)",
+          "valueType": "text"
+        },
+        {
+          "name": "성명",
+          "valueType": "text"
+        },
+        {
+          "name": "학년",
+          "valueType": "text"
+        },
+        {
+          "name": "주민등록번호",
+          "valueType": "text",
+          "note": "뒷자리 첫 번째까지만"
+        },
+        {
+          "name": "개인정보 수집 및 이용에 대한 동의",
+          "valueType": "check"
+        },
+        {
+          "name": "고유식별정보 처리동의",
+          "valueType": "check"
+        },
+        {
+          "name": "개인정보의 제3자 제공에 대한 동의",
+          "valueType": "check"
+        },
+        {
+          "name": "개인정보 이용 동의(자필서명)",
+          "valueType": "image"
+        },
+        {
+          "name": "작성일",
+          "valueType": "date",
+          "note": "'년 월 일' 형식"
+        }
+      ],
+      "notFields": [
+        "주관기관명",
+        "기관장"
+      ]
+    },
+    {
+      "file": "data/test/07_sample_form.docx",
+      "_comment": "scripts/make-sample-docx.ts로 만든 시험용 DOCX",
+      "fields": [
+        {
+          "name": "성명",
+          "valueType": "text"
+        },
+        {
+          "name": "소속(학과)",
+          "valueType": "text"
+        },
+        {
+          "name": "학번",
+          "valueType": "text"
+        },
+        {
+          "name": "학년",
+          "valueType": "text"
+        },
+        {
+          "name": "휴대전화번호",
+          "valueType": "text"
+        },
+        {
+          "name": "이메일",
+          "valueType": "text"
+        },
+        {
+          "name": "대회명",
+          "valueType": "text"
+        },
+        {
+          "name": "주최",
+          "valueType": "text"
+        },
+        {
+          "name": "주관",
+          "valueType": "text"
+        },
+        {
+          "name": "대회일자",
+          "valueType": "text"
+        },
+        {
+          "name": "개인정보 수집 동의",
+          "valueType": "check"
+        },
+        {
+          "name": "신청자 서명",
+          "valueType": "image"
+        },
+        {
+          "name": "작성일",
+          "valueType": "date"
+        },
+        {
+          "name": "신청자",
+          "valueType": "text"
+        }
+      ],
+      "notFields": []
+    }
+  ]
+}
