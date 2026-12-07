@@ -1,0 +1,28 @@
+{
+  "_comment": "체험하기용 가상 프로필 (D-33). 실제 사람의 정보가 아니다. 메모리에서만 쓰고 localStorage/IndexedDB에 저장하지 않는다.",
+  "files": [
+    "/demo/02_program_application.hwpx",
+    "/demo/03_result_report.hwpx",
+    "/demo/06_privacy_consent.hwpx"
+  ],
+  "profile": [
+    { "key": "이름", "type": "text", "values": [{ "id": "v-name", "text": "홍길동" }] },
+    { "key": "학번", "type": "text", "values": [{ "id": "v-sid", "text": "20231234" }] },
+    { "key": "학과", "type": "text", "values": [{ "id": "v-dept", "text": "컴퓨터공학과" }] },
+    { "key": "학부", "type": "text", "values": [{ "id": "v-school", "text": "공과대학" }] },
+    { "key": "휴대폰 번호", "type": "text", "values": [{ "id": "v-phone", "text": "010-0000-0000" }] },
+    {
+      "key": "이메일",
+      "type": "text",
+      "values": [
+        { "id": "v-mail-1", "text": "hong@univ.example.ac.kr" },
+        { "id": "v-mail-2", "text": "gildong@example.com" }
+      ]
+    },
+    { "key": "대회명", "type": "text", "values": [{ "id": "v-contest", "text": "SUMTECH Hackathon 2026" }] },
+    { "key": "대회일자", "type": "text", "values": [{ "id": "v-contest-date", "text": "2026.10.29.(목) ~ 2026.10.30.(금)" }] },
+    { "key": "장소", "type": "text", "values": [{ "id": "v-place", "text": "조선대학교 / 광주창조경제혁신센터" }] },
+    { "key": "서명", "type": "image", "values": [{ "id": "v-sign", "image": "/demo/signature.png" }] },
+    { "key": "통장사본", "type": "image", "values": [{ "id": "v-bank", "image": "/demo/bankbook.png" }] }
+  ]
+}
