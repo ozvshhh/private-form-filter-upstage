@@ -1,0 +1,87 @@
+:root {
+  --color-bg: #F9FAFB;
+  --color-canvas: #F2F4F6;
+  --color-border: #E5E8EB;
+  --color-text: #191F28;
+  --color-text-sub: #6B7684;
+  --color-text-faint: #8B95A1;
+  --color-primary: #3182F6;
+  --color-primary-hover: #1B64DA;
+  --color-primary-press: #1957C2;
+  --color-primary-soft: #E8F3FF;
+  --color-auto-bg: #F2F4F6;
+  --color-needs-bg: #FFF6E5;
+  --color-needs-dot: #FF9F0A;
+  --color-manual-bg: #FFEFF0;
+  --color-manual-dot: #F04452;
+  --color-done-bg: #E7F8F0;
+  --color-done-dot: #03B26C;
+  --color-dark: #191F28;
+  --color-glass: rgba(255, 255, 255, 0.78);
+  --color-scrim: rgba(0, 19, 43, 0.4);
+  --color-doc-line: #D9DEE4;
+  --color-hairline: rgba(0, 23, 51, 0.08);
+
+  --text-display: 52px/1.22 750 -0.03em;
+  --text-h3: 18px/1.4 700 -0.02em;
+  --text-lg: 16px 700 -0.02em;
+  --text-body: 15px/1.7 400;
+  --text-sm: 14px/1.55 400;
+  --text-caption: 13px/1.6 400;
+  --text-micro: 12px 500;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-paper: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-focus: 0 0 0 3px rgba(49, 130, 246, 0.3);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: 'Pretendard', -apple-system, system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D6DB; border-radius: 6px; border: 4px solid transparent; }
+::-webkit-scrollbar-thumb:hover { background: #B0B8C1; }
