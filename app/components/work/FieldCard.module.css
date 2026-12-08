@@ -284,7 +284,7 @@
   white-space: nowrap;
 }
 
-/* 이미지 위치 조정 */
+/* 이미지 위치 조정 - 토글 */
 .imagePositionRow {
   display: flex;
   align-items: center;
@@ -315,48 +315,33 @@
   cursor: pointer;
 }
 
-.imagePositionInputs {
+/* 이미지 위치 조정 - 슬라이더 */
+.imagePositionSliderGroup {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   margin-left: auto;
 }
 
-.imagePositionInputGroup {
+.imagePositionSliderRow {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
-.imagePositionLabel {
+.imagePositionSlider {
+  flex: 1;
+  height: 24px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.imagePositionValue {
   font-size: 12px;
-  font-weight: 500;
   color: var(--color-text-sub);
   white-space: nowrap;
-}
-
-.imagePositionInput {
-  width: 72px;
-  padding: 6px 8px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  color: var(--color-text);
+  min-width: 48px;
   text-align: right;
-  box-sizing: border-box;
-}
-
-.imagePositionInput:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-soft);
-}
-
-.imagePositionUnit {
-  font-size: 12px;
-  color: var(--color-text-faint);
-  white-space: nowrap;
 }
 
 /* 입력 섹션 */

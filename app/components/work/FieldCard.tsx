@@ -324,41 +324,43 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                 </label>
                 {field.value?.imageX != null && field.value?.imageY != null && (
                   <div className={styles.imagePositionInputs}>
-                    <div className={styles.imagePositionInputGroup}>
-                      <label className={styles.imagePositionLabel}>X</label>
-                      <input
-                        type="number"
-                        className={styles.imagePositionInput}
-                        min={0}
-                        step={1}
-                        value={field.value?.imageX ?? 0}
-                        onChange={(e) => {
-                          const n = Number(e.target.value);
-                          const x = Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
-                          updateField(field.id, {
-                            value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: x, imageY: field.value?.imageY ?? 0 },
-                          });
-                        }}
-                      />
-                      <span className={styles.imagePositionUnit}>px</span>
-                    </div>
-                    <div className={styles.imagePositionInputGroup}>
-                      <label className={styles.imagePositionLabel}>Y</label>
-                      <input
-                        type="number"
-                        className={styles.imagePositionInput}
-                        min={0}
-                        step={1}
-                        value={field.value?.imageY ?? 0}
-                        onChange={(e) => {
-                          const n = Number(e.target.value);
-                          const y = Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
-                          updateField(field.id, {
-                            value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: field.value?.imageX ?? 0, imageY: y },
-                          });
-                        }}
-                      />
-                      <span className={styles.imagePositionUnit}>px</span>
+                    <div className={styles.imagePositionSliderGroup}>
+                      <div className={styles.imagePositionSliderRow}>
+                        <label className={styles.imagePositionLabel}>X</label>
+                        <input
+                          type="range"
+                          className={styles.imagePositionSlider}
+                          min={0}
+                          max={1200}
+                          step={1}
+                          value={field.value?.imageX ?? 0}
+                          onChange={(e) => {
+                            const x = Number(e.target.value);
+                            updateField(field.id, {
+                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: x, imageY: field.value?.imageY ?? 0 },
+                            });
+                          }}
+                        />
+                        <span className={styles.imagePositionValue}>{field.value?.imageX ?? 0}px</span>
+                      </div>
+                      <div className={styles.imagePositionSliderRow}>
+                        <label className={styles.imagePositionLabel}>Y</label>
+                        <input
+                          type="range"
+                          className={styles.imagePositionSlider}
+                          min={0}
+                          max={800}
+                          step={1}
+                          value={field.value?.imageY ?? 0}
+                          onChange={(e) => {
+                            const y = Number(e.target.value);
+                            updateField(field.id, {
+                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: field.value?.imageX ?? 0, imageY: y },
+                            });
+                          }}
+                        />
+                        <span className={styles.imagePositionValue}>{field.value?.imageY ?? 0}px</span>
+                      </div>
                     </div>
                   </div>
                 )}
