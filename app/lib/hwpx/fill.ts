@@ -254,6 +254,24 @@ export async function fillHwpx(
       }
 
       const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
+
+      // 위치 조정 옵션이 켜져 있으면 페이지 기준 절대 좌표로 배치
+      if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
+        // px → HWPUNIT 변환 (1px = 75 HWPUNIT)
+        const xHwp = Math.round(v.imageX * PX);
+        const yHwp = Math.round(v.imageY * PX);
+        // offset은 0,0으로 두고 pos에서 PAGE 기준 오프셋 지정
+        pic.querySelector('hp:offset')!.setAttribute('x', '0');
+        pic.querySelector('hp:offset')!.setAttribute('y', '0');
+        const pos = pic.querySelector('hp:pos')!;
+        pos.setAttribute('vertRelTo', 'PAGE');
+        pos.setAttribute('horzRelTo', 'PAGE');
+        pos.setAttribute('vertOffset', String(yHwp));
+        pos.setAttribute('horzOffset', String(xHwp));
+        pos.setAttribute('vertAlign', 'TOP');
+        pos.setAttribute('horzAlign', 'LEFT');
+      }
+
       c.run.appendChild(pic);
       c.p.setAttribute('paraPrIDRef', header.centered(c.p.getAttribute('paraPrIDRef') || '0'));
       continue;
