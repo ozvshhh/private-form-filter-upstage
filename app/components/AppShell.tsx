@@ -63,14 +63,6 @@ function ShellContent({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('beforeunload', handler);
   }, [files, activeFileId, modal]);
 
-  // /work에서 파일이 없으면 /로 리다이렉트
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (window.location.pathname === '/work' && !files.some((f) => f.stage === 'converting' || f.stage === 'ready')) {
-      window.history.replaceState(null, '', '/');
-    }
-  }, [files]);
-
   // ── 공통: pendingUploads 처리 함수 ──────────────────────────
   const processPendingUploads = useCallback(() => {
     console.log('[processPendingUploads] start, count:', pendingUploads.length);
