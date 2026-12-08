@@ -374,6 +374,29 @@ export default function DocumentViewer() {
     }
   }, [fields]);
 
+  const imageFieldsWithPosition = useMemo(() => {
+    return fields.filter(
+      (f) => f.valueType === 'image' && f.value?.imageId && f.value?.imageX != null && f.value?.imageY != null
+    );
+  }, [fields]);
+
+  // 이미지 위치 미리보기 오버레이 이미지 URL
+  const [positionImageUrls, setPositionImageUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const urls: Record<string, string> = {};
+    for (const f of imageFieldsWithPosition) {
+      const imageId = f.value?.imageId!;
+      if (!urls[imageId]) {
+        imageUrl(imageId).then((url) => {
+          if (url) {
+            urls[imageId] = url;
+            setPositionImageUrls((prev) => ({ ...prev, [imageId]: url }));
+          }
+        });
+      }
+    }
+  }, [imageFieldsWithPosition]);
+
   const html = doc && Object.keys(doc.cells).length > 0
     ? renderDoc(doc, fieldMap, selectedFieldId, imageUrls)
     : null;
@@ -522,6 +545,38 @@ export default function DocumentViewer() {
           />
         )}
       </div>
+
+      {/* 이미지 위치 미리보기 오버레이 */}
+      {imageFieldsWithPosition.length > 0 && positionImageUrls && (
+        <div className={styles.imageOverlay}>
+          {imageFieldsWithPosition.map((f) => {
+            const imageId = f.value?.imageId!;
+            const url = positionImageUrls[imageId];
+            if (!url) return null;
+            const x = f.value?.imageX ?? 0;
+            const y = f.value?.imageY ?? 0;
+            const w = f.value?.imageWidth;
+            const style: React.CSSProperties = {
+              position: 'absolute',
+              left: `${x}px`,
+              top: `${y}px`,
+              maxWidth: w ? `${w}px` : '120px',
+              maxHeight: w ? 'auto' : '120px',
+              width: w ? 'auto' : 'auto',
+              height: w ? 'auto' : 'auto',
+            };
+            return (
+              <img
+                key={f.id}
+                src={url}
+                alt={f.name}
+                className={styles.imageOverlayImg}
+                style={style}
+              />
+            );
+          })}
+        </div>
+      )}
 
       {/* HTML 렌더링용 전역 스타일 (CSS Module 해시는 dangerouslySetInnerHTML에 적용 안 됨) */}
       <style>{`
