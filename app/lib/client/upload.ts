@@ -57,6 +57,7 @@ export async function extractFields(doc: Awaited<ReturnType<typeof parseForm>>):
       { cells: input },
       EXTRACT_TIMEOUT,
     );
+    console.log('[extract-fields] API 응답:', JSON.stringify(result.fields, null, 2));
 
     let fields = normalizeFields(doc, result.fields || []);
     fields = supplementFields(doc, fields);

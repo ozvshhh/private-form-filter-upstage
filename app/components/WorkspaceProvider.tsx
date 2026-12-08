@@ -55,7 +55,7 @@ interface WorkspaceContextValue {
 
   // 칸
   fields: FormField[];
-  setFields: (fields: FormField[]) => void;
+  setFields: (fields: FormField[] | ((prev: FormField[]) => FormField[])) => void;
   updateField: (id: string, patch: Partial<FormField>) => void;
   excludeField: (id: string) => void;
   restoreField: (id: string, field: FormField) => void;
@@ -96,6 +96,12 @@ interface WorkspaceContextValue {
   // 칸 선택
   selectedFieldId: string | null;
   setSelectedFieldId: (id: string | null) => void;
+
+  // 셀 선택 모드 (이미지 배치용 셀 지정)
+  selectingCellMode: boolean;
+  selectedCellId: string | null;
+  setSelectingCellMode: (v: boolean) => void;
+  setSelectedCellId: (id: string | null) => void;
 
   // 파일 처리
   processUploads: (pendingFromCaller?: PendingUpload[]) => Promise<void>;
@@ -369,6 +375,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // 칸 선택
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
 
+  // 셀 선택 모드 (이미지 배치용 셀 지정)
+  const [selectingCellMode, setSelectingCellMode] = useState(false);
+  const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
+
   // ── IndexedDB 초기 로드 (새로고침 후 복원) ──────────────────
   useEffect(() => {
     const loadFromStorage = async () => {
@@ -497,6 +507,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       ).then(({ fields, data, doc }) => {
         const format = p.format === 'hwp' ? 'hwpx' : p.format;
         updateFile(fileId, { fields, data, doc, format });
+        // WorkspaceProvider fields 상태에도 반영 (편집보기·칸목록 표시용)
+        setFields(fields);
 
         // IndexedDB에 파일 저장 (data → Blob)
         if (data) {
@@ -573,6 +585,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setIsUploading,
         selectedFieldId,
         setSelectedFieldId,
+        selectingCellMode,
+        setSelectingCellMode,
+        selectedCellId,
+        setSelectedCellId,
         processUploads,
       }}
     >

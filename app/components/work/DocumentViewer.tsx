@@ -324,7 +324,7 @@ function renderDoc(
 // ── 컴포넌트 ──────────────────────────────────────────────────────────────
 
 export default function DocumentViewer() {
-  const { files, activeFileId, fields, selectedFieldId, setSelectedFieldId, addField } =
+  const { files, activeFileId, fields, selectedFieldId, setSelectedFieldId, addField, selectingCellMode, setSelectingCellMode, setSelectedCellId } =
     useWorkspace();
   const activeFile = files.find((f) => f.id === activeFileId);
   const doc = activeFile?.doc as ParsedDoc | undefined;
@@ -467,12 +467,23 @@ export default function DocumentViewer() {
         const fieldId = fieldEl.dataset.field;
         const existingField = fieldMap.byTargetId.get(fieldId);
         if (existingField) {
+          // 셀 선택 모드에서도 기존 필드 있는 셀은 선택 가능
+          if (selectingCellMode) {
+            setSelectedCellId(fieldId);
+            setSelectingCellMode(false);
+          }
           console.log('[DV] 기존 필드 있는 셀 클릭:', { fieldId, existingFieldId: existingField.id, name: existingField.name });
           setSelectedFieldId(existingField.id);
           requestAnimationFrame(() => {
             fieldEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           });
           return; // 기존 필드 있는 셀은 추가 모달 안 열림
+        }
+        // 셀 선택 모드: 빈 셀 클릭 → selectedCellId 설정 후 모드 해제
+        if (selectingCellMode) {
+          setSelectedCellId(fieldId);
+          setSelectingCellMode(false);
+          return;
         }
         const isCell = fieldEl.tagName === 'TD';
         const kind: TargetKind = isCell ? 'cell' : 'paragraph-after-label';
