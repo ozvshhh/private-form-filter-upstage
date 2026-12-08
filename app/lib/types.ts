@@ -1,4 +1,4 @@
-// 데이터 모델 (ADR 002 3·4장, SRS 4~6장, decisions D-37·D-38·D-39)
+// 데이터 모델 (ADR 002 3·4장)
 
 // ── 프로필 ─────────────────────────────────────────
 export type ProfileType = 'text' | 'image';
@@ -21,16 +21,13 @@ export interface DocText {
   t: 'text';
   text: string;
 }
-
 export interface DocPic {
   t: 'pic';
 }
-
 export interface DocTableRef {
   t: 'table';
   table: DocTable;
 }
-
 export type DocInline = DocText | DocPic | DocTableRef;
 
 export interface DocParagraph {
@@ -100,6 +97,8 @@ export interface FormField {
   concept?: string;
   valueType: FieldValueType;
   target: FieldTarget;
+  /** 라벨이 별도 셀에 있는 경우 그 셀 ID (AI 추출 결과, 없으면 null) */
+  labelCellId?: string | null;
   status: FieldStatus;
   candidates: Candidate[];
   /** 확인 필요일 때 사용자가 왜 골라야 하는지 */
@@ -131,10 +130,8 @@ export interface WorkFile {
   matchFailed?: string;
   /** 마지막으로 받은 뒤 바뀐 것이 없으면 true */
   downloaded: boolean;
-  /** 처리를 시작한 시각 (처리 중 화면의 경과 시간) */
-  startedAt?: number;
   /** PDF 양식의 입력 필드 */
-  pdfForm?: PdfFormModel;
+  pdfForm?: import('./pdf/form').PdfFormModel;
   /** DOCX의 PDF로 받기 준비 (빈 양식 PDF + 위치 표시 좌표) */
   pdf?: PdfPrep;
 }
@@ -143,49 +140,8 @@ export interface PdfPrep {
   status: 'pending' | 'ready' | 'error';
   error?: string;
   bytes?: ArrayBuffer;
-  marks?: Record<number, MarkInfo>;
-  positions?: Record<number, MarkPos>;
+  marks?: Record<number, import('./docx/markers').MarkInfo>;
+  positions?: Record<number, import('./pdf/docx-pdf').MarkPos>;
   /** 표시를 넣은 칸 (그 뒤 추가·되살린 칸이 있으면 다시 준비) */
   fieldIds: string[];
-}
-
-// ── PDF 양식 (D-42) ────────────────────────────────
-export interface PdfFormModel {
-  fields: PdfFormField[];
-  pages: PdfPage[];
-}
-
-export interface PdfFormField {
-  id: string;
-  name: string;
-  type: 'text' | 'checkbox';
-  pageIndex: number;
-  rect: { x: number; y: number; w: number; h: number };
-  defaultValue?: string;
-}
-
-export interface PdfPage {
-  width: number;
-  height: number;
-  index: number;
-}
-
-// ── DOCX PDF 위치 표시 (D-40) ──────────────────────
-export interface MarkInfo {
-  fieldId: string;
-  kind: 'text' | 'date-start' | 'date-end' | 'check' | 'image';
-  page: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-export interface MarkPos {
-  page: number;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  rotation: number;
 }

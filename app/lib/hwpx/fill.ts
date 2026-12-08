@@ -252,7 +252,15 @@ export async function fillHwpx(
       const ok = applyToContainer(el, (s) => (v.date ? fillDatePattern(s, v.date) : replaceDatePattern(s, text)));
       if (!ok && isCell) setCellText(el, v.date ? formatDateDefault(v.date) : text, header);
     } else if (f.target.kind === 'cell') {
-      if (isCell) setCellText(el, text, header);
+      if (isCell) {
+        if (f.target.labelText) {
+          if (!applyToContainer(el, (s) => insertAfterLabel(s, f.target.labelText!, text))) {
+            setCellText(el, text, header);
+          }
+        } else {
+          setCellText(el, text, header);
+        }
+      }
     } else {
       applyToContainer(el, (s) => insertAfterLabel(s, f.target.labelText || '', text));
     }

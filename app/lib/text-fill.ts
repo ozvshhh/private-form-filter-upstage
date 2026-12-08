@@ -20,7 +20,7 @@ export function formatDateDefault(iso: string): string {
   return s ? `${s[0]}. ${s[1]}. ${s[2]}.` : iso;
 }
 
-const SP = '[ \\t\u3000]';
+const SP = '[ \\t\\u3000]';
 // 빈칸 날짜 자리: "      년    월    일", "2026년   월   일". "생년월일"처럼 붙은 글자는 아니다.
 const YMD_RE = new RegExp(`(^|[^가-힣])(${SP}*)(\\d{0,4})(${SP}*)년(${SP}*)(\\d{0,2})(${SP}*)월(${SP}*)(\\d{0,2})(${SP}*)일`, 'g');
 // "2026.  .  ." / "    .    .    ."
@@ -136,7 +136,7 @@ export function insertAfterLabel(text: string, label: string, value: string): st
   const colon = /^[ \t]*[:：]/.exec(text.slice(end));
   if (colon) end += colon[0].length;
   const rest = text.slice(end);
-  const spaces = /^[ \t\u3000]*/.exec(rest)![0];
+  const spaces = /^[ \t　]*/.exec(rest)![0];
   const after = rest.slice(spaces.length);
   // 줄 끝이거나 다음 줄이면 공백을 하나만 두고 값
   const lineEnds = after === '' || after.startsWith('\n');

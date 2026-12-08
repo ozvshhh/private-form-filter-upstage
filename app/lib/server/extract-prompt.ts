@@ -24,9 +24,16 @@ export const EXTRACT_SYSTEM = `너는 한국어 신청서·동의서 양식에�
    예: 성명·신청인·성명(한글) → "이름", 휴대전화번호·핸드폰·휴대폰 → "휴대폰 번호", 소속(학과)·학과명·소속학과 → "학과", 학 번 → "학번", E-mail·전자우편 → "이메일", 자필서명·신청인 서명 → "서명", 생년월일 → "생년월일".
    다른 사람(보호자·추천인·지도교수 등)의 정보면 그 사람을 앞에 붙인다: "보호자 이름". 여러 값이 함께 들어가는 칸은 그대로 둔다: "이름(학번)".
 9. 입력에 없는 ID를 만들지 않는다. 값은 절대 만들지 않는다.
+10. 라벨이 별도 셀에 있는 경우(예: "학번" 셀 옆에 빈 입력칸), 라벨 셀의 ID를 \`labelCellId\`로 반환한다.
+    - \`labelCellId\`는 라벨이 적힌 셀의 ID
+    - 라벨이 입력칸 셀 안에 labelText로 포함된 경우(cell-after-label)는 \`labelCellId: null\`로 둔다.
+    - date-pattern은 \`labelCellId: null\`로 둔다.
+    예: [{"name":"학번","concept":"학번","valueType":"text","targetId":"t0-r2-c2","targetKind":"cell","labelCellId":"t0-r2-c1"},
+         {"name":"성명","concept":"이름","valueType":"text","targetId":"t0-r3-c2","targetKind":"cell-after-label","labelText":"성명:","labelCellId":null}]
 
 출력: 다른 말 없이 JSON 배열만.
-[{"name":"성명","concept":"이름","valueType":"text","targetId":"t0-r2-c2","targetKind":"cell"}, {"name":"주최","concept":"주최","valueType":"text","targetId":"t0-r8-c2","targetKind":"cell-after-label","labelText":"-주최:"}]`;
+[{"name":"성명","concept":"이름","valueType":"text","targetId":"t0-r2-c2","targetKind":"cell","labelCellId":"t0-r2-c1"},
+ {"name":"주최","concept":"주최","valueType":"text","targetId":"t0-r8-c2","targetKind":"cell-after-label","labelText":"-주최:","labelCellId":null}]`;
 
 export function buildExtractUser(cells: { id: string; text: string }[]): string {
   const lines = cells.map((c) => {

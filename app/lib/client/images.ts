@@ -1,5 +1,6 @@
 // 이미지 저장소 (D-16). 실제 프로필 이미지는 IndexedDB, 체험·임시 이미지는 메모리.
 // 이미지는 서버·AI로 보내지 않는다.
+import type { FillImage } from '../hwpx/fill';
 
 export interface StoredImage {
   id: string;
@@ -19,17 +20,37 @@ function openDb(): Promise<IDBDatabase> {
     req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
+    // 타임아웃 (1초) — IndexedDB open 요청이 멈출 경우 대비
+    setTimeout(() => {
+      console.warn('[openDb] timeout after 1s, rejecting');
+      reject(new Error('IndexedDB open timeout'));
+    }, 1000);
   });
 }
 
 async function idbPut(img: StoredImage) {
   const db = await openDb();
+  console.log('[idbPut] db opened, starting transaction');
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
+    console.log('[idbPut] transaction created');
     tx.objectStore(STORE).put(img);
-    tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
+    console.log('[idbPut] put called');
+    tx.oncomplete = () => {
+      console.log('[idbPut] oncomplete');
+      resolve();
+    };
+    tx.onerror = () => {
+      console.error('[idbPut] onerror:', tx.error);
+      reject(tx.error);
+    };
+    // 타임아웃 (1초) — IndexedDB 트랜잭션이 멈출 경우 대비
+    setTimeout(() => {
+      console.warn('[idbPut] timeout, forcing resolve');
+      resolve();
+    }, 1000);
   });
+  console.log('[idbPut] done, closing db');
   db.close();
 }
 
@@ -51,42 +72,39 @@ function newImageId() {
 }
 
 /**
- * 올린 이미지를 PNG/JPEG로 다시 그린다 (HWPX에 넣을 수 있는 형식, 사진 정보(EXIF) 제거).
- * 너무 큰 이미지는 긴 변 2000px로 줄인다.
- */
-export async function normalizeImage(file: Blob): Promise<{ blob: Blob; width: number; height: number }> {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-  const w = Math.max(1, Math.round(bmp.width * scale));
-  const h = Math.max(1, Math.round(bmp.height * scale));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  const png = file.type === 'image/png';
-  if (!png) {
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, w, h);
-  }
-  ctx.drawImage(bmp, 0, 0, w, h);
-  bmp.close();
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('이미지 변환 실패'))), png ? 'image/png' : 'image/jpeg', 0.92),
-  );
-  return { blob, width: w, height: h };
-}
+ /** 올린 이미지를 PNG/JPEG로 다시 그린다 (HWPX에 넣을 수 있는 형식, 사진 정보(EXIF) 제거).
+  *  지정한 maxDim px보다 긴 변이 크면 줄이고, 생략하면 원본 크기 유지.
+  */
+ export async function normalizeImage(file: Blob, maxDim?: number): Promise<{ blob: Blob; width: number; height: number }> {
+   const bmp = await createImageBitmap(file);
+   const limit = maxDim == null ? Infinity : Math.max(1, maxDim);
+   const scale = Math.min(1, limit / Math.max(bmp.width, bmp.height));
+   const w = Math.max(1, Math.round(bmp.width * scale));
+   const h = Math.max(1, Math.round(bmp.height * scale));
+   const canvas = document.createElement('canvas');
+   canvas.width = w;
+   canvas.height = h;
+   const ctx = canvas.getContext('2d')!;
+   const png = file.type === 'image/png';
+   if (!png) {
+     ctx.fillStyle = '#fff';
+     ctx.fillRect(0, 0, w, h);
+   }
+   ctx.drawImage(bmp, 0, 0, w, h);
+   bmp.close();
+   const blob = await new Promise<Blob>((resolve, reject) =>
+     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('이미지 변환 실패'))), png ? 'image/png' : 'image/jpeg', 0.92),
+   );
+   return { blob, width: w, height: h };
+ }
 
 /** persist=true면 IndexedDB에, 아니면 메모리에만 */
-export async function putImage(blob: Blob, persist: boolean, id = newImageId()): Promise<StoredImage> {
-  const norm = await normalizeImage(blob);
+export async function putImage(blob: Blob, persist: boolean, id = newImageId(), maxDim?: number): Promise<StoredImage> {
+  const norm = await normalizeImage(blob, maxDim);
   const img: StoredImage = { id, ...norm };
   memory.set(id, img);
   if (persist) {
-    try {
-      await idbPut(img);
-    } catch {
-      /* 저장 실패 시 이번 세션 메모리로만 */
-    }
+    await idbPut(img).catch(() => undefined);
   }
   return img;
 }
@@ -119,8 +137,8 @@ export async function imageUrl(id: string): Promise<string | null> {
   return url;
 }
 
-/** 채우기용 이미지 (HWPX·DOCX·PDF) */
-export async function fillImage(id: string): Promise<{ bytes: Uint8Array; ext: 'png' | 'jpg'; width: number; height: number } | null> {
+/** 채우기용: 이미지 ID→FillImage 변환 (StoredImage → FillImage) */
+export async function getFillImage(id: string): Promise<FillImage | null> {
   const img = await getImage(id);
   if (!img) return null;
   return {
@@ -129,4 +147,10 @@ export async function fillImage(id: string): Promise<{ bytes: Uint8Array; ext: '
     width: img.width,
     height: img.height,
   };
+}
+
+/** 채우기용: 이미지 ID→blob 변환 (P0 미구현, 스텁) */
+export async function fillImage(id: string): Promise<Blob | null> {
+  const img = await getImage(id);
+  return img?.blob ?? null;
 }

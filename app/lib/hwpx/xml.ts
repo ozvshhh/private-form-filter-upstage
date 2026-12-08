@@ -1,4 +1,5 @@
 // 브라우저 DOMParser와 @xmldom/xmldom 양쪽에서 동작하도록 최소한의 DOM API만 쓴다.
+
 export const HP_NS = 'http://www.hancom.co.kr/hwpml/2011/paragraph';
 export const HC_NS = 'http://www.hancom.co.kr/hwpml/2011/core';
 

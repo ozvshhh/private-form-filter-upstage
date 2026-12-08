@@ -1,8 +1,17 @@
 // 형식별 읽기·채우기 입구. HWP는 서버에서 HWPX로 바꾼 뒤 HWPX로 다룬다.
-// DOCX는 P2에서 추가 (app/lib/docx/).
 import { fillHwpx, type FillImage } from './hwpx/fill';
 import { parseHwpx } from './hwpx/model';
 import type { FormField, ParsedDoc } from './types';
+
+/** 파일 이름에서 형식 추출 (hwp|hwpX|docx|pdf) */
+export function extractFormat(filename: string): 'hwp' | 'hwpx' | 'docx' | 'pdf' {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.hwp')) return 'hwp';
+  if (lower.endsWith('.hwpx')) return 'hwpx';
+  if (lower.endsWith('.docx')) return 'docx';
+  if (lower.endsWith('.pdf')) return 'pdf';
+  return 'hwp';
+}
 
 /** 실제로 읽고 채우는 형식 (P0: HWPX만) */
 export type DocKind = 'hwpx';

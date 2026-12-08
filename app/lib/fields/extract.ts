@@ -10,6 +10,7 @@ export interface RawField {
   targetId?: string;
   targetKind?: string;
   labelText?: string;
+  labelCellId?: string | null;
 }
 
 const VALUE_TYPES: FieldValueType[] = ['text', 'image', 'check', 'date'];
@@ -193,7 +194,16 @@ export function normalizeFields(doc: ParsedDoc, raw: RawField[]): FormField[] {
     seen.add(sig);
     if (!name) name = '칸';
     const concept = r.concept ? cleanName(String(r.concept)).slice(0, 40) : undefined;
-    out.push({ id: newFieldId(), name, concept: concept && concept !== name ? concept : undefined, valueType, target, status: 'manual', candidates: [] });
+    out.push({
+      id: newFieldId(),
+      name,
+      concept: concept && concept !== name ? concept : undefined,
+      valueType,
+      target,
+      status: 'manual',
+      candidates: [],
+      labelCellId: r.labelCellId ?? null,
+    });
   }
   return out;
 }

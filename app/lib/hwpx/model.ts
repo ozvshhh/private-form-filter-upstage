@@ -1,7 +1,7 @@
 // HWPX 구역 XML을 문서 순서대로 걸으며 표·셀·문단에 ID를 붙인다.
 // 읽기(문서 보기·칸 추출)와 채우기가 같은 함수를 써서 ID가 항상 같다.
 import JSZip from 'jszip';
-import type { DocCell, DocInline, DocParagraph, DocTable, ParsedDoc } from '../types';
+import type { DocCell, DocInline, DocParagraph, DocTable, ParsedDoc, FormField } from '../types';
 import { intAttr, kid, kids, parseXml, tText } from './xml';
 
 export interface XmlIndex {
@@ -73,6 +73,37 @@ export function walkSections(roots: Element[]): { doc: ParsedDoc; index: XmlInde
         table.cells.push(cell);
       }
     }
+
+    // 누락 위치 보완: 병합 셀이 점유한 위치는 건너뛰고 빈 위치에만 빈 셀 추가
+    const occupied = new Set<string>();
+    for (const cell of table.cells) {
+      for (let r = cell.row; r < cell.row + cell.rowSpan; r++) {
+        for (let c = cell.col; c < cell.col + cell.colSpan; c++) {
+          occupied.add(r + '-' + c);
+        }
+      }
+    }
+    for (let r = 0; r < table.rowCnt; r++) {
+      for (let c = 0; c < table.colCnt; c++) {
+        const cellId = table.id + '-r' + r + '-c' + c;
+        if (!doc.cells[cellId] && !occupied.has(r + '-' + c)) {
+          const emptyCell = {
+            id: cellId,
+            row: r,
+            col: c,
+            rowSpan: 1,
+            colSpan: 1,
+            width: 0,
+            height: 0,
+            paragraphs: [],
+            text: '',
+          };
+          doc.cells[cellId] = emptyCell;
+          table.cells.push(emptyCell);
+        }
+      }
+    }
+
     return table;
   };
 
@@ -157,4 +188,121 @@ export function flattenForAi(doc: ParsedDoc): { id: string; text: string }[] {
 
 export function isInline(x: DocInline): x is Extract<DocInline, { t: 'text' }> {
   return x.t === 'text';
+}
+
+/**
+ * ParsedDoc → HTML 문자열 (편집 보기 렌더링).
+ * 명세서 4-2(열 너비), 4-3(셀 종류), 4-4(글자 안 칸), 8장(CSS) 기준.
+ * 읽기(뷰어)와 채우기(내려받기)가 같은 walkSections를 써서 ID가 일치한다.
+ */
+export function renderHwpxCanvas(
+  doc: ParsedDoc,
+  fields: FormField[] | null,
+  selectedId: string | null,
+): string {
+  const fieldMap = new Map<string, FormField>();
+  if (fields) for (const f of fields) fieldMap.set(f.id, f);
+
+  return doc.sections
+    .map((section) => section.map((p) => renderParagraph(p, fieldMap, selectedId)).join(''))
+    .join('');
+}
+
+function renderParagraph(
+  p: DocParagraph,
+  fieldMap: Map<string, FormField>,
+  selectedId: string | null,
+): string {
+  if (p.inCell) return ''; // 셀 안 문단은 셀 렌더링 시 처리
+  const parts: string[] = [];
+  for (const it of p.items) {
+    if (it.t === 'text') parts.push(escapeHtml(it.text));
+    else if (it.t === 'pic') parts.push('<div class="doc-pic"></div>');
+    else if (it.t === 'table') parts.push(renderTable(it.table, fieldMap, selectedId));
+  }
+  return parts.length ? `<p class="doc-para">${parts.join('')}</p>` : '';
+}
+
+function renderTable(
+  table: DocTable,
+  fieldMap: Map<string, FormField>,
+  selectedId: string | null,
+): string {
+  // 열 너비 계산 (명세서 5-5)
+  const n = Math.max(1, table.colCnt);
+  const w = new Array(n).fill(0);
+  for (const cell of table.cells) {
+    if (cell.colSpan === 1 && cell.col < n && w[cell.col] === 0) {
+      w[cell.col] = cell.width;
+    }
+  }
+  const known = w.reduce((a, b) => a + b, 0);
+  const missing = w.filter((v) => v === 0).length;
+  const rest = missing > 0 ? Math.max(0, (table.width || known) - known) / missing : 0;
+  const filled = w.map((v) => v || rest || 1);
+  const total = filled.reduce((a, b) => a + b, 0);
+  const percents = filled.map((v) => (v / total) * 100);
+
+  // colgroup 생성
+  const colgroup = `<colgroup>${percents.map((p) => `<col style="width:${p.toFixed(2)}%">`).join('')}</colgroup>`;
+
+  const rows: string[] = [];
+  for (let r = 0; r < table.rowCnt; r++) {
+    const cells: string[] = [];
+    for (let c = 0; c < table.colCnt; c++) {
+      const cell = table.cells.find(
+        (cell) => cell.row === r && cell.col === c,
+      );
+      if (cell) {
+        // 해당 셀이 걸친 열들의 너비 합
+        const colWidths = [];
+        for (let cc = cell.col; cc < cell.col + cell.colSpan; cc++) {
+          if (cc < n) colWidths.push(percents[cc]);
+        }
+        const widthPct = colWidths.length ? colWidths.reduce((a, b) => a + b, 0) : 0;
+        const rowspanAttr = cell.rowSpan > 1 ? ` rowspan="${cell.rowSpan}"` : '';
+        const colspanAttr = cell.colSpan > 1 ? ` colspan="${cell.colSpan}"` : '';
+        const styleAttr = ` style="width:${widthPct.toFixed(2)}%"`;
+        cells.push(
+          `<td${rowspanAttr}${colspanAttr}${styleAttr} class="doc-table-cell">${renderCell(cell, fieldMap, selectedId)}</td>`,
+        );
+      }
+    }
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+  return `<table class="doc-table">${colgroup}<tbody>${rows.join('')}</tbody></table>`;
+}
+
+function renderCell(
+  cell: DocCell,
+  fieldMap: Map<string, FormField>,
+  selectedId: string | null,
+): string {
+  const field = fieldMap.get(cell.id);
+  const st = field?.status ?? 'auto';
+  const isSelected = cell.id === selectedId;
+  const isField = !!field;
+  const isExcluded = field?.excluded ?? false;
+
+  let cls = 'doc-cell';
+  if (isField) cls += ' field-hit';
+  cls += ` st-${st}`;
+  if (isSelected) cls += ' selected';
+  if (isExcluded) cls += ' excluded';
+
+  const dataField = isField ? ` data-field="${cell.id}"` : '';
+  const paragraphsHtml = cell.paragraphs
+    .map((p) => `<span class="doc-para-inline">${escapeHtml(p.text)}</span>`)
+    .join('');
+
+  return `<td class="${cls}"${dataField} data-cell-id="${cell.id}">${paragraphsHtml}</td>`;
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
