@@ -162,9 +162,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // 칸 추가 (셀에 새 폼필드 생성)
   const addField = useCallback((fileId: string, cellId: string, name: string, valueType: FieldValueType, kind?: TargetKind, labelText?: string) => {
     console.log('[addField] called, fileId:', fileId, 'cellId:', cellId, 'name:', name, 'valueType:', valueType);
-    const finalId = fields.some((f) => f.id === cellId || f.target?.id === cellId)
-      ? `${cellId}_user_${Date.now()}`
-      : cellId;
+    const finalId = `${cellId}_user_${Date.now()}`;
     const field: FormField = {
       id: finalId,
       name,
