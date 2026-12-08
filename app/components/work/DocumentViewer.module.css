@@ -3,7 +3,9 @@
 /* CSS 변수는 app/globals.css에서 정의됨 */
 
 .viewer {
+  min-width: 0;
   min-height: 0;
+  width: 100%;
   background: var(--color-canvas);
   padding: 32px 24px 80px;
 }
