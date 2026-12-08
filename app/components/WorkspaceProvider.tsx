@@ -2,6 +2,7 @@
 
 // 작업 공간 상태 관리 (WorkspaceProvider)
 // 파일 목록 · 칸 목록 · 프로필 · 체험 모드 · 모달 상태
+// 클라이언트 IndexedDB에 파일·필드 저장 → 새로고침 후에도 작업 유지
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import type { WorkFile, FormField, ProfileItem, FileFormat, FileStage, ProfileType, FieldValueType, TargetKind } from '../lib/types';
@@ -10,6 +11,7 @@ import { newFieldId as newValueId } from '../lib/fields/extract';
 import { putImage } from '../lib/client/images';
 import { extractFormat } from '../lib/document';
 import { processFile } from '../lib/client/upload';
+import { saveFile, loadAllFiles, loadFile, deleteFile as idbDeleteFile, saveFields as idbSaveFields, loadFields as idbLoadFields, StoredFile } from '../lib/client/storage';
 
 // ── 파일 업로드 신호 ──────────────────────────────────────
 export interface FileUpload {
@@ -134,7 +136,25 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateFile = useCallback((id: string, patch: Partial<WorkFile>) => {
-    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+    setFiles((prev) => {
+      const next = prev.map((f) => (f.id === id ? { ...f, ...patch } : f));
+      // 파일명 변경 시 IndexedDB 업데이트
+      const updated = next.find((f) => f.id === id);
+      if (updated && patch.name) {
+        loadFile(id).then((stored) => {
+          if (stored) {
+            saveFile({
+              ...stored,
+              name: patch.name!,
+              updatedAt: Date.now(),
+              stage: updated.stage,
+              error: updated.error,
+            }).catch((e) => console.error('[IndexedDB updateFile name] error:', e));
+          }
+        });
+      }
+      return next;
+    });
   }, []);
 
   const removeFile = useCallback((id: string) => {
@@ -144,6 +164,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const remaining = next.filter((f) => f.stage === 'ready');
         setActiveFileId(remaining.length ? remaining[0].id : null);
       }
+      // IndexedDB에서 삭제
+      idbDeleteFile(id).catch((e) => console.error('[IndexedDB removeFile] error:', e));
       return next;
     });
   }, [activeFileId]);
@@ -152,8 +174,16 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [fields, setFields] = useState<FormField[]>([]);
 
   const updateField = useCallback((id: string, patch: Partial<FormField>) => {
-    setFields((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
-  }, []);
+    setFields((prev) => {
+      const next = prev.map((f) => (f.id === id ? { ...f, ...patch } : f));
+      // IndexedDB에 필드 저장 (activeFileId 기준)
+      const targetFileId = activeFileId;
+      if (targetFileId) {
+        idbSaveFields(targetFileId, JSON.stringify(next)).catch((e) => console.error('[IndexedDB updateField save] error:', e));
+      }
+      return next;
+    });
+  }, [activeFileId]);
 
   const excludeField = useCallback((id: string) => {
     setFields((prev) => prev.map((f) => (f.id === id ? { ...f, excluded: true, value: undefined } : f)));
@@ -331,7 +361,63 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // 칸 선택
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
 
-  // 파일 처리 (경고창 없이 즉시 시작, 파일 탭에서 호출)
+  // ── IndexedDB 초기 로드 (새로고침 후 복원) ──────────────────
+  useEffect(() => {
+    const loadFromStorage = async () => {
+      try {
+        const storedFiles = await loadAllFiles();
+        if (storedFiles.length === 0) return;
+
+        // 파일 복원 (data ArrayBuffer 변환 먼저)
+        const restored: WorkFile[] = [];
+        for (const sf of storedFiles) {
+          let data: ArrayBuffer | undefined;
+          if (sf.data) {
+            data = await sf.data.arrayBuffer();
+          }
+          restored.push({
+            id: sf.id,
+            name: sf.name,
+            format: sf.format,
+            stage: sf.stage as FileStage,
+            error: sf.error,
+            data,
+            fields: [],
+            downloaded: false,
+            startedAt: sf.uploadedAt,
+          });
+        }
+
+        setFiles(restored);
+
+        // 첫 파일 활성화, 필드 로드
+        if (restored.length > 0) {
+          const firstId = restored[0].id;
+          setActiveFileId(firstId);
+
+          const fieldData = await idbLoadFields(firstId);
+          if (fieldData) {
+            try {
+              const fields = JSON.parse(fieldData) as FormField[];
+              setFields(fields);
+              setFiles((prev) =>
+                prev.map((f) =>
+                  f.id === firstId ? { ...f, fields } : f
+                )
+              );
+            } catch {
+              // 직렬화 데이터 손상 시 무시
+            }
+          }
+        }
+      } catch (e) {
+        console.error('[IndexedDB load] error:', e);
+      }
+    };
+    loadFromStorage();
+  }, []);
+
+  // ── 파일 처리 (경고창 없이 즉시 시작, 파일 탭에서 호출) ────
   const processUploads = useCallback(async () => {
     console.log('[processUploads] start');
     const pending = [...pendingUploads];
@@ -349,6 +435,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       ).then(({ fields, data, doc }) => {
         const format = p.format === 'hwp' ? 'hwpx' : p.format;
         updateFile(fileId, { fields, data, doc, format });
+
+        // IndexedDB에 파일 저장 (data → Blob)
+        if (data) {
+          const mimeType =
+            format === 'hwpx'
+              ? 'application/hwp+zip'
+              : format === 'pdf'
+              ? 'application/pdf'
+              : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          const blob = new Blob([data], { type: mimeType });
+          saveFile({
+            id: fileId,
+            name: p.file.name,
+            format,
+            data: blob,
+            uploadedAt: Date.now(),
+            updatedAt: Date.now(),
+            stage: 'ready',
+          }).catch((e) => console.error('[IndexedDB saveFile] error:', e));
+        }
+
+        // 필드 저장
+        try {
+          idbSaveFields(fileId, JSON.stringify(fields)).catch((e) => console.error('[IndexedDB saveFields] error:', e));
+        } catch (e) {
+          console.error('[IndexedDB saveFields] error:', e);
+        }
+
         setFields(fields);
         setActiveFileId(fileId);
       });
