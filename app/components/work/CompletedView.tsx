@@ -11,6 +11,7 @@ import { Eye, Scan, Download } from 'lucide-react';
 import { loadPdfJs } from '../../lib/document';
 import { fillHwpx } from '../../lib/hwpx/fill';
 import { getFillImage } from '../../lib/client/images';
+import { HwpDocument } from '@rhwp/core';
 
 export default function CompletedView() {
   const { files, activeFileId, selectedFieldId, fields } = useWorkspace();
@@ -79,9 +80,9 @@ export default function CompletedView() {
   // HWPX 렌더링 (캔버스 → dataURL → img)
   const renderHwpx = useCallback(async (data: ArrayBuffer) => {
     try {
-      const { HwpDocument } = await import('@rhwp/core');
       const doc = new HwpDocument(new Uint8Array(data));
       const count = doc.pageCount();
+      console.log(`[CompletedView] HWPX 페이지 개수: ${count}`);
       setPageCount(count);
       setRenderError(null);
 
@@ -93,6 +94,7 @@ export default function CompletedView() {
         images.push(canvas.toDataURL('image/png'));
       }
       setPageImages(images);
+      console.log(`[CompletedView] 페이지 렌더링 완료, 이미지 데이터 URL 개수: ${images.length}`);
     } catch (e) {
       console.error('HWPX 렌더링 실패:', e);
       setRenderError(String(e));

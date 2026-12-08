@@ -82,6 +82,14 @@
   gap: 16px;
 }
 
+.selectCellStep {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  padding: 8px 0;
+}
+
 .uploadArea {
   border: 2px dashed var(--color-border);
   border-radius: 12px;
@@ -239,4 +247,186 @@
   background: var(--color-border);
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* 셀 선택 단계 전용 */
+.imageModalDesc {
+  font-size: 13px;
+  color: var(--color-text-sub);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.uploadedImageThumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--color-bg-sub);
+  border-radius: 8px;
+}
+
+.uploadedImageThumbImg {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  background: #fff;
+}
+
+.uploadedImageThumbLabel {
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+/* 위치 선택 모드 (셀 선택 / 페이지 직접 배치) */
+.positionModeList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px 0;
+}
+
+.positionModeBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background 150ms ease-out;
+  text-align: left;
+  width: 100%;
+}
+
+.positionModeBtn:hover {
+  border-color: var(--color-primary);
+  background: rgba(49, 130, 246, 0.04);
+}
+
+.positionModeIcon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-sub);
+  flex-shrink: 0;
+}
+
+.positionModeTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.positionModeDesc {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  line-height: 1.5;
+}
+
+/* 페이지 직접 배치 입력 */
+.pagePositionInputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.pagePositionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-bg-sub);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.pagePositionInput {
+  width: 80px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  fontSize: 13px;
+  text-align: right;
+  background: #fff;
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+
+.pagePositionInput:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.pagePositionUnit {
+  font-size: 11px;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+/* 셀 선택 뷰어 내부 테이블 */
+.cellSelectViewer {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: auto;
+  background: #fff;
+  max-height: 320px;
+  min-height: 160px;
+}
+
+.cellSelectEmpty {
+  padding: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-sub);
+}
+
+/* 셀 선택 뷰어 내부 테이블 (CSS Modules 해시는 dangerouslySetInnerHTML에 적용 안 됨) */
+.cellSelectViewer :global(.doc-table) {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+
+.cellSelectViewer :global(.doc-table td) {
+  border: 1px solid #d1d5db;
+  padding: 6px 8px;
+  vertical-align: middle;
+  font-size: 12px;
+  background: #fff;
+  cursor: pointer;
+  min-width: 40px;
+}
+
+.cellSelectViewer :global(.doc-table td.field-hit) {
+  background: #f0f4ff;
+  border-color: #93bbfd;
+}
+
+.cellSelectViewer :global(.doc-table td:hover) {
+  background: #e8f0fe;
+}
+
+.cellSelectViewer :global(.field-has-image) {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--color-primary);
+  background: rgba(49, 130, 246, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* 문서 셀 내부 */
+.cellSelectViewer :global(.doc-cell-inner) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
