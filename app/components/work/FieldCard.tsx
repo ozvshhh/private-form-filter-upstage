@@ -88,7 +88,10 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
         val = { checked };
       } else if (field.valueType === 'image') {
         if (!imageSelected) return;
-        val = { imageId: imageSelected };
+        val = {
+          imageId: imageSelected,
+          imageWidth: field.value?.imageWidth,
+        };
         if (saving) {
           const img = await fillImage(imageSelected);
           if (img) {
@@ -205,14 +208,14 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
               </p>
               <div className={styles.imageGrid}>
                 {storedImages.map((item: ProfileItem) => {
-  const v = item.values[0] as { imageId?: string } | undefined;
-  if (!v?.imageId) return null;
-  return (
-    <button
-      key={`${v.imageId}--${item.key}`}
-      className={`${styles.imageChip} ${imageSelected === v.imageId ? styles.imageSelected : ''}`}
-      onClick={() => setImageSelected(v.imageId!)}
-    >
+                  const v = item.values[0] as { imageId?: string } | undefined;
+                  if (!v?.imageId) return null;
+                  return (
+                    <button
+                      key={`${v.imageId}--${item.key}`}
+                      className={`${styles.imageChip} ${imageSelected === v.imageId ? styles.imageSelected : ''}`}
+                      onClick={() => setImageSelected(v.imageId!)}
+                    >
                       <img
                         src={imageUrls[v.imageId] ?? undefined}
                         alt={item.key}
@@ -232,6 +235,30 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                   <ImageIcon size={20} />
                   새 이미지 올리기
                 </button>
+              </div>
+              {/* 너비 조정 */}
+              <div className={styles.imageWidthRow}>
+                <label className={styles.imageWidthLabel}>
+                  <Eye size={13} />
+                  너비
+                </label>
+                <input
+                  type="number"
+                  className={styles.imageWidthInput}
+                  min={1}
+                  placeholder="비우면 셀 너비"
+                  value={field.value?.imageWidth ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    const w = raw === '' ? undefined : Math.round(Number(raw));
+                    if (imageSelected) {
+                      updateField(field.id, {
+                        value: w != null ? { imageId: imageSelected, imageWidth: w } : { imageId: imageSelected },
+                      });
+                    }
+                  }}
+                />
+                <span className={styles.imageWidthUnit}>px</span>
               </div>
             </div>
           )}

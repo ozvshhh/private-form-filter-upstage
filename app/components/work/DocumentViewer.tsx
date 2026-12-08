@@ -132,7 +132,9 @@ function renderCell(
     } else if (field.valueType === 'image' && field.value.imageId) {
       const url = imageUrls[field.value.imageId];
       if (url) {
-        content = `<img src="${url}" alt="${field.name}" class="field-image">`;
+        const w = field.value.imageWidth;
+        const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
+        content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
       }
     }
   }
@@ -233,7 +235,9 @@ function renderTable(
         } else if (field.valueType === 'image' && field.value.imageId) {
           const url = imageUrls[field.value.imageId];
           if (url) {
-            content = `<img src="${url}" alt="${field.name}" class="field-image">`;
+            const w = field.value.imageWidth;
+            const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
+            content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
           }
         }
       }

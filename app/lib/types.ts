@@ -86,6 +86,7 @@ export interface Candidate {
 export interface FieldValue {
   text?: string;
   imageId?: string;
+  imageWidth?: number; // px 단위, 미설정 시 셀 너비에 맞춤 (100%)
   checked?: boolean;
   date?: string; // YYYY-MM-DD
 }

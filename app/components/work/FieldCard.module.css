@@ -238,6 +238,52 @@
   color: var(--color-primary);
 }
 
+/* 이미지 너비 조정 */
+.imageWidthRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.imageWidthLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+  white-space: nowrap;
+}
+
+.imageWidthInput {
+  width: 80px;
+  padding: 6px 8px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--color-text);
+  text-align: right;
+  box-sizing: border-box;
+}
+
+.imageWidthInput:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.imageWidthUnit {
+  font-size: 12px;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
 /* 입력 섹션 */
 .inputSection {
   margin-bottom: var(--space-3);
