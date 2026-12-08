@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import AppShell from './components/AppShell';
 import './globals.css';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -10,7 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
       </head>
       <body>
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
