@@ -324,7 +324,7 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
     }
     try {
       const img = await putImage(file, true, undefined, width ?? undefined);
-      await updateField(selectedFieldId, { value: { imageId: img.id }, status: 'manual' });
+      await updateField(selectedFieldId, { value: { imageId: img.id }, valueType: 'image' as const, status: 'manual' });
       const field = fields.find((f) => f.id === selectedFieldId);
       if (field) {
         addProfileValue({
