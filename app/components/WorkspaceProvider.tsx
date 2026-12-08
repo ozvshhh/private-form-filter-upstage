@@ -5,12 +5,12 @@
 // 클라이언트 IndexedDB에 파일·필드 저장 → 새로고침 후에도 작업 유지
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { WorkFile, FormField, ProfileItem, FileFormat, FileStage, ProfileType, FieldValueType, TargetKind } from '../lib/types';
+import type { WorkFile, FormField, ProfileItem, FileFormat, FileStage, ProfileType, FieldValueType, TargetKind, ParsedDoc } from '../lib/types';
 import { loadProfile, saveProfile, addToProfile } from '../lib/profile/ops';
 import { newFieldId as newValueId } from '../lib/fields/extract';
 import { putImage } from '../lib/client/images';
 import { extractFormat } from '../lib/document';
-import { processFile } from '../lib/client/upload';
+import { processFile, readStructure } from '../lib/client/upload';
 import { saveFile, loadAllFiles, loadFile, deleteFile as idbDeleteFile, saveFields as idbSaveFields, loadFields as idbLoadFields, StoredFile } from '../lib/client/storage';
 
 // ── 파일 업로드 신호 ──────────────────────────────────────
@@ -375,12 +375,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return;
         }
 
-        // 파일 복원 (data ArrayBuffer 변환 먼저)
+        // 파일 복원 (data ArrayBuffer 변환 + 문서 파싱)
         const restored: WorkFile[] = [];
         for (const sf of storedFiles) {
           let data: ArrayBuffer | undefined;
+          let doc: ParsedDoc | undefined;
           if (sf.data) {
             data = await sf.data.arrayBuffer();
+            // 문서 파싱 (HWPX만 지원)
+            if (sf.format === 'hwpx' && data) {
+              try {
+                doc = await readStructure(data);
+              } catch (e) {
+                console.log('[IndexedDB load] 문서 파싱 실패:', sf.name, e);
+              }
+            }
           }
           restored.push({
             id: sf.id,
@@ -389,6 +398,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             stage: sf.stage as FileStage,
             error: sf.error,
             data,
+            doc,
             fields: [],
             downloaded: false,
             startedAt: sf.uploadedAt,
