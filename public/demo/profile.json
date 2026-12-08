@@ -1,12 +1,12 @@
 {
-  "_comment": "체험하기용 가상 프로필 (D-33). 실제 사람의 정보가 아니다. 메모리에서만 쓰고 localStorage/IndexedDB에 저장하지 않는다.",
+  "_comment": "체험하기용 가상 프로필. 실제 사람의 정보가 아니다.",
   "files": [
-    "/demo/SW중심대학_결과보고서.hwpx",
+    "/demo/수혜학생_신분증_통장사본.hwpx",
     "/demo/수혜학생_신청서.hwpx"
   ],
   "profile": [
     {
-      "key": "이름",
+      "key": "성명",
       "type": "text",
       "values": [
         {
@@ -21,42 +21,72 @@
       "values": [
         {
           "id": "v-sid",
-          "text": "19450233"
+          "text": "20231234"
         }
       ]
     },
     {
-      "key": "학년",
+      "key": "신분증 사본",
+      "type": "image",
+      "values": [
+        {
+          "id": "v-id",
+          "image": "/demo/신분증.png"
+        }
+      ]
+    },
+    {
+      "key": "통장 사본",
+      "type": "image",
+      "values": [
+        {
+          "id": "v-bank",
+          "image": "/demo/통장.png"
+        }
+      ]
+    },
+    {
+      "key": "성명(예금주)",
       "type": "text",
       "values": [
         {
-          "id": "v-grade",
-          "text": "2"
+          "id": "v-name2",
+          "text": "홍길동"
         }
       ]
     },
     {
-      "key": "학과",
+      "key": "주민등록번호",
       "type": "text",
       "values": [
         {
-          "id": "v-dept",
-          "text": "컴퓨터공학과"
+          "id": "v-ssn",
+          "text": "900101-1234567"
         }
       ]
     },
     {
-      "key": "학부",
+      "key": "국적",
       "type": "text",
       "values": [
         {
-          "id": "v-school",
-          "text": "공과대학"
+          "id": "v-nationality",
+          "text": "대한민국"
         }
       ]
     },
     {
-      "key": "휴대폰 번호",
+      "key": "E-mail",
+      "type": "text",
+      "values": [
+        {
+          "id": "v-email",
+          "text": "hong@example.ac.kr"
+        }
+      ]
+    },
+    {
+      "key": "휴대전화",
       "type": "text",
       "values": [
         {
@@ -66,66 +96,72 @@
       ]
     },
     {
-      "key": "이메일",
+      "key": "은행명/계좌번호",
       "type": "text",
       "values": [
         {
-          "id": "v-mail-1",
-          "text": "hong@univ.example.ac.kr"
-        },
-        {
-          "id": "v-mail-2",
-          "text": "gildong@example.com"
+          "id": "v-bank-account",
+          "text": "OO은행 123-456-789012"
         }
       ]
     },
     {
-      "key": "대회명",
+      "key": "주소",
       "type": "text",
       "values": [
         {
-          "id": "v-contest",
-          "text": "SUMTECH Hackathon 2026"
+          "id": "v-address",
+          "text": "울산광역시 남구 대학로 93"
         }
       ]
     },
     {
-      "key": "대회일자",
+      "key": "우편번호",
       "type": "text",
       "values": [
         {
-          "id": "v-contest-date",
-          "text": "2026.10.29.(목) ~ 2026.10.30.(금)"
+          "id": "v-zip",
+          "text": "44610"
         }
       ]
     },
     {
-      "key": "장소",
+      "key": "소속대학",
       "type": "text",
       "values": [
         {
-          "id": "v-place",
-          "text": "조선대학교 / 광주창조경제혁신센터"
+          "id": "v-college",
+          "text": "울산대학교"
         }
       ]
     },
     {
-      "key": "서명",
+      "key": "소속학부(과)",
+      "type": "text",
+      "values": [
+        {
+          "id": "v-dept",
+          "text": "컴퓨터공학과"
+        }
+      ]
+    },
+    {
+      "key": "과정 및 학기",
+      "type": "text",
+      "values": [
+        {
+          "id": "v-program",
+          "text": "학사과정 5학기"
+        }
+      ]
+    },
+    {
+      "key": "신청인",
       "type": "image",
       "values": [
         {
           "id": "v-sign",
-          "image": "/demo/signature.png"
-        }
-      ]
-    },
-    {
-      "key": "통장사본",
-      "type": "image",
-      "values": [
-        {
-          "id": "v-bank",
-          "image": "/demo/bankbook.png"
+          "image": "/demo/서명.png"
         }
       ]
     }
