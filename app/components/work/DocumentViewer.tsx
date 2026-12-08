@@ -130,11 +130,18 @@ function renderCell(
     } else if (field.valueType === 'date' && field.value.date) {
       content = `<span class="filled">${field.value.date}</span>`;
     } else if (field.valueType === 'image' && field.value.imageId) {
-      const url = imageUrls[field.value.imageId];
-      if (url) {
-        const w = field.value.imageWidth;
-        const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
-        content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
+      // 위치 조정이 활성화되어 있으면(x,y 설정) 셀 이미지 렌더링 생략
+      // (완성본에서 지정된 위치에 배치됨)
+      if (field.value.imageX != null && field.value.imageY != null) {
+        // 위치 조정 중: 셀은 비우고, 오버레이에서 위치 표시
+        content = '';
+      } else {
+        const url = imageUrls[field.value.imageId];
+        if (url) {
+          const w = field.value.imageWidth;
+          const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
+          content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
+        }
       }
     }
   }
