@@ -230,8 +230,30 @@ export async function fillHwpx(
       const c = clearCell(el);
       if (!c) continue;
       const inner = cellInner(el);
-      const { org, cur } = fitImage(img, { width: inner.width, height: Math.max(inner.height, MIN_IMG_H) });
-      const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, org, cur)).documentElement, true);
+
+      // 원본 크기 (HWPUNIT, 1px = 75 HWPUNIT)
+      const orgW = Math.max(1, Math.round(img.width * PX));
+      const orgH = Math.max(1, Math.round(img.height * PX));
+
+      let curW: number, curH: number;
+      if (v.imageWidth != null && v.imageWidth > 0) {
+        // 사용자가 지정한 너비 (px → HWPUNIT), 비율 유지
+        curW = Math.max(1, Math.round(v.imageWidth * PX));
+        curH = Math.max(1, Math.round(curW * (img.height / img.width)));
+        // 셀 너비 초과 시 제한
+        if (curW > inner.width) {
+          curW = inner.width;
+          curH = Math.max(1, Math.round(curW * (img.height / img.width)));
+        }
+      } else {
+        // 기본: 셀 안으로 비율 유지하며 축소 (D-32)
+        const boxH = Math.max(inner.height, MIN_IMG_H);
+        const s = Math.min(inner.width / orgW, boxH / orgH, 1);
+        curW = Math.max(1, Math.round(orgW * s));
+        curH = Math.max(1, Math.round(orgH * s));
+      }
+
+      const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
       c.run.appendChild(pic);
       c.p.setAttribute('paraPrIDRef', header.centered(c.p.getAttribute('paraPrIDRef') || '0'));
       continue;
