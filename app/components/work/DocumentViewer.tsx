@@ -546,36 +546,34 @@ export default function DocumentViewer() {
         )}
       </div>
 
-      {/* 이미지 위치 미리보기 오버레이 */}
+      {/* 이미지 위치 미리보기 (문서 내부 상대 위치) */}
       {imageFieldsWithPosition.length > 0 && positionImageUrls && (
-        <div className={styles.imageOverlay}>
-          {imageFieldsWithPosition.map((f) => {
-            const imageId = f.value?.imageId!;
-            const url = positionImageUrls[imageId];
-            if (!url) return null;
-            const x = f.value?.imageX ?? 0;
-            const y = f.value?.imageY ?? 0;
-            const w = f.value?.imageWidth;
-            const style: React.CSSProperties = {
-              position: 'absolute',
-              left: `${x}px`,
-              top: `${y}px`,
-              maxWidth: w ? `${w}px` : '120px',
-              maxHeight: w ? 'auto' : '120px',
-              width: w ? 'auto' : 'auto',
-              height: w ? 'auto' : 'auto',
-            };
-            return (
-              <img
-                key={f.id}
-                src={url}
-                alt={f.name}
-                className={styles.imageOverlayImg}
-                style={style}
-              />
-            );
-          })}
-        </div>
+        imageFieldsWithPosition.map((f) => {
+          const imageId = f.value?.imageId!;
+          const url = positionImageUrls[imageId];
+          if (!url) return null;
+          const x = f.value?.imageX ?? 0;
+          const y = f.value?.imageY ?? 0;
+          const w = f.value?.imageWidth;
+          const style: React.CSSProperties = {
+            position: 'absolute',
+            left: `${x}px`,
+            top: `${y}px`,
+            maxWidth: w ? `${w}px` : '120px',
+            maxHeight: w ? 'auto' : '120px',
+            width: w ? 'auto' : 'auto',
+            height: w ? 'auto' : 'auto',
+          };
+          return (
+            <img
+              key={f.id}
+              src={url}
+              alt={f.name}
+              className={styles.imageOverlayImg}
+              style={style}
+            />
+          );
+        })
       )}
 
       {/* HTML 렌더링용 전역 스타일 (CSS Module 해시는 dangerouslySetInnerHTML에 적용 안 됨) */}
