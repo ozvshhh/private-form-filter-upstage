@@ -15,6 +15,18 @@ export default function FieldPanel() {
   useEffect(() => {
     if (selectedFieldId) {
       setExpandedId(selectedFieldId);
+      // 필드 카드로 스크롤 + input 포커스
+      requestAnimationFrame(() => {
+        const card = document.querySelector(`li[data-field-id="${selectedFieldId}"]`);
+        if (card) {
+          card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          // 입력 가능한 input/textarea 찾기
+          const input = card.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea, input[type="text"], input[type="number"]');
+          if (input && document.activeElement !== input) {
+            input.focus();
+          }
+        }
+      });
     }
   }, [selectedFieldId]);
 

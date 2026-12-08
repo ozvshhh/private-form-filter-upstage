@@ -162,7 +162,7 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
   const cls = styles.card + ' ' + (expanded ? styles.open : '') + ' ' + (selected ? styles.selected : '');
 
   return (
-    <li className={cls}>
+    <li className={cls} data-field-id={field.id}>
       {/* 접힘 상태 */}
       <button className={styles.cardHead} onClick={onToggle}>
         <div className={styles.cardLeft}>
