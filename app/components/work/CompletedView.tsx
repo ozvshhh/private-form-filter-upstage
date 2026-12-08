@@ -89,7 +89,7 @@ export default function CompletedView() {
       for (let i = 0; i < count; i++) {
         const canvas = document.createElement('canvas');
         const page = Math.min(i, count - 1);
-        await doc.renderPageToCanvas(page, canvas, 2);
+        await doc.renderPageToCanvas(page, canvas, 1);
         images.push(canvas.toDataURL('image/png'));
       }
       setPageImages(images);
