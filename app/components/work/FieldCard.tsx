@@ -176,6 +176,15 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
           {field.value && field.valueType === 'date' && (
             <span className={styles.fieldValue}>{field.value.date}</span>
           )}
+          {field.value && field.valueType === 'image' && field.value.imageId && (
+            <span className={styles.fieldValueImage}>
+              <img
+                src={imageUrls[field.value.imageId] ?? undefined}
+                alt="이미지"
+                className={styles.fieldValueImageThumb}
+              />
+            </span>
+          )}
           {!field.value && field.valueType !== 'check' && (
             <span className={styles.fieldValuePlaceholder}>값을 입력하세요</span>
           )}
@@ -203,6 +212,19 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
           {/* 이미지 칸 */}
           {field.valueType === 'image' && (
             <div className={styles.imageSection}>
+              {/* 현재 필드에 할당된 이미지 */}
+              {imageSelected && (
+                <div className={styles.imagePreview}>
+                  <img
+                    src={imageUrls[imageSelected] ?? undefined}
+                    alt="선택된 이미지"
+                    className={styles.imagePreviewImg}
+                  />
+                  <span className={styles.imagePreviewLabel}>
+                    {imageUrls[imageSelected] ? '이미지 적용됨' : '이미지 로딩 중...'}
+                  </span>
+                </div>
+              )}
               <p className={styles.imageHint}>
                 이미지를 고르거나 새로 올려 주세요. 이미지는 이 기기 안에서만 쓰이고, AI에는 보내지 않아요.
               </p>
