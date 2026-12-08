@@ -16,11 +16,11 @@
   box-shadow: var(--shadow-lg);
   padding: 28px;
   width: 100%;
-  max-width: 440px;
+  max-width: 520px;
   animation: modalIn 200ms ease-out;
 }
 
-.sm { max-width: 360px; }
+.sm { max-width: 440px; }
 
 .titleRow {
   display: flex;

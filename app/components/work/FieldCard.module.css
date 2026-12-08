@@ -71,7 +71,7 @@
   font-size: 13px;
   color: var(--color-primary);
   font-weight: 500;
-  max-width: 120px;
+  max-width: 180px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -80,7 +80,7 @@
 .fieldValuePlaceholder {
   font-size: 13px;
   color: var(--color-text-faint);
-  max-width: 120px;
+  max-width: 180px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
