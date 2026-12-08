@@ -87,6 +87,8 @@ export interface FieldValue {
   text?: string;
   imageId?: string;
   imageWidth?: number; // px 단위, 미설정 시 셀 너비에 맞춤 (100%)
+  imageX?: number; // 이미지 x 좌표 (px, 페이지 left-top 기준)
+  imageY?: number; // 이미지 y 좌표 (px, 페이지 left-top 기준)
   checked?: boolean;
   date?: string; // YYYY-MM-DD
 }

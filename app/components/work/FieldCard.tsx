@@ -89,8 +89,10 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
       } else if (field.valueType === 'image') {
         if (!imageSelected) return;
         val = {
-          imageId: imageSelected,
+          imageId: imageSelected as string,
           imageWidth: field.value?.imageWidth,
+          imageX: field.value?.imageX,
+          imageY: field.value?.imageY,
         };
         if (saving) {
           const img = await fillImage(imageSelected);
@@ -99,7 +101,7 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
               fieldName: field.name,
               suggestKey: field.suggestKey,
               type: 'image',
-              imageId: imageSelected,
+              imageId: imageSelected as string,
             });
           }
         }
@@ -280,12 +282,86 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                     const w = Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
                     if (imageSelected) {
                       updateField(field.id, {
-                        value: w != null ? { imageId: imageSelected, imageWidth: w } : { imageId: imageSelected },
+                        value: w != null ? { imageId: imageSelected as string, imageWidth: w } : { imageId: imageSelected },
                       });
                     }
                   }}
                 />
                 <span className={styles.imageWidthUnit}>px</span>
+              </div>
+
+              {/* 위치 조정 */}
+              <div className={styles.imagePositionRow}>
+                <label className={styles.imagePositionToggle}>
+                  <input
+                    type="checkbox"
+                    className={styles.imagePositionCheck}
+                    checked={field.value?.imageX != null || field.value?.imageY != null}
+                    onChange={(e) => {
+                      // 토글 on/off
+                      if (e.target.checked) {
+                        // 켤 때: 기존 값 유지 또는 0으로 초기화
+                        updateField(field.id, {
+                          value: {
+                            imageId: imageSelected as string,
+                            imageWidth: field.value?.imageWidth,
+                            imageX: field.value?.imageX ?? 0,
+                            imageY: field.value?.imageY ?? 0,
+                          },
+                        });
+                      } else {
+                        // 끌 때: x,y 제거 (자동 배치로 복귀)
+                        updateField(field.id, {
+                          value: {
+                            imageId: imageSelected as string,
+                            imageWidth: field.value?.imageWidth,
+                          },
+                        });
+                      }
+                    }}
+                  />
+                  <span>위치 조정</span>
+                </label>
+                {field.value?.imageX != null && field.value?.imageY != null && (
+                  <div className={styles.imagePositionInputs}>
+                    <div className={styles.imagePositionInputGroup}>
+                      <label className={styles.imagePositionLabel}>X</label>
+                      <input
+                        type="number"
+                        className={styles.imagePositionInput}
+                        min={0}
+                        step={1}
+                        value={field.value?.imageX ?? 0}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          const x = Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
+                          updateField(field.id, {
+                            value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: x, imageY: field.value?.imageY ?? 0 },
+                          });
+                        }}
+                      />
+                      <span className={styles.imagePositionUnit}>px</span>
+                    </div>
+                    <div className={styles.imagePositionInputGroup}>
+                      <label className={styles.imagePositionLabel}>Y</label>
+                      <input
+                        type="number"
+                        className={styles.imagePositionInput}
+                        min={0}
+                        step={1}
+                        value={field.value?.imageY ?? 0}
+                        onChange={(e) => {
+                          const n = Number(e.target.value);
+                          const y = Number.isFinite(n) && n >= 0 ? Math.round(n) : 0;
+                          updateField(field.id, {
+                            value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: field.value?.imageX ?? 0, imageY: y },
+                          });
+                        }}
+                      />
+                      <span className={styles.imagePositionUnit}>px</span>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
