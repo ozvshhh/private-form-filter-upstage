@@ -307,6 +307,15 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
     setPreview(url);
   };
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (!f || !f.type.startsWith('image/')) return;
+    setFile(f);
+    const url = URL.createObjectURL(f);
+    setPreview(url);
+  };
+
   const handleUpload = async () => {
     if (!file || !selectedFieldId) {
       if (preview) URL.revokeObjectURL(preview);
@@ -339,7 +348,27 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal open={true} onClose={handleCancel} title="이미지 올리기" size="sm">
-      <div className="image-upload">
+      <div className={styles.imageUpload}>
+        <div
+          className={styles.uploadArea}
+          onDrop={handleDrop}
+          onDragOver={(e) => e.preventDefault()}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <svg className={styles.uploadAreaIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <div className={styles.uploadAreaText}>
+            이미지를 여기에 끌어다 놓거나<br />
+            버튼을 클릭해 선택할 수 있어요.
+          </div>
+          <div className={styles.uploadAreaHint}>
+            PNG, JPG, GIF · 최대 5MB
+          </div>
+        </div>
+
         <input
           ref={fileInputRef}
           type="file"
@@ -347,33 +376,30 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
           onChange={handleFileChange}
           style={{ display: 'none' }}
         />
-        <button
-          className={styles.uploadBtn}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          이미지 파일 선택
-        </button>
+
         {preview && (
           <div className={styles.previewWrap}>
             <img src={preview} alt="미리보기" className={styles.preview} />
             <span className={styles.previewLabel}>선택된 파일</span>
           </div>
         )}
+
         <div className={styles.widthRow}>
-            <label className={styles.widthLabel}>
-              <span>최대 너비</span>
-              <input
-                type="number"
-                className={styles.widthInput}
-                value={width ?? ''}
-                onChange={e => setWidth(e.target.value ? Number(e.target.value) : null)}
-                min={1}
-                max={10000}
-                placeholder="원본 유지"
-              />
-              <span className={styles.widthUnit}>px</span>
-            </label>
-          </div>
+          <label className={styles.widthLabel}>
+            <span>최대 너비</span>
+            <input
+              type="number"
+              className={styles.widthInput}
+              value={width ?? ''}
+              onChange={e => setWidth(e.target.value ? Number(e.target.value) : null)}
+              min={1}
+              max={10000}
+              placeholder="원본 유지"
+            />
+            <span className={styles.widthUnit}>px</span>
+          </label>
+        </div>
+
         <div className={styles.imageModalActions}>
           <button className={styles.cancelBtn} onClick={handleCancel}>
             취소
