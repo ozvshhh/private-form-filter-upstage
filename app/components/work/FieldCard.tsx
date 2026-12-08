@@ -250,7 +250,12 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                   value={field.value?.imageWidth ?? ''}
                   onChange={(e) => {
                     const raw = e.target.value;
-                    const w = raw === '' ? undefined : Math.round(Number(raw));
+                    if (raw === '') {
+                      if (imageSelected) updateField(field.id, { value: { imageId: imageSelected } });
+                      return;
+                    }
+                    const n = Number(raw);
+                    const w = Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
                     if (imageSelected) {
                       updateField(field.id, {
                         value: w != null ? { imageId: imageSelected, imageWidth: w } : { imageId: imageSelected },
