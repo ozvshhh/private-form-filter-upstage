@@ -271,15 +271,16 @@ export async function fillHwpx(
 
       if (paraEl) {
         // 위치 조정 ON이면 PAGE 기준 좌표로 설정
-        if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
+        if (v.imageX != null && v.imageY != null) {
           const xHwp = Math.round(v.imageX * PX);
           const yHwp = Math.round(v.imageY * PX);
           // hp:pos 요소 찾기 (getElementsByTagName은 네임스페이스 지원, 모든 descendant 검색)
           const posElements = pic.getElementsByTagName('hp:pos');
           const pos = posElements.length > 0 ? posElements[0] as Element : undefined;
           if (pos) {
-            pos.setAttribute('vertRelTo', 'PAGE');
-            pos.setAttribute('horzRelTo', 'PAGE');
+            // PARA 기준: 원본 셀 위치에서 imageX/imageY 오프셋만큼 이동
+            pos.setAttribute('vertRelTo', 'PARA');
+            pos.setAttribute('horzRelTo', 'PARA');
             pos.setAttribute('vertOffset', String(yHwp));
             pos.setAttribute('horzOffset', String(xHwp));
           }

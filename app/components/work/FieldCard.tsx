@@ -330,8 +330,8 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={0}
-                          max={1200}
+                          min={-600}
+                          max={600}
                           step={1}
                           value={field.value?.imageX ?? 0}
                           onChange={(e) => {
@@ -348,8 +348,8 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={0}
-                          max={800}
+                          min={-400}
+                          max={400}
                           step={1}
                           value={field.value?.imageY ?? 0}
                           onChange={(e) => {

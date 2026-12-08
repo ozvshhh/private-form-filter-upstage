@@ -5,7 +5,7 @@
 import { useWorkspace } from '../WorkspaceProvider';
 import styles from './DocumentViewer.module.css';
 import type { ParsedDoc, FormField, FieldValueType, TargetKind } from '../../lib/types';
-import { useRef, useEffect, useState, useCallback, useMemo } from 'react';
+import { useRef, useEffect, useState, useCallback, useMemo, useLayoutEffect } from 'react';
 import AddFieldPopover from './AddFieldPopover';
 import { imageUrl } from '../../lib/client/images';
 
@@ -404,6 +404,33 @@ export default function DocumentViewer() {
     }
   }, [imageFieldsWithPosition]);
 
+  // 오버레이 위치: 셀 기준 + imageX/imageY 오프셋 (원본 위치 기준)
+  const [overlayPositions, setOverlayPositions] = useState<Record<string, { left: number; top: number }>>({});
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container || imageFieldsWithPosition.length === 0) return;
+
+    const positions: Record<string, { left: number; top: number }> = {};
+    const paperRect = container.getBoundingClientRect();
+
+    for (const f of imageFieldsWithPosition) {
+      // 셀 요소 찾기 (data-field = 필드 target.id)
+      const cellEl = container.querySelector(`td[data-field="${f.target.id}"]`);
+      if (cellEl) {
+        const cellRect = cellEl.getBoundingClientRect();
+        const x = f.value?.imageX ?? 0;
+        const y = f.value?.imageY ?? 0;
+        positions[f.id] = {
+          left: cellRect.left - paperRect.left + x,
+          top: cellRect.top - paperRect.top + y,
+        };
+      }
+    }
+
+    setOverlayPositions(positions);
+  }, [imageFieldsWithPosition]);
+
   const html = doc && Object.keys(doc.cells).length > 0
     ? renderDoc(doc, fieldMap, selectedFieldId, imageUrls)
     : null;
@@ -559,13 +586,13 @@ export default function DocumentViewer() {
           const imageId = f.value?.imageId!;
           const url = positionImageUrls[imageId];
           if (!url) return null;
-          const x = f.value?.imageX ?? 0;
-          const y = f.value?.imageY ?? 0;
+          const pos = overlayPositions[f.id];
+          if (!pos) return null;
           const w = f.value?.imageWidth;
           const style: React.CSSProperties = {
             position: 'absolute',
-            left: `${x}px`,
-            top: `${y}px`,
+            left: `${pos.left}px`,
+            top: `${pos.top}px`,
             maxWidth: w ? `${w}px` : '120px',
             maxHeight: w ? 'auto' : '120px',
             width: w ? 'auto' : 'auto',
