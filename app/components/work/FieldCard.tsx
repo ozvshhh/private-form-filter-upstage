@@ -369,7 +369,7 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
           )}
 
           {/* 직접 입력 */}
-          {(field.status === 'manual' || field.status === 'needs' || field.status === 'done') && field.valueType !== 'image' && (
+          {(field.status === 'manual' || field.status === 'needs' || field.status === 'done' || field.status === 'auto') && field.valueType !== 'image' && (
             <div className={styles.inputSection}>
               {field.valueType === 'text' && (
                 <>

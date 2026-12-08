@@ -467,7 +467,8 @@ export default function DocumentViewer() {
         const fieldId = fieldEl.dataset.field;
         const existingField = fieldMap.byTargetId.get(fieldId);
         if (existingField) {
-          setSelectedFieldId(fieldId);
+          console.log('[DV] 기존 필드 있는 셀 클릭:', { fieldId, existingFieldId: existingField.id, name: existingField.name });
+          setSelectedFieldId(existingField.id);
           requestAnimationFrame(() => {
             fieldEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           });

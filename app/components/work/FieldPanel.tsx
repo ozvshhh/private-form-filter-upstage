@@ -13,6 +13,7 @@ export default function FieldPanel() {
   const [filter, setFilter] = useState<'all' | 'needs' | 'manual'>('all');
 
   useEffect(() => {
+    console.log('[FP] selectedFieldId 변경:', selectedFieldId);
     if (selectedFieldId) {
       setExpandedId(selectedFieldId);
     }
@@ -20,14 +21,37 @@ export default function FieldPanel() {
 
   // 카드 열림(expandedId) 후 스크롤 + input 포커스
   useEffect(() => {
+    console.log('[FP] expandedId 변경:', expandedId);
     if (expandedId) {
       requestAnimationFrame(() => {
         const card = document.querySelector(`li[data-field-id="${expandedId}"]`);
+        console.log('[FP] 스크롤 시도:', { expandedId, cardFound: !!card });
         if (card) {
           card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           const input = card.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea, input[type="text"], input[type="number"]');
-          if (input && document.activeElement !== input) {
-            input.focus();
+          console.log('[FP] 포커스 시도:', { inputFound: !!input, inputTag: input?.tagName, inputType: input?.type });
+          if (input) {
+            if (document.activeElement !== input) {
+              input.focus();
+              console.log('[FP] 포커스 직후 activeElement:', document.activeElement === input ? 'input' : '다른요소');
+            }
+            // 커서 끝을 보장 (textarea, text input) — 포커스·렌더링 완료 후 지연 실행
+            setTimeout(() => {
+              console.log('[FP] setSelectionRange 시도:', {
+                activeElement: document.activeElement === input ? 'input' : '다른요소',
+                hasMethod: 'setSelectionRange' in input,
+                valueLength: input?.value.length,
+              });
+              if (document.activeElement === input && 'setSelectionRange' in input) {
+                try {
+                  input.setSelectionRange(input.value.length, input.value.length);
+                  console.log('[FP] setSelectionRange 호출 완료');
+                } catch (e) {
+                  console.log('[FP] setSelectionRange 실패:', e instanceof Error ? e.message : String(e));
+                }
+              }
+            }, 50);
+            console.log('[FP] 포커스/커서 처리 시작');
           }
         }
       });
