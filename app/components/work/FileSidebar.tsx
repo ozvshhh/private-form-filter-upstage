@@ -14,29 +14,31 @@ export default function FileSidebar() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 파일 검색 (Fuse.js + AND 토큰 조건)
+  // 파일 검색 (Fuse.js 점수 + 단순 포함 필터링)
   const filteredFiles = (() => {
     if (!searchQuery.trim()) return files;
     const query = searchQuery.trim();
     const queryTokens = query.toLowerCase().split(/\s+/).filter(Boolean);
     if (queryTokens.length === 0) return files;
 
-    const fuse = new Fuse(files, {
+    // 1. 단순 포함 매칭으로 필터링 (한글·영어 모두 대응)
+    const candidates = files.filter((f) => {
+      const name = f.name.toLowerCase();
+      return queryTokens.every((t) => name.includes(t));
+    });
+
+    if (candidates.length === 0) return [];
+
+    // 2. Fuse.js로 점수 계산 및 정렬
+    const fuse = new Fuse(candidates, {
       keys: ['name'],
-      threshold: 0.35,
+      threshold: 0.4,
       includeScore: true,
       ignoreLocation: true,
     });
 
-    const fuseResults = fuse.search(query);
-    // AND 조건: 검색어 모든 토큰이 파일 이름에 포함되어야 함
-    return fuseResults
-      .filter((r) => {
-        const name = r.item.name.toLowerCase();
-        return queryTokens.every((t) => name.includes(t));
-      })
-      .map((r) => r.item)
-      .sort((a, b) => (a as any).score! - (b as any).score!);
+    const results = fuse.search(query);
+    return results.map((r) => r.item);
   })();
 
   // 파일이 없으면 + 파일 추가 버튼 강조
