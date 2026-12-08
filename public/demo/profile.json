@@ -5,7 +5,8 @@
   ],
   "profile": [
     { "key": "이름", "type": "text", "values": [{ "id": "v-name", "text": "홍길동" }] },
-    { "key": "학번", "type": "text", "values": [{ "id": "v-sid", "text": "20231234" }] },
+    { "key": "학번", "type": "text", "values": [{ "id": "v-sid", "text": "19450233" }] },
+    { "key": "학년", "type": "text", "values": [{ "id": "v-grade", "text": "2" }] },
     { "key": "학과", "type": "text", "values": [{ "id": "v-dept", "text": "컴퓨터공학과" }] },
     { "key": "학부", "type": "text", "values": [{ "id": "v-school", "text": "공과대학" }] },
     { "key": "휴대폰 번호", "type": "text", "values": [{ "id": "v-phone", "text": "010-0000-0000" }] },
