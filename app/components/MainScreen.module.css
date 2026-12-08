@@ -59,14 +59,19 @@
   margin: 0 auto var(--space-8);
 }
 
+.heroActions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  flex-wrap: wrap;
+}
+
 .dropzone {
   display: inline-block;
   width: 100%;
   max-width: 820px;
   margin: 0 auto;
-}
-
-.dropzoneInner {
   background: #fff;
   border: 1.5px dashed var(--color-border);
   border-radius: var(--radius-2xl);

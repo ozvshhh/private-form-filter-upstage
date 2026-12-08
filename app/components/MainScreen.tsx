@@ -2,13 +2,22 @@
 
 // MainScreen: 히어로 / 개인정보 / 결과 / 마무리 띠
 import { useState, useRef } from 'react';
-import { useWorkspace, FileUpload, PendingUpload } from './WorkspaceProvider';
+import { useWorkspace } from './WorkspaceProvider';
 import styles from './MainScreen.module.css';
-import { Upload, Play, Lock, Shield, FileText } from 'lucide-react';
+import { Play, Lock, Shield, FileText, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 export default function MainScreen() {
   const { files, activeFileId, setActiveFileId, isUploading } = useWorkspace();
+  const router = useRouter();
   const hasActiveWork = files.some((f) => f.stage === 'ready');
+
+  const handleStart = () => {
+    if (hasActiveWork && activeFileId) {
+      setActiveFileId(activeFileId);
+    }
+    router.push('/work');
+  };
 
   return (
     <div className={styles.main}>
@@ -36,13 +45,13 @@ export default function MainScreen() {
           개인정보는 내 기기 안에서만 다뤄요.
         </p>
 
-        <Dropzone />
-
-        {hasActiveWork && activeFileId && (
-          <button className={styles.continueBtn} onClick={() => setActiveFileId(activeFileId)}>
-            이어서 하기 →
+        <div className={styles.heroActions}>
+          <button className={styles.primaryBtn} onClick={handleStart}>
+            시작하기
+            <ArrowRight size={16} />
           </button>
-        )}
+          <PlayDemoButtonSmall />
+        </div>
 
         <TrustPills />
       </section>
@@ -116,95 +125,6 @@ export default function MainScreen() {
 }
 
 // ── 드롭존 ────────────────────────────────────────────────
-function Dropzone() {
-  const { openModal, addFiles, setPendingUploads, processUploads } = useWorkspace();
-  const [dragging, setDragging] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const extractFormat = (filename: string): 'hwp' | 'hwpx' | 'docx' | 'pdf' => {
-    const ext = filename.split('.').pop()?.toLowerCase() || '';
-    if (ext === 'hwp') return 'hwp';
-    if (ext === 'hwpx') return 'hwpx';
-    if (ext === 'docx') return 'docx';
-    if (ext === 'pdf') return 'pdf';
-    return 'hwpx';
-  };
-
-  const handleFiles = (fileList: File[]) => {
-    if (fileList.length > 5) return;
-    const uploads: FileUpload[] = fileList.map((file) => ({
-      file,
-      format: extractFormat(file.name),
-      warned: false,
-    }));
-    const fileIds = addFiles(uploads);
-    // 파일 목록에도 추가 (상태 표시용) + pendingUploads에 fileId 설정
-    setPendingUploads(fileList.map((file, idx) => ({
-      file,
-      format: extractFormat(file.name),
-      fileId: fileIds[idx],
-    })));
-    processUploads();
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(true);
-  };
-
-  const handleDragLeave = () => setDragging(false);
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragging(false);
-    const fileList = Array.from(e.dataTransfer.files);
-    if (fileList.length === 0) return;
-    handleFiles(fileList);
-  };
-
-  const handleSelect = () => inputRef.current?.click();
-
-  return (
-    <div
-      className={`${styles.dropzone} ${dragging ? styles.dragging : ''}`}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      <div className={styles.dropzoneInner}>
-        <div className={styles.iconChipLg}>
-          <Upload size={28} strokeWidth={2.2} />
-        </div>
-        <h3 className={styles.dropzoneTitle}>빈 양식을 올려 주세요</h3>
-        <div className={styles.dropzoneActions}>
-          <button className={styles.primaryBtn} onClick={handleSelect}>
-            파일 선택
-          </button>
-          <PlayDemoButtonSmall />
-        </div>
-        <div className={styles.formatChips}>
-          <span className={styles.formatChip}><span className={styles.formatChipText}>HWP</span></span>
-          <span className={styles.formatChip}><span className={styles.formatChipText}>HWPX</span></span>
-          <span className={styles.formatChip}><span className={styles.formatChipText}>DOCX</span></span>
-          <span className={styles.formatChip}><span className={styles.formatChipText}>PDF</span></span>
-        </div>
-        <p className={styles.dropzoneSub}>한 번에 최대 5개까지 올릴 수 있어요.</p>
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        accept=".hwp,.hwpx,.docx,.pdf"
-        className={styles.hiddenInput}
-        onChange={(e) => {
-          const fileList = Array.from(e.target.files || []);
-          if (fileList.length) handleFiles(fileList);
-        }}
-      />
-    </div>
-  );
-}
-
 function PlayDemoButtonSmall() {
   const { enterDemoMode } = useWorkspace();
   return (
