@@ -6,14 +6,15 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function WorkPage() {
-  const { files } = useWorkspace();
+  const { files, isStorageLoading } = useWorkspace();
   const router = useRouter();
 
   useEffect(() => {
+    if (isStorageLoading) return;
     if (!files.some((f) => f.stage === 'ready')) {
       router.replace('/');
     }
-  }, [files, router]);
+  }, [files, router, isStorageLoading]);
 
   return <WorkScreen />;
 }

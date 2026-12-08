@@ -51,6 +51,7 @@ interface WorkspaceContextValue {
   addFiles: (uploads: FileUpload[]) => string[];
   updateFile: (id: string, patch: Partial<WorkFile>) => void;
   removeFile: (id: string) => void;
+  isStorageLoading: boolean;
 
   // 칸
   fields: FormField[];
@@ -107,6 +108,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // 파일
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
+  const [isStorageLoading, setIsStorageLoading] = useState(true);
 
   const addFiles = useCallback((uploads: FileUpload[]): string[] => {
     console.log('[addFiles] called, count:', uploads.length);
@@ -366,7 +368,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     const loadFromStorage = async () => {
       try {
         const storedFiles = await loadAllFiles();
-        if (storedFiles.length === 0) return;
+        if (storedFiles.length === 0) {
+          setIsStorageLoading(false);
+          return;
+        }
 
         // 파일 복원 (data ArrayBuffer 변환 먼저)
         const restored: WorkFile[] = [];
@@ -412,6 +417,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }
       } catch (e) {
         console.error('[IndexedDB load] error:', e);
+      } finally {
+        setIsStorageLoading(false);
       }
     };
     loadFromStorage();
@@ -482,6 +489,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         addFiles,
         updateFile,
         removeFile,
+        isStorageLoading,
         fields,
         setFields,
         updateField,

@@ -8,6 +8,7 @@ import Modal from './Modal';
 import { useWorkspace } from './WorkspaceProvider';
 import { processFile } from '../lib/client/upload';
 import { putImage } from '../lib/client/images';
+import { saveFile, saveFields as idbSaveFields } from '../lib/client/storage';
 import styles from './AppShell.module.css';
 import { X } from 'lucide-react';
 
@@ -90,6 +91,36 @@ function ShellContent({ children }: { children: ReactNode }) {
         // HWP→HWPX 변환되었으면 format 업데이트
         const format = upload.format === 'hwp' ? 'hwpx' : upload.format;
         updateFile(fileId, { fields, data, doc, format });
+
+        // IndexedDB에 파일 저장 (data → Blob)
+        if (data) {
+          const mimeType =
+            format === 'hwpx'
+              ? 'application/hwp+zip'
+              : format === 'pdf'
+              ? 'application/pdf'
+              : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          const blob = new Blob([data], { type: mimeType });
+          saveFile({
+            id: fileId,
+            name: upload.file.name,
+            format,
+            data: blob,
+            uploadedAt: Date.now(),
+            updatedAt: Date.now(),
+            stage: 'ready',
+          }).catch((e) => console.error('[IndexedDB saveFile] error:', e));
+        } else {
+          console.log('[IndexedDB] saveFile 건너뜀: data 없음, fileId=' + fileId);
+        }
+
+        // 필드 저장
+        try {
+          idbSaveFields(fileId, JSON.stringify(fields)).catch((e) => console.error('[IndexedDB saveFields] error:', e));
+        } catch (e) {
+          console.error('[IndexedDB saveFields] error:', e);
+        }
+
         // 글로벌 필드 상태도 업데이트 (DocumentViewer에서 labelCellId 사용하도록)
         setFields(fields);
         setActiveFileId(fileId);
