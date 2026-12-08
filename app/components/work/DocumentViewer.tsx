@@ -474,6 +474,14 @@ export default function DocumentViewer() {
         }
         const isCell = fieldEl.tagName === 'TD';
         const kind: TargetKind = isCell ? 'cell' : 'paragraph-after-label';
+        // 빈 셀(병합 누락 위치, width/height=0)은 필드 추가 불가
+        const cellData = doc?.cells[fieldId];
+        if (isCell && cellData && (cellData.width === 0 || cellData.height === 0)) {
+          setPopoverCellId(null);
+          setShowPopover(false);
+          console.warn('[DocumentViewer] 빈 셀은 필드 추가 불가:', fieldId);
+          return;
+        }
         const rect = fieldEl.getBoundingClientRect();
         setPopoverPosition({ top: rect.bottom + 6, left: Math.max(0, rect.left) });
         setShowPopover(true);
@@ -492,6 +500,11 @@ export default function DocumentViewer() {
           const existingField = fieldMap.byTargetId.get(fieldId);
           if (existingField) {
             setSelectedFieldId(fieldId);
+            return;
+          }
+          // 빈 셀(병합 누락 위치, width/height=0)은 필드 추가 불가
+          const cellData = doc?.cells[fieldId];
+          if (cellData && (cellData.width === 0 || cellData.height === 0)) {
             return;
           }
           const rect = td.getBoundingClientRect();
