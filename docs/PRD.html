@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>private-form-filler PRD</title>
+<style>
+  @page { size: A4; margin: 20mm 18mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Nanum Gothic', sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.7;
+    color: #1f2937;
+    background: #fff;
+  }
+  .page-break { page-break-before: always; }
+  h1 { font-size: 22pt; color: #1B64DA; margin-bottom: 4pt; }
+  h2 { font-size: 14pt; color: #1f2937; border-bottom: 2px solid #1B64DA; padding-bottom: 4pt; margin-top: 18pt; margin-bottom: 8pt; }
+  h3 { font-size: 11.5pt; color: #3182F6; margin-top: 12pt; margin-bottom: 4pt; }
+  .cover { text-align: center; padding: 80px 0 40px; }
+  .cover h1 { font-size: 28pt; margin-bottom: 8pt; }
+  .cover .subtitle { font-size: 13pt; color: #6b7684; margin-bottom: 40px; }
+  .cover .meta { font-size: 10pt; color: #9ca3af; margin-top: 60px; line-height: 2; }
+  .cover .logo {
+    width: 64px; height: 64px; border-radius: 12px;
+    background: #1B64DA; color: #fff; display: inline-flex;
+    align-items: center; justify-content: center;
+    font-size: 24pt; font-weight: 700; margin-bottom: 20px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.5pt; }
+  th, td { border: 1px solid #d1d6db; padding: 5px 8px; vertical-align: top; text-align: left; }
+  th { background: #f3f4f6; font-weight: 600; color: #374151; width: 22%; }
+  td { background: #fff; }
+  ul, ol { margin: 4px 0 8px 18px; }
+  li { margin-bottom: 2px; }
+  .note { background: #f0f7ff; border-left: 3px solid #3182F6; padding: 8px 12px; margin: 8px 0; font-size: 9.5pt; }
+  .warn { background: #fff6e5; border-left: 3px solid #ff9f0a; padding: 8px 12px; margin: 8px 0; font-size: 9.5pt; }
+  .flow { background: #f0fdf4; border-left: 3px solid #03B26C; padding: 8px 12px; margin: 8px 0; font-size: 9.5pt; }
+  code { background: #f3f4f6; padding: 1px 4px; border-radius: 3px; font-family: 'Menlo', monospace; font-size: 9pt; }
+  .two-col { display: flex; gap: 16px; }
+  .two-col > div { flex: 1; }
+  .arch { background: #1f2937; color: #e5e7eb; padding: 14px; border-radius: 8px; font-family: 'Menlo', monospace; font-size: 8.5pt; line-height: 1.5; white-space: pre; margin: 8px 0; }
+  .footer { text-align: center; font-size: 8.5pt; color: #9ca3af; margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+</style>
+</head>
+<body>
+
+<!-- 표지 -->
+<div class="cover">
+  <div class="logo">PF</div>
+  <h1>private-form-filler</h1>
+  <p class="subtitle">개인정보 보호형 AI 양식 작성 서비스</p>
+  <div class="meta">
+    <strong>PRD (서비스 개발 기획서)</strong><br>
+    버전 1.0 &nbsp;|&nbsp; 2026년 12월<br>
+    작성자: private-form-filler 팀<br>
+    라이선스: 개인 정보 보호 우선 설계
+  </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- 1. 서비스 개요 -->
+<h2>1. 서비스 개요</h2>
+
+<h3>1.1 한 줄 설명</h3>
+<p>개인정보가 포함된 빈 양식을 올리면 AI가 칸을 찾아 프로필 값을 채워 완성된 파일을 내려받을 수 있는 서비스</p>
+
+<h3>1.2 핵심 가치</h3>
+<ul>
+  <li><strong>개인정보 보호</strong>: 입력된 프로필 값은 서버 저장 없이 브라우저(IndexedDB·메모리)에서만 처리된다. AI 추출은 문서 구조 텍스트만 전송하며 프로필 값은 서버에 보내지 않는다.</li>
+  <li><strong>AI 칸 자동 인식</strong>: 한글(HWP/HWPX)·PDF·DOCX 문서의 표·문단에서 빈 칸을 자동으로 찾아 목록을 제공한다.</li>
+  <li><strong>이미지 필드 지원</strong>: 신분증·통장사본·서명 등 이미지 칸을 업로드하고 문서 위에 자유롭게 배치(크기·위치 조정)할 수 있다.</li>
+  <li><strong>체험하기</strong>: 로그인 없이 샘플 문서와 더미 프로필로 즉시 서비스 흐름을 경험할 수 있다.</li>
+</ul>
+
+<h3>1.3 지원 형식</h3>
+<table>
+  <tr><th>입력 형식</th><th>변환</th><th>비고</th></tr>
+  <tr><td>HWP (한글 바이너리)</td><td>HWPX로 변환 후 파싱</td><td>서버 변환 API 사용</td></tr>
+  <tr><td>HWPX (OWPML)</td><td>그대로 파싱</td><td>@rhwp/core로 페이지 렌더링</td></tr>
+  <tr><td>PDF</td><td>HWPX로 변환 후 파싱</td><td>pdfjs-dist 기반 변환</td></tr>
+  <tr><td>DOCX</td><td>변환 시도 (미지원 안내)</td><td>향후 지원 예정</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 2. 문제 정의 -->
+<h2>2. 문제 정의 / 배경</h2>
+
+<h3>2.1 해결하려는 문제</h3>
+<ul>
+  <li><strong>수동 칸 채우기의 번거로움</strong>: 장학금·지원금 신청 등 반복적인 양식에 동일한 개인정보(성명, 학번, 주소 등)를 매번 손으로 기입해야 한다.</li>
+  <li><strong>이미지 칸 처리의 어려움</strong>: 신분증 사본, 통장 사본, 서명 이미지 등 비텍스트 칸은 위치·크기 조절이 까다롭고, 한글에서 직접 편집하기 불편하다.</li>
+  <li><strong>개인정보 우려</strong>: 온라인 양식 작성 서비스에 프로필을 입력하면 서버에 저장될 수 있다는 불안이 있다.</li>
+</ul>
+
+<h3>2.2 기존 대안과 차별점</h3>
+<table>
+  <tr><th>대안</th><th>한계</th><th>본 서비스 차별점</th></tr>
+  <tr><td>한글에서 직접 손으로 작성</td><td>칸마다 반복 입력, 이미지 배치 번거로움</td><td>AI가 칸을 자동 인식하고 프로필로 한 번에 채움</td></tr>
+  <tr><td>온라인 양식 서비스</td><td>프로필이 서버에 저장될 수 있다는 불안</td><td>프로필은 브라우저 내에서만 처리, 서버는 문서 구조만 분석</td></tr>
+  <tr><td>이미지 삽입 (한글)</td><td>문서 서식을 해치지 않고 이미지 배치 어려움</td><td>이미지를 원본 글자 위에 떠 있는 형태로 배치 (문서 서식 무변경)</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 3. 목표 -->
+<h2>3. 목표 / 성공 지표</h2>
+
+<h3>3.1 MVP 목표</h3>
+<ol>
+  <li>빈 양식(HWP/HWPX/PDF) 업로드 → AI 필드 추출 → 필드 목록 확인까지의 흐름 완성</li>
+  <li>텍스트 필드 값 입력 및 적용, 이미지 업로드 및 문서 배치</li>
+  <li>채워진 HWPX 파일 다운로드</li>
+  <li>체험하기(데모)로 로그인 없이 서비스 시연 가능</li>
+</ol>
+
+<h3>3.2 측정 지표 (MVP 단계)</h3>
+<table>
+  <tr><th>지표</th><th>목표</th></tr>
+  <tr><td>양식 파싱 성공률</td><td>업로드된 HWP/HWPX/PDF의 90% 이상에서 필드 추출 성공</td></tr>
+  <tr><td>필드 인식 정확도</td><td>추출된 필드 중 잘못된 라벨 매칭 20% 이하</td></tr>
+  <tr><td>이미지 업로드 성공률</td><td>업로드한 이미지 100% 문서에 배치 가능</td></tr>
+  <tr><td>완성본 다운로드 성공률</td><td>채우기 완료 후 다운로드 시도 100% 성공</td></tr>
+</table>
+
+<div class="note"><strong>참고:</strong> MVP 단계에서는 정량 지표 수집 인프라보다 기능 구현 자체에 집중한다. 지표는 향후 실제 사용 데이터로 보완한다.</div>
+
+<div class="page-break"></div>
+
+<!-- 4. 타겟 사용자 -->
+<h2>4. 타겟 사용자</h2>
+<ul>
+  <li><strong>학생</strong>: 장학금·지원금·대회 참가 신청서 등 반복 제출 양식이 많은 대학·대학원생</li>
+  <li><strong>지원 사업 신청자</strong>: 정부·지자체·기관 지원 사업 양식을 수시로 작성하는 개인</li>
+  <li><strong>서류 제출이 잦은 사람</strong>: 신분증·통장사본·서명 등 이미지 첨부 칸이 포함된 양식을 자주 작성하는 사용자</li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- 5. 핵심 기능 -->
+<h2>5. 핵심 기능 상세</h2>
+
+<h3>5.1 양식 업로드</h3>
+<ul>
+  <li><strong>방식</strong>: 화면 중앙 드래그 앤 드롭 또는 '파일 선택' 클릭</li>
+  <li><strong>지원 형식</strong>: HWP, HWPX, PDF (DOCX는 변환 시도 후 미지원 안내)</li>
+  <li><strong>처리</strong>: HWP·PDF는 서버에서 HWPX로 변환 후 클라이언트에서 파싱</li>
+  <li><strong>다중 파일</strong>: 여러 양식을 동시에 올릴 수 있으며 각각 별도 파일로 관리</li>
+</ul>
+
+<div class="warn"><strong>예외:</strong> 잘못된 형식·손상된 파일 업로드 시 '양식을 읽을 수 없었어요' 안내. 2,000칸 초과 시 처리 중단.</div>
+
+<h3>5.2 AI 칸(필드) 추출</h3>
+<ul>
+  <li><strong>처리 흐름</strong>: 문서 파싱 → 셀·문단 텍스트 추출 → Upstage API에 구조 전달 → AI가 빈 칸(필드) 목록 반환</li>
+  <li><strong>표시</strong>: 왼쪽 파일사이드바에 파일별 필드 목록, 중앙 편집화면에 문서 위에 필드 하이라이트 표시</li>
+  <li><strong>필드 정보</strong>: 필드명(라벨), 타입(text/image/check/date), 상태(auto/needs/manual/done), 매칭 추천 키</li>
+</ul>
+
+<div class="note"><strong>AI 전송 데이터</strong>: 프로필 값은 전송하지 않는다. 문서에 실제로 쓰여 있는 라벨 텍스트만 API에 보내 칸 위치를 찾는다.</div>
+
+<h3>5.3 프로필 값 입력·적용</h3>
+<ul>
+  <li><strong>필드 클릭</strong>: 편집화면에서 칸 클릭 → 오른쪽 필드패널에서 값 선택/입력</li>
+  <li><strong>입력 방식</strong>:
+    <ul>
+      <li><strong>직접 입력</strong>: 텍스트 필드에 값 타이핑</li>
+      <li><strong>추천값 선택</strong>: AI가 프로필과 유사도 기반으로 추천한 값 칩 선택</li>
+      <li><strong>이미지 업로드</strong>: '새 이미지 올리기' 버튼 → 파일 선택 → IndexedDB 저장 → 셀 선택 모드에서 문서 내 위치 클릭</li>
+    </ul>
+  </li>
+  <li><strong>상태 변화</strong>: 값 적용 시 필드 상태가 auto→done으로 변경</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h3>5.4 이미지 업로드 및 위치 조정</h3>
+<ul>
+  <li><strong>업로드</strong>: FieldCard의 '새 이미지 올리기' → 파일 선택 → <code>normalizeImage()</code>로 PNG/JPEG 통일 → IndexedDB 저장</li>
+  <li><strong>셀 선택 모드</strong>: 모달에서 문서 미리보기 표시 → 원하는 칸 클릭 → 해당 칸에 이미지 연결</li>
+  <li><strong>미세 조정</strong>: 너비 슬라이더 + X/Y 좌표 슬라이더(−1200~1200px)로 문서 위 이미지 위치·크기 조정</li>
+  <li><strong>특징</strong>: 이미지는 원본 문서 서식(글자·표)을 바꾸지 않고 글자 위에 떠 있는 형태로 배치. 완성본 보기에서도 동일 위치 확인 가능</li>
+</ul>
+
+<div class="note"><strong>데모 이미지</strong>: 체험하기 모드에서는 미리 준비된 신분증·통장사본·서명 placeholder 이미지가 자동 로드된다.</div>
+
+<h3>5.5 완성본 보기</h3>
+<ul>
+  <li><strong>위치</strong>: 편집화면 툴바의 '완성본 보기' 탭 (HWPX·PDF만 지원, DOCX는 편집=완성본 동일)</li>
+  <li><strong>렌더링</strong>: @rhwp/core로 HWPX 페이지를 캔버스에 렌더 → toDataURL → img 태그로 표시. 다중 페이지 순차적으로 렌더</li>
+  <li><strong>채워진 문서</strong>: 필드 값이 적용된 HWPX를 별도 생성(fillHwpx)하여 함께 렌더링. 원본과 채운본을 비교 확인 가능</li>
+  <li><strong>다운로드</strong>: '내려받기' 버튼으로 채워진 HWPX 다운로드</li>
+</ul>
+
+<div class="warn"><strong>주의:</strong> @rhwp/core의 WASM 파일(rhwp_bg.wasm)이 public/ 루트에 있어야 정상 동작한다.</div>
+
+<h3>5.6 체험하기 (데모)</h3>
+<ul>
+  <li><strong>진입</strong>: 상단 '체험하기' 버튼 → demo/profile.json에서 더미 프로필·신분증·통장사본·서명 이미지 자동 로드</li>
+  <li><strong>자동 설정</strong>: 프로필 값이 필드패널에 표시되고, 이미지 파일이 메모리에 로드되며, 문서(2종)가 작업 파일로 추가됨</li>
+  <li><strong>용도</strong>: 로그인 없이 서비스 전체 흐름을 체험할 수 있음. 제출용 시연에도 사용</li>
+  <li><strong>데이터 보존</strong>: 데모 프로필은 브라우저 메모리에서만 유지되고 페이지 새로고침 시 초기화</li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- 6. 시스템 구성 -->
+<h2>6. 시스템 구성</h2>
+
+<h3>6.1 전체 아키텍처</h3>
+<div class="arch">┌─────────────────────────────────────────────────────────────┐
+│                        클라이언트 (브라우저)                      │
+│  ┌──────────┐  ┌──────────────┐  ┌─────────────────────────────┐ │
+│  │ 업로드    │→ │  파싱·추출    │→ │  필드 목록 표시·값 입력        │ │
+│  │ (Drag&Drop)│  │ (readStructure)│  │  (WorkspaceProvider 상태)      │ │
+│  └──────────┘  └──────────────┘  └─────────────┬───────────────┘ │
+│                                                 │                 │
+│                    이미지 처리                      │                 │
+│  IndexedDB 저장 ← normalizeImage(canvas) ← 파일 선택              │
+│                         │                        │                 │
+│                    완성본 렌더링                       │                 │
+│  @rhwp/core 캔버스 렌더 ← fillHwpx(채워진 HWPX) ← 필드값 적용    │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                    ┌─────────┴─────────┐
+                    ▼                   ▼
+          ┌──────────────┐    ┌──────────────┐
+          │  Upstage API  │    │ HWP→HWPX     │
+          │  (칸 추출 AI)  │    │ 변환 서버     │
+          └──────────────┘    └──────────────┘
+</div>
+
+<h3>6.2 주요 모듈</h3>
+<table>
+  <tr><th>모듈</th><th>위치</th><th>역할</th></tr>
+  <tr><td>WorkspaceProvider</td><td>app/components/WorkspaceProvider.tsx</td><td>전체 상태(파일, 필드, 프로필, 데모모드) 관리, Context 공급</td></tr>
+  <tr><td>DocumentViewer</td><td>app/components/work/DocumentViewer.tsx</td><td>문서 렌더링, 필드 하이라이트, 셀 클릭 처리</td></tr>
+  <tr><td>ViewerPane</td><td>app/components/work/ViewerPane.tsx</td><td>편집보기/완성본보기 전환, 툴바</td></tr>
+  <tr><td>CompletedView</td><td>app/components/work/CompletedView.tsx</td><td>HWPX·PDF 완성본 렌더링, 다운로드</td></tr>
+  <tr><td>FieldPanel / FieldCard</td><td>app/components/work/FieldPanel.tsx, FieldCard.tsx</td><td>오른쪽 필드 목록·입력 UI</td></tr>
+  <tr><td>upload.ts</td><td>app/lib/client/upload.ts</td><td>파싱·추출·AI 매칭·필드 적용 파이프라인</td></tr>
+  <tr><td>fill.ts</td><td>app/lib/hwpx/fill.ts</td><td>HWPX 채우기: hp:pic 생성, 이미지 삽입, 필드값 기록</td></tr>
+  <tr><td>images.ts</td><td>app/lib/client/images.ts</td><td>IndexedDB 이미지 저장·조회, normalizeImage</td></tr>
+  <tr><td>AppShell</td><td>app/components/AppShell.tsx</td><td>전체 레이아웃, ImageUploadModal, 다운로드</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 7. 데이터 흐름 -->
+<h2>7. 데이터 흐름 (입력 → 처리 → 출력)</h2>
+
+<div class="flow">
+<strong>① 입력 (업로드)</strong><br>
+사용자 → 파일 드래그/선택 → File 객체로 받음 → format 판별(HWP/HWPX/PDF/DOCX)<br>
+HWP·PDF → 서버 /api/hwp/convert로 HWPX 변환 요청 → ArrayBuffer 수신<br>
+모든 형식 → FileSidebar에 파일 등록 (workId, name, format, stage)
+</div>
+
+<div class="flow">
+<strong>② 처리 (파싱·추출·채우기)</strong><br>
+processFile() 호출 → readStructure(ArrayBuffer) → 셀·문단 텍스트 추출<br>
+→ POST /api/ai/extract-fields (문서 라벨 텍스트만 전송) → 필드 목록 수신<br>
+→ recommendKeys(추출필드, 프로필) → 유사도 기반 라벨 매칭 → applyFieldStatus<br>
+→ 필드 상태·추천값·suggestKey 설정 완료<br>
+</div>
+
+<div class="flow">
+<strong>③ 입력 (값 적용)</strong><br>
+사용자 → 칸 클릭 → FieldPanel에서 값 선택/직접 입력/이미지 업로드<br>
+→ updateField(id, { value }) → WorkspaceProvider fields 상태 갱신<br>
+→ 필드 상태 auto→done 변경, 편집화면 하이라이트 업데이트
+</div>
+
+<div class="flow">
+<strong>④ 출력 (완성본·다운로드)</strong><br>
+필드값 변경 시 → fillHwpx(원본ArrayBuffer, 채워진필드, getFillImage) → 채워진 HWPX Uint8Array<br>
+→ CompletedView @rhwp/core로 페이지 렌더 → img 표시<br>
+→ '내려받기' 클릭 → filledBytes를 Blob → 다운로드 링크 생성 → 클릭
+</div>
+
+<div class="page-break"></div>
+
+<!-- 8. 데모 프로필 -->
+<h2>8. 체험하기 데모 프로필</h2>
+<p>체험하기 모드에서 자동 로드되는 더미 프로필. 실제 개인정보가 아니며, 브라우저 메모리에서만 유지되고 IndexedDB에 저장되지 않는다.</p>
+
+<table>
+  <tr><th>문서</th><th>필드</th><th>샘플값</th></tr>
+  <tr><td rowspan="4">신분증·통장사본</td><td>성명</td><td>홍길동</td></tr>
+  <tr><td>학번</td><td>20231234</td></tr>
+  <tr><td>신분증 사본</td><td>미리 준비된 placeholder 이미지</td></tr>
+  <tr><td>통장 사본</td><td>미리 준비된 placeholder 이미지</td></tr>
+  <tr><td rowspan="12">신청서</td><td>성명(예금주)</td><td>홍길동</td></tr>
+  <tr><td>주민등록번호</td><td>900101-1234567</td></tr>
+  <tr><td>국적</td><td>대한민국</td></tr>
+  <tr><td>E-mail</td><td>hong@example.ac.kr</td></tr>
+  <tr><td>휴대전화</td><td>010-0000-0000</td></tr>
+  <tr><td>은행명/계좌번호</td><td>OO은행 123-456-789012</td></tr>
+  <tr><td>주소</td><td>울산광역시 남구 대학로 93</td></tr>
+  <tr><td>우편번호</td><td>44610</td></tr>
+  <tr><td>소속대학</td><td>울산대학교</td></tr>
+  <tr><td>소속학부(과)</td><td>컴퓨터공학과</td></tr>
+  <tr><td>과정 및 학기</td><td>학사과정 5학기</td></tr>
+  <tr><td>신청인(서명)</td><td>미리 준비된 placeholder 이미지</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 9. 비기능 요구사항 -->
+<h2>9. 비기능 요구사항</h2>
+
+<table>
+  <tr><th>항목</th><th>요구사항</th></tr>
+  <tr><td>개인정보 보호</td><td>프로필 값은 IndexedDB·브라우저 메모리에서만 처리. 서버에는 전송하지 않음. AI 추출은 문서 라벨 텍스트만 사용</td></tr>
+  <tr><td>처리 속도</td><td>AI 추출 응답 5초 이내 (API 호출 기준). HWPX 변환 10초 이내</td></tr>
+  <tr><td>브라우저</td><td>최신 Chrome·Safari·Firefox (ESM 모듈, IndexedDB, Canvas API 지원 브라우저)</td></tr>
+  <tr><td>파일 크기 제한</td><td>단일 파일 20MB 이하 권장. HWPX 변환 결과 10MB 이하 예상</td></tr>
+  <tr><td>칸 수 제한</td><td>단일 문서 최대 2,000칸 (초과 시 처리 중단 안내)</td></tr>
+  <tr><td>모바일</td><td>MVP 단계에서 모바일 대응은 범위 외. 데스크톱 우선</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 10. 예외 처리 -->
+<h2>10. 예외 처리</h2>
+
+<table>
+  <tr><th>상황</th><th>처리</th></tr>
+  <tr><td>지원하지 않는 파일 형식</td><td>업로드 시 format 미식별 → FileSidebar에 등록되지 않거나 '지원하지 않는 형식' 안내</td></tr>
+  <tr><td>손상된 문서</td><td>readStructure 실패 → '양식을 읽을 수 없었어요' 안내, 필드 추출 단계 진입 안 함</td></tr>
+  <tr><td>AI 추출 실패 (API 오류)</td><td>extract-fields API 502/500 → 'AI 처리 중 오류가 발생했어요' 안내. 필드 목록 없이 종료</td></tr>
+  <tr><td>칸 2,000개 초과</td><td>추출 전 단계에서 중단, '칸이 너무 많아요 (최대 2,000칸)' 안내</td></tr>
+  <tr><td>이미지 업로드 실패</td><td>파일 선택 후 normalizeImage 실패 → '이미지 처리에 실패했어요' 안내, IndexedDB 저장 안 함</td></tr>
+  <tr><td>셀 선택 모드에서 취소</td><td>모달 닫기 → 선택되지 않은 상태로 돌아감. 업로드한 이미지는 IndexedDB에 남아 있음</td></tr>
+  <tr><td>WASM 파일 누락 (CompletedView)</td><td>@rhwp/core 초기화 실패 → '문서 뷰어 초기화 실패' 안내, 완성본 렌더링 중단</td></tr>
+  <tr><td>다운로드 중 오류</td><td>downloadConfirm 모달에서 확인 후 다운로드. Blob 생성 실패 시 오류 안내</td></tr>
+  <tr><td>데모 프로필 로드 실패</td><td>/demo/profile.json 404 → '데모 프로필을 불러오지 못했어요' 오류 (현재 해결됨)</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 11. 향후 계획 -->
+<h2>11. 향후 개선 계획</h2>
+
+<ol>
+  <li><strong>DOCX 지원</strong>: 현재 미지원. python-docx 또는 타 라이브러리 기반 변환 추가</li>
+  <li><strong>프로필 저장·불러오기</strong>: 현재는 매번 입력. IndexedDB에 프로필 저장·복원 기능 추가</li>
+  <li><strong>AI 추천 정확도 향상</strong>: 라벨 매칭 유사도 알고리즘 개선, 수동 오버라이드 UI 보완</li>
+  <li><strong>서비스 공개 배포</strong>: Vercel 등 퍼블릭 호스팅에 배포하여 누구나 접근 가능하게</li>
+  <li><strong>추가 문서 형식</strong>: Excel(xlsx) 양식 지원 검토</li>
+  <li><strong>접근성</strong>: 키보드 탐색, 스크린리더 대응 개선</li>
+</ol>
+
+<div class="footer">
+  private-form-filler PRD v1.0 &nbsp;|&nbsp; 2026년 12월 &nbsp;|&nbsp; 개인정보를 보호하며 AI로 양식을 채우는 서비스
+</div>
+
+</body>
+</html>
