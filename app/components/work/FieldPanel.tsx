@@ -15,12 +15,16 @@ export default function FieldPanel() {
   useEffect(() => {
     if (selectedFieldId) {
       setExpandedId(selectedFieldId);
-      // 필드 카드로 스크롤 + input 포커스
+    }
+  }, [selectedFieldId]);
+
+  // 카드 열림(expandedId) 후 스크롤 + input 포커스
+  useEffect(() => {
+    if (expandedId) {
       requestAnimationFrame(() => {
-        const card = document.querySelector(`li[data-field-id="${selectedFieldId}"]`);
+        const card = document.querySelector(`li[data-field-id="${expandedId}"]`);
         if (card) {
           card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-          // 입력 가능한 input/textarea 찾기
           const input = card.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea, input[type="text"], input[type="number"]');
           if (input && document.activeElement !== input) {
             input.focus();
@@ -28,7 +32,7 @@ export default function FieldPanel() {
         }
       });
     }
-  }, [selectedFieldId]);
+  }, [expandedId]);
 
   // 활성 파일 없을 때도 훅 순서 유지를 위해 여기서 정의
   const activeFields = fields.filter((f) => !f.excluded);
