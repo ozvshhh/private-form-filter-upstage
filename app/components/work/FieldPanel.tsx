@@ -4,7 +4,7 @@
 import { useWorkspace } from '../WorkspaceProvider';
 import styles from './FieldPanel.module.css';
 import FieldCard from './FieldCard';
-import { AlertCircle, RefreshCw, ChevronDown } from 'lucide-react';
+import { AlertCircle, RefreshCw, ChevronDown, Image as ImageIcon } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function FieldPanel() {
@@ -121,6 +121,10 @@ export default function FieldPanel() {
               직접 입력
             </button>
           </div>
+          <button className={styles.imageAddHeaderBtn} onClick={() => openModal('image-upload')}>
+            <ImageIcon size={14} />
+            이미지 추가
+          </button>
           {nextUnresolved && (
             <button className={styles.nextBtn} onClick={() => setExpandedId(nextUnresolved.id)}>
               <ChevronDown size={14} />

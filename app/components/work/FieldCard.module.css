@@ -129,6 +129,26 @@
   transition: transform var(--dur-base) var(--ease-out);
 }
 
+.imageAddBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background 150ms ease-out, color 150ms ease-out;
+  flex-shrink: 0;
+}
+
+.imageAddBtn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--color-text-sub);
+}
+
 .chevron.rotated {
   transform: rotate(180deg);
 }
@@ -142,6 +162,12 @@
   border-bottom-right-radius: var(--radius-lg);
   background: var(--color-bg);
   animation: reveal 200ms var(--ease-out);
+}
+
+.cardBody .imageAddBtn {
+  width: 24px;
+  height: 24px;
+  margin-bottom: var(--space-2);
 }
 
 @keyframes reveal {
@@ -313,6 +339,12 @@
   height: 16px;
   accent-color: var(--color-primary);
   cursor: pointer;
+}
+
+.imagePositionHint {
+  font-size: 11px;
+  color: var(--color-text-faint);
+  margin-left: 4px;
 }
 
 /* 이미지 위치 조정 - 슬라이더 */

@@ -33,7 +33,7 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 export default function FieldCard({ field, expanded, selected, onToggle, onApply, onExclude }: FieldCardProps) {
-  const { profile, addProfileValue, openModal, demoMode, updateField, setSelectedFieldId } = useWorkspace();
+  const { profile, addProfileValue, openModal, demoMode, updateField, setSelectedFieldId, setSelectingCellMode, setSelectedCellId } = useWorkspace();
   const [saving, setSaving] = useState(true); // "내 정보에 저장" 체크박스 기본
   const [directText, setDirectText] = useState('');
   const [dateValue, setDateValue] = useState('');
@@ -298,7 +298,6 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                     className={styles.imagePositionCheck}
                     checked={field.value?.imageX != null || field.value?.imageY != null}
                     onChange={(e) => {
-                      // 토글 on/off
                       if (e.target.checked) {
                         // 켤 때: 기존 값 유지 또는 0으로 초기화
                         updateField(field.id, {
@@ -321,6 +320,9 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                     }}
                   />
                   <span>위치 조정</span>
+                  <span className={styles.imagePositionHint}>
+                    (문서 내 떠 있는 위치 이동)
+                  </span>
                 </label>
                 {field.value?.imageX != null && field.value?.imageY != null && (
                   <div className={styles.imagePositionInputs}>
@@ -330,8 +332,8 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={-600}
-                          max={600}
+                          min={-1200}
+                          max={1200}
                           step={1}
                           value={field.value?.imageX ?? 0}
                           onChange={(e) => {
@@ -348,8 +350,8 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={-400}
-                          max={400}
+                          min={-800}
+                          max={800}
                           step={1}
                           value={field.value?.imageY ?? 0}
                           onChange={(e) => {
