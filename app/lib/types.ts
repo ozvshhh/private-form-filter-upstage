@@ -135,6 +135,8 @@ export interface WorkFile {
   pdfForm?: import('./pdf/form').PdfFormModel;
   /** DOCX의 PDF로 받기 준비 (빈 양식 PDF + 위치 표시 좌표) */
   pdf?: PdfPrep;
+  /** 업로드 시작 시각 (등록 날짜 기준 정렬용) */
+  startedAt: number;
 }
 
 export interface PdfPrep {

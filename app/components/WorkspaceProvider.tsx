@@ -3,11 +3,13 @@
 // 작업 공간 상태 관리 (WorkspaceProvider)
 // 파일 목록 · 칸 목록 · 프로필 · 체험 모드 · 모달 상태
 import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import type { WorkFile, FormField, ProfileItem, FileFormat, FileStage, ProfileType, FieldValueType, TargetKind } from '../lib/types';
 import { loadProfile, saveProfile, addToProfile } from '../lib/profile/ops';
 import { newFieldId as newValueId } from '../lib/fields/extract';
 import { putImage } from '../lib/client/images';
 import { extractFormat } from '../lib/document';
+import { processFile } from '../lib/client/upload';
 
 // ── 파일 업로드 신호 ──────────────────────────────────────
 export interface FileUpload {
@@ -91,11 +93,15 @@ interface WorkspaceContextValue {
   // 칸 선택
   selectedFieldId: string | null;
   setSelectedFieldId: (id: string | null) => void;
+
+  // 파일 처리
+  processUploads: () => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   // 파일
   const [files, setFiles] = useState<WorkFile[]>([]);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
@@ -112,10 +118,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       downloaded: false,
     }));
     const ids = incoming.map((i) => i.id);
+    // 새 파일을 앞에 추가 (startedAt 내림차순 정렬 효과)
     setFiles((prev) => {
-      const combined = [...prev, ...incoming];
+      const combined = [...incoming, ...prev];
       if (combined.length > 5) {
-        // 5개 초과 시 마지막부터 잘라내고 경고 (호출 측에서 처리)
         return combined.slice(0, 5);
       }
       return combined;
@@ -325,6 +331,34 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // 칸 선택
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
 
+  // 파일 처리 (경고창 없이 즉시 시작, 파일 탭에서 호출)
+  const processUploads = useCallback(async () => {
+    console.log('[processUploads] start');
+    const pending = [...pendingUploads];
+    if (pending.length === 0) return;
+    clearPendingUploads();
+    setIsUploading(true);
+
+    const promises = pending.map((p) => {
+      const fileId = p.fileId;
+      if (!fileId) return Promise.resolve();
+      return processFile(
+        { file: p.file, format: p.format, warned: false },
+        (stage, error) => updateFile(fileId, { stage, error }),
+        profile,
+      ).then(({ fields, data, doc }) => {
+        const format = p.format === 'hwp' ? 'hwpx' : p.format;
+        updateFile(fileId, { fields, data, doc, format });
+        setFields(fields);
+        setActiveFileId(fileId);
+      });
+    });
+
+    await Promise.all(promises);
+    setIsUploading(false);
+    router.push('/work');
+  }, [pendingUploads, clearPendingUploads, setIsUploading, updateFile, profile, setFields, setActiveFileId, router]);
+
   return (
     <WorkspaceContext.Provider
       value={{
@@ -362,6 +396,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setIsUploading,
         selectedFieldId,
         setSelectedFieldId,
+        processUploads,
       }}
     >
       {children}

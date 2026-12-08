@@ -8,7 +8,7 @@ import { useRef, useEffect, useState } from 'react';
 import { extractFormat } from '../../lib/document';
 
 export default function FileSidebar() {
-  const { files, activeFileId, setActiveFileId, addFiles, updateFile, removeFile, processingFileId, setProcessingFileId, pendingUploads, setPendingUploads, openModal } = useWorkspace();
+  const { files, activeFileId, setActiveFileId, addFiles, updateFile, removeFile, processingFileId, setProcessingFileId, pendingUploads, setPendingUploads, openModal, processUploads } = useWorkspace();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -51,14 +51,14 @@ export default function FileSidebar() {
     }));
     const fileIds = addFiles(uploads);
 
-    // 업로드 대기열 설정 + 경고창 열기
+    // 업로드 대기열 설정 + 즉시 처리 시작 (경고창 없이)
     const pending: PendingUpload[] = fileList.map((file, idx) => ({
       file,
       format: extractFormat(file.name),
       fileId: fileIds[idx],
     }));
     setPendingUploads(pending);
-    openModal('upload-warning');
+    processUploads();
   };
 
   const stageLabel = (stage: string, error?: string) => {
@@ -126,8 +126,11 @@ export default function FileSidebar() {
               </div>
               <div className={styles.fileInfo}>
                 <span className={styles.fileName}>{file.name}</span>
-                <span className={`${styles.fileStatus} ${styles[stageDot(file.stage)]}`}>
-                  {stageLabel(file.stage, file.error)}
+                <span className={styles.fileMeta}>
+                  <span className={`${styles.fileStatus} ${styles[stageDot(file.stage)]}`}>
+                    {stageLabel(file.stage, file.error)}
+                  </span>
+                  <span className={styles.fileDate}>{formatDate(file.startedAt)}</span>
                 </span>
               </div>
             </div>
@@ -148,6 +151,17 @@ export default function FileSidebar() {
       </ul>
     </aside>
   );
+}
+
+// 업로드 날짜 포맷
+function formatDate(ts: number): string {
+  const d = new Date(ts);
+  const yy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${yy}.${mm}.${dd} ${hh}:${mi}`;
 }
 
 // 파일 종류별 아이콘 (간단한 SVG)

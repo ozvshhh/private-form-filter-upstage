@@ -117,7 +117,7 @@ export default function MainScreen() {
 
 // ── 드롭존 ────────────────────────────────────────────────
 function Dropzone() {
-  const { openModal, addFiles, setPendingUploads } = useWorkspace();
+  const { openModal, addFiles, setPendingUploads, processUploads } = useWorkspace();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -144,7 +144,7 @@ function Dropzone() {
       format: extractFormat(file.name),
       fileId: fileIds[idx],
     })));
-    openModal('upload-warning');
+    processUploads();
   };
 
   const handleDragOver = (e: React.DragEvent) => {
