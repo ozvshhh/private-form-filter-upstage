@@ -87,7 +87,7 @@ export default function FileSidebar() {
       fileId: fileIds[idx],
     }));
     setPendingUploads(pending);
-    processUploads();
+    processUploads(pending);
   };
 
   const stageLabel = (stage: string, error?: string) => {

@@ -98,7 +98,7 @@ interface WorkspaceContextValue {
   setSelectedFieldId: (id: string | null) => void;
 
   // 파일 처리
-  processUploads: () => Promise<void>;
+  processUploads: (pendingFromCaller?: PendingUpload[]) => Promise<void>;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -470,11 +470,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, [activeFileId]);
 
   // ── 파일 처리 (경고창 없이 즉시 시작, 파일 탭에서 호출) ────
-  const processUploads = useCallback(async () => {
+  const processUploads = useCallback(async (pendingFromCaller?: PendingUpload[]) => {
     console.log('[processUploads] start');
-    const pending = [...pendingUploads];
+    // 호출자가 pending을 전달했으면 그걸 사용, 아니면 state에서 읽음
+    const pending = pendingFromCaller ?? [...pendingUploads];
     if (pending.length === 0) return;
-    clearPendingUploads();
+    // state도 비움 (호출자가 전달 안 했을 때만)
+    if (!pendingFromCaller) {
+      clearPendingUploads();
+    }
     setIsUploading(true);
 
     const promises = pending.map((p) => {
