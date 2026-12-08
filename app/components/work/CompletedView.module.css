@@ -1,0 +1,134 @@
+/* CompletedView 스타일 */
+
+.container {
+  min-height: 0;
+  background: var(--color-canvas, #f2f4f6);
+  padding: 32px 24px 80px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--grey-100, #f2f4f6);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.segBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-sub, #6b7684);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+.segBtn:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.segBtn.active {
+  background: #fff;
+  color: var(--color-text, #1f2937);
+  box-shadow: 0 1px 3px rgba(0, 23, 51, 0.06);
+}
+
+/* 스크롤 가능 컨테이너 */
+.canvasWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 400px;
+  max-height: calc(100vh - 200px);
+  overflow: auto;
+  padding: 16px 0;
+}
+
+.pageCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-paper, 0 1px 3px rgba(0, 23, 51, 0.06), 0 12px 32px rgba(0, 23, 51, 0.08));
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+/* 페이지 목록 (img 기반) */
+.pageList {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.pageImage {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  box-shadow: var(--shadow-paper, 0 1px 3px rgba(0, 23, 51, 0.06), 0 12px 32px rgba(0, 23, 51, 0.08));
+  border-radius: 2px;
+  background: #fff;
+}
+
+/* 페이지 정보 (텍스트만) */
+.pageInfoOnly {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  font-size: 13px;
+  color: var(--color-text-faint, #9ca3af);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 4px 12px;
+  border-radius: 6px;
+  backdrop-filter: blur(4px);
+}
+
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--color-bg, #f2f4f6);
+  border: 1px solid var(--color-border, #d9dee4);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--color-text, #1f2937);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
+  margin-bottom: 12px;
+}
+
+.downloadBtn:hover {
+  background: var(--color-primary-soft, #e8f3ff);
+  border-color: var(--color-primary, #3182f6);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  color: #6b7684;
+  font-size: 14px;
+  gap: 12px;
+}
+
+.empty svg {
+  opacity: 0.5;
+}

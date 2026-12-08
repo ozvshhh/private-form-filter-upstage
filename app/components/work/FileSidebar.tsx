@@ -1,0 +1,166 @@
+"use client";
+
+// 파일 사이드바: 파일 목록 + 파일 추가
+import { useWorkspace, FileUpload, PendingUpload } from '../WorkspaceProvider';
+import styles from './FileSidebar.module.css';
+import { Upload, X, AlertCircle } from 'lucide-react';
+import { useRef, useEffect, useState } from 'react';
+import { extractFormat } from '../../lib/document';
+
+export default function FileSidebar() {
+  const { files, activeFileId, setActiveFileId, addFiles, updateFile, removeFile, processingFileId, setProcessingFileId, pendingUploads, setPendingUploads, openModal } = useWorkspace();
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // 파일이 없으면 + 파일 추가 버튼 강조
+  const hasFiles = files.length > 0;
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(true);
+  };
+
+  const handleDragLeave = () => setDragging(false);
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const fileList = Array.from(e.dataTransfer.files);
+    if (fileList.length === 0) return;
+    handleFiles(fileList);
+  };
+
+  const handleSelect = () => inputRef.current?.click();
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = Array.from(e.target.files || []);
+    if (fileList.length === 0) return;
+    handleFiles(fileList);
+    e.target.value = '';
+  };
+
+  const handleFiles = (fileList: File[]) => {
+    if (fileList.length > 5) {
+      // TODO: 안내
+      return;
+    }
+    const uploads: FileUpload[] = fileList.map((file) => ({
+      file,
+      format: extractFormat(file.name),
+      warned: false,
+    }));
+    const fileIds = addFiles(uploads);
+
+    // 업로드 대기열 설정 + 경고창 열기
+    const pending: PendingUpload[] = fileList.map((file, idx) => ({
+      file,
+      format: extractFormat(file.name),
+      fileId: fileIds[idx],
+    }));
+    setPendingUploads(pending);
+    openModal('upload-warning');
+  };
+
+  const stageLabel = (stage: string, error?: string) => {
+    switch (stage) {
+      case 'converting': return 'HWP 변환 중';
+      case 'reading': return '구조 읽는 중';
+      case 'extracting': return '칸 찾는 중';
+      case 'matching': return '키 추천 중';
+      case 'ready': return error ? '오류' : '완료';
+      case 'error': return error || '오류';
+      default: return stage;
+    }
+  };
+
+  const stageDot = (stage: string) => {
+    switch (stage) {
+      case 'converting':
+      case 'reading':
+      case 'extracting':
+      case 'matching': return 'pending';
+      case 'ready': return 'done';
+      case 'error': return 'manual';
+      default: return 'pending';
+    }
+  };
+
+  return (
+    <aside className={styles.sidebar}>
+      <div className={styles.sidebarHead}>
+        <h2 className={styles.sidebarTitle}>파일</h2>
+      </div>
+
+      <div
+        className={`${styles.dropArea} ${dragging ? styles.dragging : ''}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept=".hwp,.hwpx,.docx,.pdf"
+          className={styles.hiddenInput}
+          onChange={handleFileChange}
+        />
+        <div className={styles.dropContent}>
+          <div className={styles.addIcon}>
+            <Upload size={20} strokeWidth={2} />
+          </div>
+          <span className={styles.addLabel}>+ 파일 추가</span>
+        </div>
+      </div>
+
+      <ul className={styles.fileList}>
+        {files.map((file) => (
+          <li
+            key={file.id}
+            className={`${styles.fileCard} ${file.id === activeFileId ? styles.active : ''}`}
+            onClick={() => setActiveFileId(file.id)}
+          >
+            <div className={styles.fileCardMain}>
+              <div className={styles.fileIcon}>
+                <FileIcon format={file.format} />
+              </div>
+              <div className={styles.fileInfo}>
+                <span className={styles.fileName}>{file.name}</span>
+                <span className={`${styles.fileStatus} ${styles[stageDot(file.stage)]}`}>
+                  {stageLabel(file.stage, file.error)}
+                </span>
+              </div>
+            </div>
+            <button
+              className={styles.removeBtn}
+              onClick={(e) => { e.stopPropagation(); removeFile(file.id); }}
+              aria-label="파일 제거"
+            >
+              <X size={14} />
+            </button>
+          </li>
+        ))}
+        {files.length === 0 && (
+          <li className={styles.emptyList}>
+            <span>올린 파일이 없어요</span>
+          </li>
+        )}
+      </ul>
+    </aside>
+  );
+}
+
+// 파일 종류별 아이콘 (간단한 SVG)
+function FileIcon({ format }: { format: string }) {
+  const color = format === 'pdf' ? '#F4F9FF' : format === 'docx' ? '#FFF6E5' : '#F2F4F6';
+  const border = format === 'pdf' ? '#3182F6' : format === 'docx' ? '#FF9F0A' : '#D1D6DB';
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" style={{ flexShrink: 0 }}>
+      <rect x="4" y="2" width="22" height="28" rx="3" fill={color} stroke={border} strokeWidth="1.5" />
+      <path d="M12 2 L12 10 L22 10" fill="none" stroke={border} strokeWidth="1.5" strokeLinejoin="round" />
+      {format === 'pdf' && <text x="16" y="22" fontSize="9" fontWeight="700" fill={border} textAnchor="middle">PDF</text>}
+      {format === 'docx' && <text x="16" y="22" fontSize="7" fontWeight="700" fill={border} textAnchor="middle">DOCX</text>}
+      {(format === 'hwp' || format === 'hwpx') && <text x="16" y="22" fontSize="7" fontWeight="700" fill={border} textAnchor="middle">{(format === 'hwp' ? 'HWP' : 'HWPX')}</text>}
+    </svg>
+  );
+}

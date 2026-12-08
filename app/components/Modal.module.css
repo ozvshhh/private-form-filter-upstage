@@ -1,0 +1,195 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--color-scrim);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 120ms ease-out;
+}
+
+.modal {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  animation: modalIn 200ms ease-out;
+}
+
+.sm { max-width: 360px; }
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-sub);
+  transition: background 120ms ease-out;
+}
+
+.close:hover {
+  background: var(--color-bg);
+}
+
+.body {
+  font-size: 14px;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.body p {
+  margin-bottom: 8px;
+}
+
+.body p:last-child {
+  margin-bottom: 0;
+}
+
+.body .warn-text {
+  color: var(--color-manual);
+  font-weight: 500;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.image-upload .file-btn {
+  padding: 10px 16px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+  cursor: pointer;
+  transition: background 120ms ease-out;
+}
+
+.image-upload .file-btn:hover {
+  background: var(--color-bg-alpha);
+}
+
+.image-upload .preview {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+  margin-top: 4px;
+}
+
+.image-upload .upload-btn {
+  padding: 10px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+
+.image-upload .upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.image-upload .cancel-btn {
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+  cursor: pointer;
+  transition: background 120ms ease-out;
+}
+
+.image-upload .cancel-btn:hover {
+  background: var(--color-bg);
+}
+
+.image-upload .widthRow {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: var(--color-bg);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.image-upload .widthLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-sub);
+}
+
+.image-upload .widthLabel span:first-child {
+  flex: 1;
+}
+
+.image-upload .widthInput {
+  width: 80px;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-size: 13px;
+  text-align: center;
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+}
+
+.image-upload .widthInput:focus {
+  border-color: var(--color-primary);
+}
+
+.image-upload .widthUnit {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim, .modal { animation: none; }
+}

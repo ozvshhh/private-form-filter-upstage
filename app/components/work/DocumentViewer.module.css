@@ -1,0 +1,385 @@
+/* DocumentViewer + ViewerPane 공통 스타일 (명세서 8장 기반) */
+
+/* CSS 변수는 app/globals.css에서 정의됨 */
+
+.viewer {
+  min-height: 0;
+  background: var(--color-canvas);
+  padding: 32px 24px 80px;
+}
+
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.viewer-body {
+  min-height: 400px;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--grey-100, var(--color-bg));
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.segBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-sub, #6b7684);
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+.segBtn:hover {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.segBtn.active {
+  background: #fff;
+  color: var(--color-text, #1f2937);
+  box-shadow: 0 1px 3px rgba(0, 23, 51, 0.06);
+}
+
+.toolbar-hint {
+  font-size: 12px;
+  color: #6b7684;
+  margin: 0;
+}
+
+.paper {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: var(--shadow-paper);
+  padding: 40px 48px;
+  font-size: 13px;
+  line-height: 1.6;
+  position: relative;
+}
+
+.paper + .paper {
+  margin-top: 24px;
+}
+
+.doc-p {
+  margin: 0;
+  min-height: 1.6em;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 표 스타일 */
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 4px 0;
+}
+
+.doc-table td {
+  border: 1px solid black;
+  padding: 6px 8px;
+  vertical-align: middle;
+  position: relative;
+  font-size: 13px;
+  transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+
+/* 라벨 셀: 아주 연한 회색 배경 + 약간 굵게 */
+.doc-table td.label {
+  background: var(--grey-50, #f9fafb);
+  font-weight: 500;
+}
+
+/* 칸 아닌 셀 hover: 점선 outline */
+.doc-table td.cell-plain:hover {
+  outline: 1.5px dashed var(--grey-400, #b0b8c1);
+  outline-offset: -3px;
+  cursor: pointer;
+}
+
+.doc-cell {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast);
+}
+
+/* 팝오버 (칸 추가/되살리기) */
+.popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 288px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--grey-200, var(--color-border));
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-weight: 400;
+  cursor: default;
+  text-align: left;
+  animation: pop-in var(--dur-base) var(--ease-out);
+}
+
+.popover-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.popover .chip {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(4px) scale(.98); }
+}
+
+.doc-cell:hover {
+  outline: 1.5px solid var(--color-primary);
+}
+
+/* 필드 상태 클래스 (명세서 4-3) */
+.doc-cell-st-auto,
+.doc-cell-st-done {
+  background: #fff;
+}
+
+.doc-cell-st-needs {
+  background: var(--color-needs-bg);
+  box-shadow: inset 0 -2px 0 var(--color-needs-dot);
+}
+
+.doc-cell-st-manual {
+  background: var(--color-manual-bg);
+  box-shadow: inset 0 -2px 0 var(--color-manual-dot);
+}
+
+.doc-cell-selected {
+  background: var(--color-primary-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--color-primary), 0 0 0 3px rgba(49, 130, 246, 0.18);
+  z-index: 1;
+}
+
+.doc-cell-excluded {
+  opacity: 0.4;
+}
+
+.doc-para {
+  margin: 8px 0;
+  color: var(--color-text, #1f2937);
+}
+
+/* 빈 상태 */
+.viewer-empty {
+  text-align: center;
+  color: #6b7684;
+  padding-top: 120px;
+  font-size: 14px;
+}
+
+/* 공통 입력·버튼 (팝오버 등) */
+.input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border, #d1d6db);
+  border-radius: 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #1f2937);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover, #1B64DA);
+}
+
+.btn-text {
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--color-text-sub, #6b7684);
+  border: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-text:hover {
+  color: var(--color-text);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border, #d1d6db);
+  border-radius: 8px;
+  background: var(--color-surface, #fff);
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--color-text-sub, #6b7684);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--color-primary);
+}
+
+.chip.selected {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary-soft) !important;
+  color: var(--color-primary-text) !important;
+}
+
+/* 필드 히트 공통 */
+.field-hit {
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
+  border-bottom: 2.5px solid transparent;
+}
+
+.field-hit.st-auto {
+  background: var(--color-done-bg);
+  border-bottom-color: var(--color-done-dot);
+}
+
+.field-hit.st-needs {
+  background: var(--color-needs-bg);
+  border-bottom-color: var(--color-needs-dot);
+}
+
+.field-hit.st-manual {
+  background: var(--color-manual-bg);
+  border-bottom-color: var(--color-manual-dot);
+}
+
+.field-hit.st-done {
+  background: var(--color-done-bg);
+  border-bottom-color: var(--color-done-dot);
+}
+
+.field-hit:hover {
+  border-bottom-color: var(--color-primary);
+}
+
+.field-hit.selected {
+  background: var(--color-primary-soft) !important;
+  border-bottom-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.18);
+  z-index: 1;
+}
+
+span.field-hit {
+  border-radius: 6px;
+  padding: 0 3px;
+}
+
+.field-hit .filled {
+  color: var(--color-primary-text);
+  font-weight: 600;
+}
+
+.field-image {
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--color-border, #d1d6db);
+  border-radius: 4px;
+  display: block;
+}
+
+.need-input {
+  color: var(--color-manual);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 스켈레톤 (명세서 4-6) */
+.skeleton .sk-line {
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--grey-100, var(--color-bg)) 0%, var(--grey-200, var(--color-border)) 50%, var(--grey-100, var(--color-bg)) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  margin-bottom: 12px;
+}
+
+.skeleton .sk-title {
+  width: 50%;
+  height: 16px;
+  margin: 0 auto 28px;
+}
+
+.skeleton .sk-row {
+  display: flex;
+  gap: 16px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* PDF 페이지 */
+.pdf-page {
+  overflow: visible;
+}
+
+.pdf-page .field-hit {
+  border: 1px solid black;
+  border-radius: 6px;
+}
+
+.pdf-page .field-hit.st-auto,
+.pdf-page .field-hit.st-done {
+  background: var(--color-glass);
+}
+
+.pdf-excluded:hover {
+  outline: 1.5px dashed #b0b8c1;
+  cursor: pointer;
+}

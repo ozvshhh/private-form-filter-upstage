@@ -1,0 +1,395 @@
+.card {
+  margin-bottom: var(--space-2);
+}
+
+.card.selected .cardHead {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm), 0 0 0 2px var(--color-primary-soft);
+}
+
+.cardHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.cardHead:hover {
+  border-color: var(--color-border);
+}
+
+.card.open .cardHead {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  border-bottom: none;
+}
+
+.cardLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.fieldName {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.valueTypeTag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+
+.cardRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.fieldValue {
+  font-size: 13px;
+  color: var(--color-primary);
+  font-weight: 500;
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fieldValuePlaceholder {
+  font-size: 13px;
+  color: var(--color-text-faint);
+  max-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-auto {
+  background: var(--color-auto-bg);
+  color: var(--color-text-muted);
+}
+
+.status-needs {
+  background: var(--color-needs-bg);
+  color: #B25E00;
+}
+
+.status-manual {
+  background: var(--color-manual-bg);
+  color: #D22030;
+}
+
+.status-done {
+  background: var(--color-done-bg);
+  color: #027A4A;
+}
+
+.chevron {
+  color: var(--color-text-faint);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.chevron.rotated {
+  transform: rotate(180deg);
+}
+
+/* 펼침 본문 */
+.cardBody {
+  padding: var(--space-3);
+  padding-top: 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+  background: var(--color-bg);
+  animation: reveal 200ms var(--ease-out);
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reason {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border-radius: 8px;
+  line-height: 1.5;
+}
+
+/* 이미지 섹션 */
+.imageSection {
+  margin-bottom: var(--space-3);
+}
+
+.imageHint {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  margin-bottom: var(--space-2);
+  line-height: 1.5;
+}
+
+.imageGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--space-2);
+}
+
+.imageChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-2);
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.imageChip:hover {
+  border-color: var(--color-primary);
+}
+
+.imageChip.imageSelected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.imageThumb {
+  width: 64px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--color-bg);
+}
+
+.imageLabel {
+  font-size: 10px;
+  color: var(--color-text-faint);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.imageUploadBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--color-text-sub);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.imageUploadBtn:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+/* 입력 섹션 */
+.inputSection {
+  margin-bottom: var(--space-3);
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--color-bg);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--color-text);
+  line-height: 1.5;
+  resize: none;
+  transition: background var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.input:hover {
+  background: var(--color-canvas);
+}
+
+.input:focus {
+  background: #fff;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 0;
+  box-shadow: var(--shadow-focus);
+}
+
+input[type="date"].input {
+  cursor: pointer;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 13px;
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* 추천값 칩 */
+.chipSection {
+  margin-bottom: var(--space-3);
+}
+
+.chipHint {
+  font-size: 12px;
+  color: var(--color-text-sub);
+  margin-bottom: var(--space-2);
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text);
+  transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+}
+
+.chipKey {
+  color: var(--color-text-faint);
+  font-weight: 400;
+}
+
+.chipDashed {
+  border-style: dashed;
+  border-color: var(--color-border);
+  color: var(--color-text-faint);
+}
+
+.chipDashed:hover {
+  border-style: solid;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* 하단 버튼 */
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.excludeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-faint);
+  border-radius: 8px;
+  transition: color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.excludeBtn:hover {
+  color: var(--color-manual-dot);
+  background: var(--color-manual-bg);
+}
+
+.applyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.applyBtn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.applyBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.applyBtn:disabled {
+  background: var(--color-border);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}

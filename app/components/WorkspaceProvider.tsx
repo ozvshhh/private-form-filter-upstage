@@ -1,0 +1,378 @@
+"use client";
+
+// 작업 공간 상태 관리 (WorkspaceProvider)
+// 파일 목록 · 칸 목록 · 프로필 · 체험 모드 · 모달 상태
+import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from 'react';
+import type { WorkFile, FormField, ProfileItem, FileFormat, FileStage, ProfileType, FieldValueType, TargetKind } from '../lib/types';
+import { loadProfile, saveProfile, addToProfile } from '../lib/profile/ops';
+import { newFieldId as newValueId } from '../lib/fields/extract';
+import { putImage } from '../lib/client/images';
+import { extractFormat } from '../lib/document';
+
+// ── 파일 업로드 신호 ──────────────────────────────────────
+export interface FileUpload {
+  file: File;
+  format: FileFormat;
+  warned: boolean; // 경고창 확인 여부
+}
+
+// ── 모달 상태 ────────────────────────────────────────────
+export type ModalKind = 'upload-warning' | 'download-warning' | 'left-confirm' | 'image-upload' | null;
+
+export interface DownloadWarningData {
+  unresolvedCount: number;
+  fileId: string;
+  fieldNames: string[]; // 최대 5개
+}
+
+// ── 업로드 대기열 (경고창 확인 후 업로드 시작 전) ──────────
+export interface PendingUpload {
+  file: File;
+  format: FileFormat;
+  fileId?: string;
+}
+
+// ── 체험 프로필 (메모리 전용) ─────────────────────────────
+export interface DemoProfile {
+  items: ProfileItem[];
+  imageIds: string[]; // 메모리 이미지 ID
+}
+
+// ── 컨텍스트 ─────────────────────────────────────────────
+interface WorkspaceContextValue {
+  // 파일
+  files: WorkFile[];
+  activeFileId: string | null;
+  setActiveFileId: (id: string | null) => void;
+  addFiles: (uploads: FileUpload[]) => string[];
+  updateFile: (id: string, patch: Partial<WorkFile>) => void;
+  removeFile: (id: string) => void;
+
+  // 칸
+  fields: FormField[];
+  setFields: (fields: FormField[]) => void;
+  updateField: (id: string, patch: Partial<FormField>) => void;
+  excludeField: (id: string) => void;
+  restoreField: (id: string, field: FormField) => void;
+  addField: (fileId: string, cellId: string, name: string, valueType: FieldValueType, kind?: TargetKind, labelText?: string) => Promise<void>;
+
+  // 프로필
+  profile: ProfileItem[];
+  saveProfileState: () => void;
+  addProfileValue: (input: Parameters<typeof addToProfile>[1]) => { key: string; valueId: string };
+
+  // 체험 모드
+  demoMode: boolean;
+  demoProfile: DemoProfile | null;
+  enterDemoMode: () => void;
+  exitDemoMode: () => void;
+
+  // 모달
+  modal: ModalKind;
+  modalData: DownloadWarningData | null;
+  openModal: (kind: ModalKind, data?: DownloadWarningData) => void;
+  closeModal: () => void;
+
+  // 다운로드 확인 콜백 (경고 모달에서 확인 시 호출)
+  onDownloadConfirm: (() => void) | null;
+  setOnDownloadConfirm: (cb: (() => void) | null) => void;
+
+  // 업로드 대기열
+  pendingUploads: PendingUpload[];
+  setPendingUploads: (uploads: PendingUpload[]) => void;
+  clearPendingUploads: () => void;
+
+  // 처리 중 표시
+  processingFileId: string | null;
+  setProcessingFileId: (id: string | null) => void;
+  isUploading: boolean;
+  setIsUploading: (v: boolean) => void;
+
+  // 칸 선택
+  selectedFieldId: string | null;
+  setSelectedFieldId: (id: string | null) => void;
+}
+
+const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
+
+export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  // 파일
+  const [files, setFiles] = useState<WorkFile[]>([]);
+  const [activeFileId, setActiveFileId] = useState<string | null>(null);
+
+  const addFiles = useCallback((uploads: FileUpload[]): string[] => {
+    console.log('[addFiles] called, count:', uploads.length);
+    const incoming = uploads.map((u) => ({
+      id: newValueId(),
+      name: u.file.name,
+      format: u.format,
+      stage: 'converting' as FileStage,
+      startedAt: Date.now(),
+      fields: [] as FormField[],
+      downloaded: false,
+    }));
+    const ids = incoming.map((i) => i.id);
+    setFiles((prev) => {
+      const combined = [...prev, ...incoming];
+      if (combined.length > 5) {
+        // 5개 초과 시 마지막부터 잘라내고 경고 (호출 측에서 처리)
+        return combined.slice(0, 5);
+      }
+      return combined;
+    });
+    console.log('[addFiles] setFiles done');
+    const first = incoming[0];
+    if (first) setActiveFileId(first.id);
+    console.log('[addFiles] done, ids:', ids);
+    return ids;
+  }, []);
+
+  const updateFile = useCallback((id: string, patch: Partial<WorkFile>) => {
+    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+  }, []);
+
+  const removeFile = useCallback((id: string) => {
+    setFiles((prev) => {
+      const next = prev.filter((f) => f.id !== id);
+      if (activeFileId === id) {
+        const remaining = next.filter((f) => f.stage === 'ready');
+        setActiveFileId(remaining.length ? remaining[0].id : null);
+      }
+      return next;
+    });
+  }, [activeFileId]);
+
+  // 칸
+  const [fields, setFields] = useState<FormField[]>([]);
+
+  const updateField = useCallback((id: string, patch: Partial<FormField>) => {
+    setFields((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+  }, []);
+
+  const excludeField = useCallback((id: string) => {
+    setFields((prev) => prev.map((f) => (f.id === id ? { ...f, excluded: true, value: undefined } : f)));
+  }, []);
+
+  const restoreField = useCallback((id: string, field: FormField) => {
+    setFields((prev) =>
+      prev.map((f) => (f.id === id ? { ...field, excluded: false } : f))
+    );
+  }, []);
+
+  // 칸 추가 (셀에 새 폼필드 생성)
+  const addField = useCallback((fileId: string, cellId: string, name: string, valueType: FieldValueType, kind?: TargetKind, labelText?: string) => {
+    console.log('[addField] called, fileId:', fileId, 'cellId:', cellId, 'name:', name, 'valueType:', valueType);
+    const finalId = fields.some((f) => f.id === cellId || f.target?.id === cellId)
+      ? `${cellId}_user_${Date.now()}`
+      : cellId;
+    const field: FormField = {
+      id: finalId,
+      name,
+      valueType,
+      target: { kind: kind || 'cell', id: finalId, labelText: labelText || undefined },
+      status: 'manual',
+      value: undefined,
+      candidates: [],
+      excluded: false,
+    };
+    setFields((prev) => [...prev, field]);
+    setFiles((prev) =>
+      prev.map((f) => {
+        if (f.id === fileId) {
+          return { ...f, fields: [...(f.fields || []), field] };
+        }
+        return f;
+      })
+    );
+    console.log('[addField] done, fieldId:', finalId);
+    return Promise.resolve();
+  }, []);
+
+  // 프로필
+  const [profile, setProfile] = useState<ProfileItem[]>(() => loadProfile());
+  const saveProfileState = useCallback(() => {
+    saveProfile(profile);
+  }, [profile]);
+
+  const addProfileValue = useCallback((input: Parameters<typeof addToProfile>[1]) => {
+    const result = addToProfile(profile, input);
+    setProfile(result.profile);
+    saveProfile(result.profile);
+    return { key: result.key, valueId: result.valueId };
+  }, [profile]);
+
+  // 체험 모드
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoProfile, setDemoProfile] = useState<DemoProfile | null>(null);
+  const demoRunning = useRef(false);
+
+  const enterDemoMode = useCallback(async () => {
+    if (demoRunning.current || demoMode) return;
+    demoRunning.current = true;
+    try {
+      setDemoMode(true);
+
+      // 1. 데모 프로필 로드
+    const profileResp = await fetch('/demo/profile.json');
+    if (!profileResp.ok) throw new Error('데모 프로필을 불러오지 못했어요.');
+    const demoData = await profileResp.json() as {
+      profile: Array<{ key: string; type: 'text' | 'image'; values: Array<{ id: string; text?: string; image?: string }> }>;
+      files: string[];
+    };
+
+    // 2. 프로필 아이템 변환
+    const items: ProfileItem[] = demoData.profile.map((p) => ({
+      key: p.key,
+      type: p.type,
+      values: p.values.map((v) => ({
+        id: v.id,
+        text: v.text,
+        imageId: p.type === 'image' ? v.id : undefined,
+      })),
+      updatedAt: new Date().toISOString(),
+    }));
+
+    // 3. 이미지 메모리 로드 (IndexedDB에 저장하지 않음)
+    // 데모 원본 데이터의 values에서 image URL 접근 (ProfileValue에는 image 필드 없음)
+    const demoRawItems = demoData.profile as Array<{ key: string; type: 'text' | 'image'; values: Array<{ id: string; text?: string; image?: string }> }>;
+    const imageIds: string[] = [];
+    for (const p of demoRawItems) {
+      if (p.type === 'image') {
+        for (const v of p.values) {
+          if (v.image) {
+            const imgResp = await fetch(v.image);
+            if (imgResp.ok) {
+              const blob = await imgResp.blob();
+              const img = await putImage(blob, true, v.id);
+              imageIds.push(img.id);
+            }
+          }
+        }
+      }
+    }
+
+    // 4. 데모 프로필 설정 (메모리 전용)
+    setDemoProfile({ items, imageIds });
+
+    // 5. 데모 파일 pendingUploads 설정
+    const fileUrls = demoData.files as string[];
+    const mockFiles: File[] = [];
+    for (const url of fileUrls) {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const file = new File([blob], url.split('/').pop() || 'demo.hwpx', { type: 'application/hwp+zip' });
+        mockFiles.push(file);
+      }
+    }
+
+    const pending: PendingUpload[] = mockFiles.map((file) => ({
+      file,
+      format: extractFormat(file.name),
+    }));
+    setPendingUploads(pending);
+
+    // 6. 작업 파일로 추가 (사용자 업로드와 동일한 패턴)
+    const uploads = pending.map((u) => ({ file: u.file, format: u.format, warned: false }));
+    const fileIds = addFiles(uploads);
+    console.log('[enterDemoMode] addFiles done, ids:', fileIds);
+    try {
+      setPendingUploads(pending.map((p, i) => ({ ...p, fileId: fileIds[i] })));
+      console.log('[enterDemoMode] setPendingUploads2 done');
+    } catch (e) {
+      console.log('[enterDemoMode] setPendingUploads2 ERROR:', e);
+      throw e;
+    }
+    } finally {
+      demoRunning.current = false;
+    }
+  }, []);
+  // 디버그용: 윈도우 노출 (추후 제거)
+  useEffect(() => {
+    console.log('[WorkspaceProvider] exposing __enterDemoMode');
+    (window as any).__enterDemoMode = enterDemoMode;
+    console.log('[WorkspaceProvider] exposed, type:', typeof (window as any).__enterDemoMode);
+  }, [enterDemoMode]);
+
+  const exitDemoMode = useCallback(() => {
+    setDemoMode(false);
+    setDemoProfile(null);
+  }, []);
+
+  // 모달
+  const [modal, setModal] = useState<ModalKind>(null);
+  const [modalData, setModalData] = useState<DownloadWarningData | null>(null);
+
+  const openModal = useCallback((kind: ModalKind, data?: DownloadWarningData) => {
+    setModal(kind);
+    setModalData(data || null);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setModal(null);
+    setModalData(null);
+  }, []);
+
+  // 다운로드 확인 콜백
+  const [onDownloadConfirm, setOnDownloadConfirm] = useState<(() => void) | null>(null);
+
+  // 업로드 대기열
+  const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
+  const clearPendingUploads = useCallback(() => setPendingUploads([]), []);
+
+  // 처리 중
+  const [processingFileId, setProcessingFileId] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  // 칸 선택
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+
+  return (
+    <WorkspaceContext.Provider
+      value={{
+        files,
+        activeFileId,
+        setActiveFileId,
+        addFiles,
+        updateFile,
+        removeFile,
+        fields,
+        setFields,
+        updateField,
+        excludeField,
+        restoreField,
+        addField,
+        profile,
+        saveProfileState,
+        addProfileValue,
+        demoMode,
+        demoProfile,
+        enterDemoMode,
+        exitDemoMode,
+        modal,
+        modalData,
+        openModal,
+        closeModal,
+        pendingUploads,
+        setPendingUploads,
+        clearPendingUploads,
+        onDownloadConfirm,
+        setOnDownloadConfirm,
+        processingFileId,
+        setProcessingFileId,
+        isUploading,
+        setIsUploading,
+        selectedFieldId,
+        setSelectedFieldId,
+      }}
+    >
+      {children}
+    </WorkspaceContext.Provider>
+  );
+}
+
+export function useWorkspace() {
+  const ctx = useContext(WorkspaceContext);
+  if (!ctx) throw new Error('WorkspaceProvider 없이 useWorkspace 호출');
+  return ctx;
+}
