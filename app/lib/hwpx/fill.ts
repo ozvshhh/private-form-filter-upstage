@@ -262,9 +262,15 @@ export async function fillHwpx(
         const xHwp = Math.round(v.imageX * PX);
         const yHwp = Math.round(v.imageY * PX);
 
-        // 셀 포함 문단 찾기
+        // 셀 포함 문장 찾기 (hp:p 태그까지 부모 체이닝)
         const paraEl = el.nodeName === 'hp:tc'
-          ? (el as Element).closest('hp:p') || (el.parentNode as Element | null)?.closest?.('hp:p')
+          ? (function findPara(node: Node | null): Element | null {
+              while (node) {
+                if (node.nodeName === 'hp:p') return node as Element;
+                node = node.parentNode;
+              }
+              return null;
+            })(el)
           : el;
 
         if (paraEl) {
