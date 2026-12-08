@@ -80,6 +80,19 @@ function paragraphsOf(el: Element): Element[] {
   return sub ? kids(sub, 'hp:p') : [];
 }
 
+/** 표(hp:tc) 바깥의 첫 hp:p를 찾는다 (셀 내부 문단 제외) */
+function findFirstOutOfCellPara(docs: Document[]): Element | null {
+  for (const doc of docs) {
+    for (const p of kids(doc, 'hp:p')) {
+      // 표 셀(hp:tc) 안쪽 문단은 제외
+      const tc = p.closest('hp:tc');
+      if (tc) continue;
+      return p;
+    }
+  }
+  return null;
+}
+
 /** 문단 안 글자에 규칙을 적용한다. <hp:t> 하나 안에서 되면 그것만, 아니면 문단 글자를 합쳐서 */
 function applyToParagraph(p: Element, fn: (s: string) => string | null): boolean {
   const ts: Element[] = [];
@@ -162,7 +175,7 @@ function picXml(binId: string, org: { w: number; h: number }, cur: { w: number; 
   const sx = (cur.w / org.w).toFixed(6);
   const sy = (cur.h / org.h).toFixed(6);
   return (
-    `<hp:pic xmlns:hp="${HP_NS}" xmlns:hc="${HC_NS}" id="${id}" zOrder="${10 + picSeq}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id + 1}" reverse="0">` +
+    `<hp:pic xmlns:hp="${HP_NS}" xmlns:hc="${HC_NS}" id="${id}" zOrder="${1000 + picSeq}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id + 1}" reverse="0">` +
     `<hp:offset x="0" y="0"/><hp:orgSz width="${org.w}" height="${org.h}"/><hp:curSz width="${cur.w}" height="${cur.h}"/>` +
     `<hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${Math.round(cur.w / 2)}" centerY="${Math.round(cur.h / 2)}" rotateimage="1"/>` +
     `<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="${sx}" e2="0" e3="0" e4="0" e5="${sy}" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>` +
@@ -194,6 +207,23 @@ export async function fillHwpx(
   for (const p of paths) docs.push(parseXml(await zip.file(p)!.async('string')));
   const { index } = walkSections(docs.map((d) => d.documentElement));
 
+  // 페이지 크기 추출 (첫 섹션 기준, HWPUNIT → px)
+  let pageWidth = 0, pageHeight = 0;
+  for (const doc of docs) {
+    const pagePr = doc.getElementsByTagName('hp:pagePr')[0];
+    if (pagePr) {
+      const w = parseInt(pagePr.getAttribute('width') || '0', 10);
+      const h = parseInt(pagePr.getAttribute('height') || '0', 10);
+      if (w > 0 && h > 0) {
+        pageWidth = w;
+        pageHeight = h;
+        break;
+      }
+    }
+  }
+  const pageWidthPx = pageWidth / PX;
+  const pageHeightPx = pageHeight / PX;
+
   const headerPath = 'Contents/header.xml';
   const headerDoc = zip.file(headerPath) ? parseXml(await zip.file(headerPath)!.async('string')) : null;
   const header = new HeaderEditor(headerDoc || parseXml('<x/>'));
@@ -203,21 +233,51 @@ export async function fillHwpx(
 
   for (const f of fields) {
     if (f.excluded || !f.value) continue;
-    const el = index.cells.get(f.target.id) || index.paragraphs.get(f.target.id);
-    if (!el) continue;
-    const isCell = el.nodeName === 'hp:tc';
+    const el = f.target.id
+      ? (index.cells.get(f.target.id) || index.paragraphs.get(f.target.id))
+      : null;
+    let targetEl = el;
+    if (!targetEl && f.valueType === 'image') {
+      if (f.target.kind === 'page') {
+        // 페이지 타겟: 표 바깥의 첫 문단만 사용 (셀 내부 문단·첫 셀 제외)
+        targetEl = findFirstOutOfCellPara(docs);
+        // 표 바깥 문단이 없으면 index.paragraphs의 첫 문단으로 fallback
+        if (!targetEl) {
+          const firstPara = index.paragraphs.values().next().value;
+          if (firstPara) targetEl = firstPara;
+        }
+      } else {
+        // 셀·문단 타겟: 기존처럼 첫 문단/셀 fallback
+        const firstPara = index.paragraphs.values().next().value;
+        if (firstPara) targetEl = firstPara;
+      }
+    }
+    if (!targetEl) continue;
+    const isCell = targetEl.nodeName === 'hp:tc';
     const v = f.value;
 
     if (f.valueType === 'image') {
-      if (!v.imageId || !isCell || !hpf) continue;
-      // 안전장치: 글자가 있는 셀은 지우지 않는다
-      if (/[가-힣A-Za-z0-9]/.test(paragraphsOf(el).map((p) => kids(p, 'hp:run').flatMap((r) => kids(r, 'hp:t')).map(tText).join('')).join(''))) continue;
+      console.log(`[fillHwpx] image 필드 처리 시작: fieldId=${f.id}, imageId=${v.imageId}, targetEl.nodeName=${targetEl.nodeName}, isCell=${isCell}, imageX=${v.imageX}, imageY=${v.imageY}`);
+      if (!v.imageId || !hpf) {
+        console.log(`[fillHwpx] image 필드 skip: imageId=${!!v.imageId}, hpf=${!!hpf}`);
+        continue;
+      }
+      // 셀인 경우에만 글자 있는 셀 보호
+      if (isCell && /[가-힣A-Za-z0-9]/.test(paragraphsOf(targetEl).map((p) => kids(p, 'hp:run').flatMap((r) => kids(r, 'hp:t')).map(tText).join('')).join(''))) {
+        console.log(`[fillHwpx] image 필드 skip: 글자 있는 셀 보호`);
+        continue;
+      }
       const img = await getImage(v.imageId);
-      if (!img) continue;
+      if (!img) {
+        console.log(`[fillHwpx] image 필드 skip: getImage 실패`);
+        continue;
+      }
+      console.log(`[fillHwpx] image 가져오기 성공: width=${img.width}, height=${img.height}, ext=${img.ext}`);
       binCount += 1;
       const binId = `pffimg${binCount}`;
       const href = `BinData/${binId}.${img.ext}`;
       zip.file(href, img.bytes);
+      console.log(`[fillHwpx] BinData 추가: href=${href}, bytes.length=${img.bytes.length}`);
       const manifest = hpf.getElementsByTagName('opf:manifest')[0];
       if (manifest) {
         const item = hpf.createElementNS(manifest.namespaceURI, 'opf:item');
@@ -225,9 +285,18 @@ export async function fillHwpx(
         item.setAttribute('href', href);
         item.setAttribute('media-type', img.ext === 'png' ? 'image/png' : 'image/jpeg');
         item.setAttribute('isEmbeded', '1');
-        manifest.insertBefore(item, manifest.firstChild);
+        if (manifest.firstChild) {
+          manifest.insertBefore(item, manifest.firstChild);
+        } else {
+          manifest.appendChild(item);
+        }
+        console.log(`[fillHwpx] manifest item 추가: id=${binId}, href=${href}`);
+      } else {
+        console.log(`[fillHwpx] manifest 없음, BinData만 추가됨`);
       }
-      const inner = cellInner(el);
+      const isPageTarget = f.target.kind === 'page';
+      const inner = isPageTarget ? { width: Infinity, height: Infinity } : cellInner(targetEl);
+      console.log(`[fillHwpx] 타겟 내부 크기: inner.width=${inner.width}, inner.height=${inner.height}, isPageTarget=${isPageTarget}`);
 
       // 원본 크기 (HWPUNIT, 1px = 75 HWPUNIT)
       const orgW = Math.max(1, Math.round(img.width * PX));
@@ -251,38 +320,66 @@ export async function fillHwpx(
         curH = Math.max(1, Math.round(orgH * s));
       }
 
-      const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
+      const pic = targetEl.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
 
-      // 셀 비우기 (실패 시 필드 스킵)
-      const c = clearCell(el);
-      if (!c) continue;
+      // 셀 비우기 (셀 타겟일 때만). 페이지 타겟은 문단 그대로 사용.
+      const isCellTarget = targetEl.nodeName === 'hp:tc';
+      let c: { p: Element; run: Element } | null = null;
+      if (isCellTarget) {
+        c = clearCell(targetEl);
+        if (!c) {
+          console.log(`[fillHwpx] clearCell 실패, skip`);
+          continue;
+        }
+        console.log(`[fillHwpx] clearCell 성공`);
+      }
 
       // 플로팅 이미지 배치: 항상 문단 레벨에 추가
       // 위치 조정 ON → PAGE 기준 좌표, OFF → PARA 기준 (셀 위치)
-      const paraEl = el.nodeName === 'hp:tc'
+      const paraEl = targetEl.nodeName === 'hp:tc'
         ? (function findPara(node: Node | null): Element | null {
             while (node) {
               if (node.nodeName === 'hp:p') return node as Element;
               node = node.parentNode;
             }
             return null;
-          })(el)
-        : el;
+          })(targetEl)
+        : targetEl;
+      console.log(`[fillHwpx] paraEl.nodeName=${paraEl?.nodeName || 'null'}, isPageTarget=${isPageTarget}, isCellTarget=${isCellTarget}`);
+
+      if (!paraEl) {
+        console.log(`[fillHwpx] image 필드 skip: paraEl 없음 (문단을 못 찾음)`);
+        continue;
+      }
 
       if (paraEl) {
-        // 위치 조정 ON이면 PAGE 기준 좌표로 설정
+        // 위치 조정 ON이면 좌표 설정
         if (v.imageX != null && v.imageY != null) {
-          const xHwp = Math.round(v.imageX * PX);
-          const yHwp = Math.round(v.imageY * PX);
-          // hp:pos 요소 찾기 (getElementsByTagName은 네임스페이스 지원, 모든 descendant 검색)
+          let xHwp = Math.round(v.imageX * PX);
+          let yHwp = Math.round(v.imageY * PX);
+          // 페이지 크기 내로 제한
+          if (pageWidth > 0) xHwp = Math.max(0, Math.min(pageWidth, xHwp));
+          if (pageHeight > 0) yHwp = Math.max(0, Math.min(pageHeight, yHwp));
+          // hp:pos 요소 찾기
           const posElements = pic.getElementsByTagName('hp:pos');
           const pos = posElements.length > 0 ? posElements[0] as Element : undefined;
           if (pos) {
-            // PARA 기준: 원본 셀 위치에서 imageX/imageY 오프셋만큼 이동
-            pos.setAttribute('vertRelTo', 'PARA');
-            pos.setAttribute('horzRelTo', 'PARA');
-            pos.setAttribute('vertOffset', String(yHwp));
-            pos.setAttribute('horzOffset', String(xHwp));
+            if (isPageTarget) {
+              // 페이지 기준: 페이지 왼쪽 상단 기준 절대 좌표
+              pos.setAttribute('vertRelTo', 'PAGE');
+              pos.setAttribute('horzRelTo', 'PAGE');
+              pos.setAttribute('vertOffset', String(yHwp));
+              pos.setAttribute('horzOffset', String(xHwp));
+            } else {
+              // 셀/문단 기준: 기존 방식
+              pos.setAttribute('vertRelTo', 'PARA');
+              pos.setAttribute('horzRelTo', 'PARA');
+              pos.setAttribute('vertOffset', String(yHwp));
+              pos.setAttribute('horzOffset', String(xHwp));
+            }
+            console.log(`[fillHwpx] hp:pos 설정 완료 (kind=${isPageTarget ? 'page' : 'cell'}): vertOffset=${yHwp}, horzOffset=${xHwp}`);
+          } else {
+            console.log(`[fillHwpx] hp:pos 요소 없음, 위치 설정 skip`);
           }
         }
         // PARA 기준 (기본): picXml에서 생성된 값 유지 (vertRelTo=PARA, vertOffset=0 등)
@@ -295,8 +392,11 @@ export async function fillHwpx(
           paraEl.insertBefore(run, paraEl.firstChild);
         }
         run.appendChild(pic);
-        // 셀 문단 가운데정렬 적용
-        paraEl.setAttribute('paraPrIDRef', header.centered(paraEl.getAttribute('paraPrIDRef') || '0'));
+        console.log(`[fillHwpx] pic 요소 문단(hp:p)에 추가 완료`);
+        // 셀 문단 가운데정렬 적용 (페이지 타겟 제외)
+        if (!isPageTarget) {
+          paraEl.setAttribute('paraPrIDRef', header.centered(paraEl.getAttribute('paraPrIDRef') || '0'));
+        }
       }
 
       continue;
@@ -305,29 +405,29 @@ export async function fillHwpx(
     if (f.valueType === 'check') {
       if (!v.checked) continue;
       const label = f.target.labelText;
-      if (applyToContainer(el, (s) => fillCheckBox(s, label))) continue;
-      if (f.target.kind === 'cell') setCellText(el, CHECK_MARK, header);
-      else applyToContainer(el, (s) => insertAfterLabel(s, label || '', CHECK_MARK));
+      if (applyToContainer(targetEl, (s) => fillCheckBox(s, label))) continue;
+      if (f.target.kind === 'cell') setCellText(targetEl, CHECK_MARK, header);
+      else applyToContainer(targetEl, (s) => insertAfterLabel(s, label || '', CHECK_MARK));
       continue;
     }
 
     const text = valueToText(f.valueType, v);
     if (!text) continue;
     if (f.target.kind === 'date-pattern') {
-      const ok = applyToContainer(el, (s) => (v.date ? fillDatePattern(s, v.date) : replaceDatePattern(s, text)));
-      if (!ok && isCell) setCellText(el, v.date ? formatDateDefault(v.date) : text, header);
+      const ok = applyToContainer(targetEl, (s) => (v.date ? fillDatePattern(s, v.date) : replaceDatePattern(s, text)));
+      if (!ok && isCell) setCellText(targetEl, v.date ? formatDateDefault(v.date) : text, header);
     } else if (f.target.kind === 'cell') {
       if (isCell) {
         if (f.target.labelText) {
-          if (!applyToContainer(el, (s) => insertAfterLabel(s, f.target.labelText!, text))) {
-            setCellText(el, text, header);
+          if (!applyToContainer(targetEl, (s) => insertAfterLabel(s, f.target.labelText!, text))) {
+            setCellText(targetEl, text, header);
           }
         } else {
-          setCellText(el, text, header);
+          setCellText(targetEl, text, header);
         }
       }
     } else {
-      applyToContainer(el, (s) => insertAfterLabel(s, f.target.labelText || '', text));
+      applyToContainer(targetEl, (s) => insertAfterLabel(s, f.target.labelText || '', text));
     }
   }
 

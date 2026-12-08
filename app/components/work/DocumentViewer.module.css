@@ -70,7 +70,7 @@
   font-size: 13px;
   line-height: 1.6;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .paper + .paper {
