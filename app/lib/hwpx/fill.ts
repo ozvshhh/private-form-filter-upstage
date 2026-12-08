@@ -171,7 +171,7 @@ function picXml(binId: string, org: { w: number; h: number }, cur: { w: number; 
     `<hp:imgClip left="0" right="${org.w}" top="0" bottom="${org.h}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>` +
     `<hp:imgDim dimwidth="${org.w}" dimheight="${org.h}"/><hp:effects/>` +
     `<hp:sz width="${cur.w}" widthRelTo="ABSOLUTE" height="${cur.h}" heightRelTo="ABSOLUTE" protect="0"/>` +
-    `<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
+    `<hp:pos treatAsChar="0" affectLSpacing="0" flowWithText="0" allowOverlap="1" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
     `<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:pic>`
   );
 }
@@ -227,8 +227,6 @@ export async function fillHwpx(
         item.setAttribute('isEmbeded', '1');
         manifest.insertBefore(item, manifest.firstChild);
       }
-      const c = clearCell(el);
-      if (!c) continue;
       const inner = cellInner(el);
 
       // 원본 크기 (HWPUNIT, 1px = 75 HWPUNIT)
@@ -255,52 +253,46 @@ export async function fillHwpx(
 
       const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
 
-      // 위치 조정 옵션이 켜져 있으면 페이지 기준 절대 좌표로 배치
-      // 셀 내부가 아닌, 셀을 포함하는 문단(run)에 이미지를 추가
-      if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
-        // px → HWPUNIT 변환 (1px = 75 HWPUNIT)
-        const xHwp = Math.round(v.imageX * PX);
-        const yHwp = Math.round(v.imageY * PX);
+      // 셀 비우기 (실패 시 필드 스킵)
+      const c = clearCell(el);
+      if (!c) continue;
 
-        // 셀 포함 문장 찾기 (hp:p 태그까지 부모 체이닝)
-        const paraEl = el.nodeName === 'hp:tc'
-          ? (function findPara(node: Node | null): Element | null {
-              while (node) {
-                if (node.nodeName === 'hp:p') return node as Element;
-                node = node.parentNode;
-              }
-              return null;
-            })(el)
-          : el;
+      // 플로팅 이미지 배치: 항상 문단 레벨에 추가
+      // 위치 조정 ON → PAGE 기준 좌표, OFF → PARA 기준 (셀 위치)
+      const paraEl = el.nodeName === 'hp:tc'
+        ? (function findPara(node: Node | null): Element | null {
+            while (node) {
+              if (node.nodeName === 'hp:p') return node as Element;
+              node = node.parentNode;
+            }
+            return null;
+          })(el)
+        : el;
 
-        if (paraEl) {
-          // 문단의 첫 run에 이미지 추가 (PAGE 기준 절대 좌표)
-          const paraRuns = paraEl.querySelectorAll('hp:run');
-          const targetRun = paraRuns.length > 0 ? paraRuns[0] : paraEl;
-          const run = targetRun.nodeName === 'hp:run' ? targetRun : paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
-
-          // offset은 0,0으로 두고 pos에서 PAGE 기준 오프셋 지정
-          pic.querySelector('hp:offset')!.setAttribute('x', '0');
-          pic.querySelector('hp:offset')!.setAttribute('y', '0');
-          const pos = pic.querySelector('hp:pos')!;
-          pos.setAttribute('vertRelTo', 'PAGE');
-          pos.setAttribute('horzRelTo', 'PAGE');
-          pos.setAttribute('vertOffset', String(yHwp));
-          pos.setAttribute('horzOffset', String(xHwp));
-          pos.setAttribute('vertAlign', 'TOP');
-          pos.setAttribute('horzAlign', 'LEFT');
-
-          if (!paraEl.contains(run)) {
-            paraEl.insertBefore(run, paraEl.firstChild);
-          }
-          run.appendChild(pic);
+      if (paraEl) {
+        // 위치 조정 ON이면 PAGE 기준 좌표로 설정
+        if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
+          const xHwp = Math.round(v.imageX * PX);
+          const yHwp = Math.round(v.imageY * PX);
+          pic.querySelector('hp:pos')!.setAttribute('vertRelTo', 'PAGE');
+          pic.querySelector('hp:pos')!.setAttribute('horzRelTo', 'PAGE');
+          pic.querySelector('hp:pos')!.setAttribute('vertOffset', String(yHwp));
+          pic.querySelector('hp:pos')!.setAttribute('horzOffset', String(xHwp));
         }
-        // 셀은 비워둠 (이미지가 별도 위치에 배치됨)
-        continue;
+        // PARA 기준 (기본): picXml에서 생성된 값 유지 (vertRelTo=PARA, vertOffset=0 등)
+
+        // 문단에 run 추가 후 이미지 배치
+        const paraRuns = paraEl.querySelectorAll('hp:run');
+        const targetRun = paraRuns.length > 0 ? paraRuns[0] : paraEl;
+        const run = targetRun.nodeName === 'hp:run' ? targetRun : paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
+        if (!paraEl.contains(run)) {
+          paraEl.insertBefore(run, paraEl.firstChild);
+        }
+        run.appendChild(pic);
+        // 셀 문단 가운데정렬 적용
+        paraEl.setAttribute('paraPrIDRef', header.centered(paraEl.getAttribute('paraPrIDRef') || '0'));
       }
 
-      c.run.appendChild(pic);
-      c.p.setAttribute('paraPrIDRef', header.centered(c.p.getAttribute('paraPrIDRef') || '0'));
       continue;
     }
 
