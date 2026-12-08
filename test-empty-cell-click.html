@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  .doc-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 4px 0; }
+  .doc-table td { border: 1px solid black; padding: 6px 8px; vertical-align: middle; position: relative; font-size: 13px; background: #fff; }
+  .doc-table-cell { }
+  .doc-cell-inner { }
+  .doc-cell-empty { border: 1px solid black; padding: 6px 8px; background: #fff; }
+  
+  .field-hit { cursor: pointer; border-bottom: 2.5px solid transparent; }
+  .field-hit.st-auto { background: #E7F8F0; border-bottom-color: #03B26C; }
+  .field-hit.st-needs { background: #FFF6E5; border-bottom-color: #FF9F0A; }
+  .field-hit.st-manual { background: #FFEFF0; border-bottom-color: #F04452; }
+  .field-hit.st-done { background: #E7F8F0; border-bottom-color: #03B26C; }
+  .field-hit:hover { border-bottom-color: #3182F6; }
+  .field-hit.selected { background: #E8F3FF !important; border-bottom-color: #3182F6; box-shadow: 0 0 0 3px rgba(49,130,246,0.18); z-index: 1; }
+  
+  .field-label { background: #f3f4f6; color: #6b7280; font-weight: 500; cursor: pointer; }
+  .field-label:hover { outline: 1.5px dashed #d1d5db; outline-offset: -3px; }
+  .field-label.selected { background: #e5e7eb !important; outline: 2px solid #3182F6; }
+  
+  .filled { color: #1B64DA; font-weight: 600; }
+  
+  .popover { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: 288px; background: #fff; border: 1px solid #d1d6db; border-radius: 16px; box-shadow: 0 4px 8px rgba(0,23,51,.04), 0 16px 48px rgba(0,23,51,.12); padding: 16px; display: flex; flex-direction: column; gap: 10px; font-weight: 400; cursor: default; text-align: left; }
+  .popover-title { font-size: 14px; font-weight: 700; }
+  .input { width: 100%; padding: 8px 10px; border: 1px solid #d1d6db; border-radius: 8px; font-size: 13px; box-sizing: border-box; background: #fff; color: #1f2937; }
+  .input:focus { outline: none; border-color: #3182F6; box-shadow: 0 0 0 3px rgba(49,130,246,.18); }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-primary { background: #3182F6; color: #fff; border: none; }
+  .btn-text { background: none; color: #6B7684; }
+  .chip { padding: 6px 12px; border: 1px solid #d1d6db; border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+  .chip.selected { background: #E8F3FF; border-color: #3182F6; }
+</style>
+</head>
+<body>
+<h1>빈 셀 클릭 테스트</h1>
+
+<table class="doc-table">
+  <tbody>
+    <tr>
+      <td class="doc-table-cell" data-field="t0-r99-c0" style="width:10%">
+        <div class="doc-cell-inner">빈 셀 (클릭하세요)</div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<script>
+  // 클릭 핸들러 (handleClick 로직)
+  const fieldMap = {
+    byTargetId: new Map() // 빈 맵 (필드 없음)
+  };
+  
+  function handleClick(e) {
+    const target = e.target;
+    const fieldEl = target.closest('[data-field]');
+    console.log('handleClick 호출:', fieldEl ? fieldEl.getAttribute('data-field') : 'null');
+    
+    if (fieldEl && fieldEl.dataset.field) {
+      const fieldId = fieldEl.dataset.field;
+      const existingField = fieldMap.byTargetId.get(fieldId);
+      console.log('existingField:', existingField);
+      
+      if (existingField) {
+        console.log('기존 필드 있음 - 선택');
+      } else {
+        console.log('필드 없음 - 팝오버 생성!');
+        const td = fieldEl.closest('td');
+        if (td) {
+          const popover = document.createElement('div');
+          popover.className = 'popover';
+          popover.innerHTML = `
+            <div class="popover-title">이 셀을 칸으로 추가</div>
+            <input type="text" placeholder="칸 이름" class="input" autofocus/>
+            <div class="chips">
+              <button class="chip field-type-chip selected" data-type="text">텍스트</button>
+              <button class="chip field-type-chip" data-type="image">이미지</button>
+              <button class="chip field-type-chip" data-type="check">체크</button>
+              <button class="chip field-type-chip" data-type="date">날짜</button>
+            </div>
+            <button class="btn btn-primary add-field-btn">칸으로 추가</button>
+            <button class="btn-text popover-close">닫기</button>
+          `;
+          td.appendChild(popover);
+          console.log('팝오버 추가됨');
+          
+          const input = popover.querySelector('input');
+          if (input) input.focus();
+          
+          popover.querySelector('.popover-close').addEventListener('click', () => popover.remove());
+          
+          const closeOnOutside = (ev) => {
+            if (!popover.contains(ev.target)) {
+              popover.remove();
+              document.removeEventListener('mousedown', closeOnOutside);
+            }
+          };
+          document.addEventListener('mousedown', closeOnOutside);
+          
+          popover.querySelector('.add-field-btn').addEventListener('click', () => {
+            const name = input.value.trim() || '새 칸';
+            console.log('필드 추가:', name);
+            popover.remove();
+          });
+        }
+      }
+    }
+  }
+  
+  document.addEventListener('click', handleClick);
+  console.log('클릭 핸들러 등록됨');
+</script>
+
+</body>
+</html>

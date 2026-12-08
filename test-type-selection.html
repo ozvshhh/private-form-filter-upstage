@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; padding: 20px; }
+  .popover { position: static; z-index: 20; width: 288px; background: #fff; border: 1px solid #d1d6db; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 8px rgba(0,0,0,.12); margin-top: 12px; }
+  .popover-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .input { width: 100%; padding: 8px 10px; border: 1px solid #d1d6db; border-radius: 8px; font-size: 13px; box-sizing: border-box; margin-bottom: 8px; }
+  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .btn-primary { background: #3182F6; color: #fff; border: none; }
+  .btn-text { background: none; color: #6B7684; border: none; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { flex: 1; min-height: 36px; padding: 6px 12px; border: 1px solid #d1d6db; border-radius: 8px; background: #fff; font-size: 12px; cursor: pointer; color: #6b7684; transition: all 0.15s; }
+  .chip:hover { border-color: #3182F6; }
+  .chip.selected { border-color: #3182F6 !important; background: rgba(49,130,246,.12) !important; color: #3182F6 !important; font-weight: 600; }
+  #log { margin-top: 16px; padding: 12px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; font-family: monospace; font-size: 12px; white-space: pre-wrap; min-height: 100px; }
+  .controls { margin-bottom: 16px; }
+  .controls button { margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>타입 선택 테스트</h1>
+
+<div class="controls">
+  <button onclick="resetTest()">🔄 초기화</button>
+  <button onclick="openPopover()">▶ 팝오버 열기</button>
+</div>
+
+<div id="log"></div>
+<div id="popover-container"></div>
+
+<script>
+let selectedType = 'text';
+let popoverEl = null;
+const log = document.getElementById('log');
+
+function writeLog(msg) {
+  log.textContent += msg + '\n';
+  log.scrollTop = log.scrollHeight;
+}
+
+function resetTest() {
+  log.textContent = '';
+  if (popoverEl) popoverEl.remove();
+  writeLog('=== 초기화 ===');
+}
+
+function openPopover() {
+  resetTest();
+  writeLog('=== 팝오버 열기 ===');
+  
+  popoverEl = document.createElement('div');
+  popoverEl.className = 'popover';
+  popoverEl.innerHTML = `
+    <div class="popover-title">이 셀을 칸으로 추가</div>
+    <input type="text" placeholder="칸 이름" class="input" value="테스트 칸">
+    <div class="chips">
+      <button class="chip field-type-chip selected" data-type="text">텍스트</button>
+      <button class="chip field-type-chip" data-type="image">이미지</button>
+      <button class="chip field-type-chip" data-type="check">체크</button>
+      <button class="chip field-type-chip" data-type="date">날짜</button>
+    </div>
+    <button class="btn btn-primary add-field-btn">칸으로 추가</button>
+    <button class="btn-text popover-close">닫기</button>
+  `;
+  document.getElementById('popover-container').appendChild(popoverEl);
+  
+  const input = popoverEl.querySelector('.input');
+  input.focus();
+  
+  writeLog('[초기] selectedType: ' + selectedType);
+  
+  // 칩 클릭 핸들러
+  popoverEl.querySelectorAll('.chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      popoverEl.querySelectorAll('.chip').forEach((c) => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      selectedType = chip.dataset.type;
+      writeLog('[칩 클릭] selectedType → ' + selectedType);
+    });
+  });
+  
+  // 닫기 버튼
+  popoverEl.querySelector('.popover-close').addEventListener('click', () => {
+    popoverEl.remove();
+    writeLog('[닫기] 팝오버 닫힘');
+    popoverEl = null;
+  });
+  
+  // 칸으로 추가 버튼
+  popoverEl.querySelector('.add-field-btn').addEventListener('click', () => {
+    const name = input.value.trim() || '새 칸';
+    writeLog('');
+    writeLog('=== "칸으로 추가" 클릭! ===');
+    writeLog('  name: ' + name);
+    writeLog('  selectedType: ' + selectedType);
+    writeLog('  → addField("' + name + '", "' + selectedType + '") 호출!');
+    
+    if (selectedType === 'text') writeLog('  ✅ 텍스트 필드로 저장됨');
+    else if (selectedType === 'image') writeLog('  ✅ 이미지 필드로 저장됨');
+    else if (selectedType === 'check') writeLog('  ✅ 체크 필드로 저장됨');
+    else if (selectedType === 'date') writeLog('  ✅ 날짜 필드로 저장됨');
+    
+    popoverEl.remove();
+    popoverEl = null;
+  });
+}
+
+// 초기 메시지
+writeLog('버튼을 눌러 팝오버를 열고 테스트하세요.');
+writeLog('');
+writeLog('테스트 순서:');
+writeLog('1. "팝오버 열기" 클릭');
+writeLog('2. 타입 칩 클릭 (텍스트→이미지→체크→날짜)');
+writeLog('3. 칩이 선택되면 파란 테두리+배경 확인');
+writeLog('4. "칸으로 추가" 클릭 → 로그 확인');
+</script>
+</body>
+</html>

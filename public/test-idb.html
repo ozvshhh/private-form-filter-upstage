@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IndexedDB 이미지 CRUD 테스트</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 20px; background: #f5f5f5; max-width: 700px; }
+    h1 { font-size: 18px; margin-bottom: 16px; }
+    .card { background: #fff; border-radius: 8px; border: 1px solid #e5e7eb; padding: 16px; margin-bottom: 16px; }
+    #status { padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+    .ok { background: #dcf8c6; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+    .loading { background: #fef9c3; color: #92400e; }
+    .upload-area { display: flex; gap: 8px; align-items: center; }
+    .upload-area input[type=file] { flex: 1; }
+    .upload-area button { padding: 8px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .upload-area button:disabled { background: #93c5fd; cursor: not-allowed; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #fff; border-radius: 8px; margin-bottom: 8px; border: 1px solid #e5e7eb; }
+    li img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb; }
+    .info { font-size: 13px; color: #6b7280; flex: 1; }
+    .id { font-weight: 600; color: #111827; font-family: monospace; }
+    .empty { padding: 24px; text-align: center; color: #9ca3af; font-size: 14px; }
+    .del-btn { margin-left: auto; padding: 6px 12px; background: #ef4444; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .del-btn:hover { background: #dc2626; }
+    #dbg { margin-top: 16px; padding: 12px; background: #1e1e1e; color: #0f0; font-family: monospace; font-size: 12px; border-radius: 6px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <h1>IndexedDB 이미지 CRUD 테스트 (pff-images)</h1>
+  <div id="status" class="loading">초기화 중…</div>
+
+  <div class="card">
+    <strong>1. 추가</strong> — 이미지 파일 선택 후 "추가" 클릭. IndexedDB에 저장.
+    <div class="upload-area" style="margin-top:12px">
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
+      <button id="addBtn">추가</button>
+    </div>
+  </div>
+
+  <strong>2. 조회</strong> — 저장된 이미지 목록.
+  <ul id="list"></ul>
+
+  <div id="dbg"></div>
+
+  <script>
+    const dbg = document.getElementById('dbg');
+    const status = document.getElementById('status');
+    const list = document.getElementById('list');
+    const fileInput = document.getElementById('fileInput');
+    const addBtn = document.getElementById('addBtn');
+
+    function log(msg) {
+      console.log('[IDB]', msg);
+      dbg.textContent += '[IDB] ' + msg + '\n';
+      dbg.scrollTop = dbg.scrollHeight;
+    }
+
+    // ---- DB 열기 ----
+    function openDb() {
+      return new Promise((res, rej) => {
+        const req = indexedDB.open('pff-images', 1);
+        req.onupgradeneeded = e => {
+          log('DB 생성/업그레이드: 객체 스토어 "images" 생성');
+          e.target.result.createObjectStore('images', { keyPath: 'id' });
+        };
+        req.onsuccess = e => {
+          log('DB 오픈 성공: ' + e.target.result.name + ' v' + e.target.result.version);
+          res(e.target.result);
+        };
+        req.onerror = e => {
+          log('DB 오픈 오류: ' + (e.target.error || e.target.errorCode));
+          rej(e.target.error || new Error('DB 오픈 오류'));
+        };
+        setTimeout(() => {
+          log('⚠ DB 오픈 5초 타임아웃');
+          rej(new Error('DB 오픈 타임아웃 (5s)'));
+        }, 5000);
+      });
+    }
+
+    // ---- 이미지 정규화 (ImageBitmap → canvas → blob, 긴 변 2000px) ----
+    function normalizeImage(blob) {
+      return createImageBitmap(blob).then(bmp => {
+        const maxDim = 2000;
+        const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(bmp, 0, 0, w, h);
+        bmp.close();
+        return new Promise((res, rej) => {
+          canvas.toBlob(b => b ? res({ blob: b, width: w, height: h }) : rej(new Error('toBlob 실패')), 'image/png');
+        });
+      });
+    }
+
+    // ---- 추가 ----
+    async function addImage(file) {
+      log('추가 시작: ' + file.name);
+      try {
+        const { blob, width, height } = await normalizeImage(file);
+        const id = 'img_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        const img = { id, blob, width, height };
+
+        const db = await openDb();
+        const tx = db.transaction('images', 'readwrite');
+        tx.objectStore('images').put(img);
+        await new Promise((res, rej) => {
+          tx.oncomplete = () => { log('추가 완료: ' + id); res(); };
+          tx.onerror = e => { log('추가 오류: ' + (e.target.error || e.target.errorCode)); rej(e.target.error || new Error('추가 오류')); };
+          setTimeout(() => { log('⚠ 추가 트랜잭션 5초 타임아웃'); rej(new Error('트랜잭션 타임아웃')); }, 5000);
+        });
+        db.close();
+        render();
+        return id;
+      } catch (e) {
+        log('★ 추가 실패: ' + e.message);
+        throw e;
+      }
+    }
+
+    // ---- 삭제 ----
+    async function deleteImage(id) {
+      log('삭제 시작: ' + id);
+      try {
+        const db = await openDb();
+        const tx = db.transaction('images', 'readwrite');
+        tx.objectStore('images').delete(id);
+        await new Promise((res, rej) => {
+          tx.oncomplete = () => { log('삭제 완료: ' + id); res(); };
+          tx.onerror = e => { log('삭제 오류: ' + (e.target.error || e.target.errorCode)); rej(e.target.error || new Error('삭제 오류')); };
+          setTimeout(() => { log('⚠ 삭제 트랜잭션 5초 타임아웃'); rej(new Error('트랜잭션 타임아웃')); }, 5000);
+        });
+        db.close();
+        render();
+      } catch (e) {
+        log('★ 삭제 실패: ' + e.message);
+        throw e;
+      }
+    }
+
+    // ---- 조회 ----
+    async function getAllImages() {
+      const db = await openDb();
+      const images = await new Promise((res, rej) => {
+        const tx = db.transaction('images', 'readonly');
+        const req = tx.objectStore('images').getAll();
+        req.onsuccess = e => { res(e.target.result); };
+        req.onerror = e => { rej(e.target.error || new Error('getAll 오류')); };
+        setTimeout(() => { rej(new Error('getAll 타임아웃')); }, 5000);
+      });
+      db.close();
+      return images || [];
+    }
+
+    // ---- 렌더링 ----
+    async function render() {
+      try {
+        const images = await getAllImages();
+        list.innerHTML = '';
+        if (!images.length) {
+          status.className = 'ok';
+          status.textContent = '저장된 이미지 없음';
+          list.innerHTML = '<li class="empty">IndexedDB에 저장된 이미지가 없어요. 파일을 추가해서 테스트해 보세요.</li>';
+          return;
+        }
+        status.className = 'ok';
+        status.textContent = images.length + '개 이미지';
+
+        images.forEach((img, i) => {
+          const url = URL.createObjectURL(img.blob);
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span class="id">#${i + 1} · ${img.id}</span>
+            <img src="${url}" alt="${img.id}">
+            <div class="info">
+              <div>${img.width} × ${img.height}px · ${img.blob.type} · ${img.blob.size} bytes</div>
+            </div>
+            <button class="del-btn" data-id="${img.id}">삭제</button>
+          `;
+          list.appendChild(li);
+        });
+
+        // 삭제 버튼 이벤트 (이벤트 위임)
+        list.querySelectorAll('.del-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            deleteImage(btn.dataset.id).then(render).catch(() => {});
+          });
+        });
+      } catch (e) {
+        status.className = 'err';
+        status.textContent = '조회 오류: ' + e.message;
+        log('★ 렌더링 오류: ' + e.message);
+      }
+    }
+
+    // ---- 초기화 ----
+    (async () => {
+      log('브라우저: indexedDB=' + !!window.indexedDB + ', URL=' + location.href);
+      addBtn.addEventListener('click', () => {
+        const file = fileInput.files[0];
+        if (!file) { log('파일 선택 안 됨'); return; }
+        addBtn.disabled = true;
+        addImage(file).then(() => { addBtn.disabled = false; fileInput.value = ''; }).catch(() => { addBtn.disabled = false; });
+      });
+      await render();
+      log('초기화 완료');
+    })();
+  </script>
+</body>
+</html>
