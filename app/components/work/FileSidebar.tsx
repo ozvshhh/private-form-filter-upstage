@@ -5,6 +5,7 @@ import { useWorkspace, FileUpload, PendingUpload } from '../WorkspaceProvider';
 import styles from './FileSidebar.module.css';
 import { Upload, X, AlertCircle } from 'lucide-react';
 import { useRef, useEffect, useState } from 'react';
+import Fuse from 'fuse.js';
 import { extractFormat } from '../../lib/document';
 
 export default function FileSidebar() {
@@ -13,10 +14,30 @@ export default function FileSidebar() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // 파일 필터링
-  const filteredFiles = searchQuery
-    ? files.filter((f) => matchesSearch(f.name, searchQuery))
-    : files;
+  // 파일 검색 (Fuse.js + AND 토큰 조건)
+  const filteredFiles = (() => {
+    if (!searchQuery.trim()) return files;
+    const query = searchQuery.trim();
+    const queryTokens = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (queryTokens.length === 0) return files;
+
+    const fuse = new Fuse(files, {
+      keys: ['name'],
+      threshold: 0.35,
+      includeScore: true,
+      ignoreLocation: true,
+    });
+
+    const fuseResults = fuse.search(query);
+    // AND 조건: 검색어 모든 토큰이 파일 이름에 포함되어야 함
+    return fuseResults
+      .filter((r) => {
+        const name = r.item.name.toLowerCase();
+        return queryTokens.every((t) => name.includes(t));
+      })
+      .map((r) => r.item)
+      .sort((a, b) => (a as any).score! - (b as any).score!);
+  })();
 
   // 파일이 없으면 + 파일 추가 버튼 강조
   const hasFiles = files.length > 0;
@@ -186,19 +207,6 @@ function formatDate(ts: number): string {
   const hh = String(d.getHours()).padStart(2, '0');
   const mi = String(d.getMinutes()).padStart(2, '0');
   return `${yy}.${mm}.${dd} ${hh}:${mi}`;
-}
-
-// 파일 이름 검색 매칭
-function matchesSearch(fileName: string, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const queryTokens = q.split(/\s+/).filter(Boolean);
-  // 파일 이름을 구분자 기준 토큰으로 분리 (영문·한글·숫자 + 구분자)
-  const nameTokens = fileName.toLowerCase().split(/[^a-z0-9가-힣]+/).filter(Boolean);
-  // 검색어 모든 토큰이 파일 이름 토큰에 포함되는지 확인
-  return queryTokens.every((qt) =>
-    nameTokens.some((nt) => nt.includes(qt) || nt.startsWith(qt))
-  );
 }
 
 // 파일 종류별 아이콘 (간단한 SVG)
