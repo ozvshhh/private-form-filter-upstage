@@ -4,6 +4,7 @@
 node_modules
 .next
 .tsbuildinfo
+tsconfig.tsbuildinfo
 
 # 환경
 .env
