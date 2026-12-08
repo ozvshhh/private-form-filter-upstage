@@ -67,7 +67,7 @@ export interface ParsedDoc {
 // ── 칸 ────────────────────────────────────────────
 export type FieldValueType = 'text' | 'image' | 'check' | 'date';
 export type FieldStatus = 'auto' | 'needs' | 'manual' | 'done';
-export type TargetKind = 'cell' | 'cell-after-label' | 'paragraph-after-label' | 'date-pattern';
+export type TargetKind = 'cell' | 'cell-after-label' | 'paragraph-after-label' | 'date-pattern' | 'page';
 
 export interface FieldTarget {
   kind: TargetKind;
