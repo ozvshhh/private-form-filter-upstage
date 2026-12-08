@@ -253,10 +253,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [demoMode, setDemoMode] = useState(false);
   const [demoProfile, setDemoProfile] = useState<DemoProfile | null>(null);
   const demoRunning = useRef(false);
+  const originalProfileRef = useRef<ProfileItem[]>([]);
 
   const enterDemoMode = useCallback(async () => {
     if (demoRunning.current || demoMode) return;
     demoRunning.current = true;
+    originalProfileRef.current = profile;
     try {
       setDemoMode(true);
 
@@ -301,6 +303,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
     // 4. 데모 프로필 설정 (메모리 전용)
     setDemoProfile({ items, imageIds });
+    setProfile(items);
 
     // 5. 데모 파일 pendingUploads 설정
     const fileUrls = demoData.files as string[];
@@ -345,6 +348,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const exitDemoMode = useCallback(() => {
     setDemoMode(false);
     setDemoProfile(null);
+    setProfile(originalProfileRef.current);
   }, []);
 
   // 모달
