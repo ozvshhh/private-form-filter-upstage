@@ -429,6 +429,36 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     loadFromStorage();
   }, []);
 
+  // ── activeFileId 변경 시 필드 로드 ──────────────────────────
+  useEffect(() => {
+    if (!activeFileId) {
+      setFields([]);
+      return;
+    }
+    const loadFieldsForFile = async () => {
+      console.log('[Field load] activeFileId 변경:', activeFileId);
+      const fieldData = await idbLoadFields(activeFileId);
+      if (fieldData) {
+        try {
+          const fields = JSON.parse(fieldData) as FormField[];
+          console.log('[Field load] 필드 로드 완료:', fields.length, '개');
+          setFields(fields);
+          setFiles((prev) =>
+            prev.map((f) =>
+              f.id === activeFileId ? { ...f, fields } : f
+            )
+          );
+        } catch {
+          console.log('[Field load] 필드 직렬화 오류, 무시');
+        }
+      } else {
+        console.log('[Field load] 저장된 필드 없음, 빈 배열로 설정');
+        setFields([]);
+      }
+    };
+    loadFieldsForFile();
+  }, [activeFileId]);
+
   // ── 파일 처리 (경고창 없이 즉시 시작, 파일 탭에서 호출) ────
   const processUploads = useCallback(async () => {
     console.log('[processUploads] start');
