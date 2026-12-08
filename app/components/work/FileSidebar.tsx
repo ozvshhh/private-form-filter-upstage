@@ -105,7 +105,10 @@ export default function FileSidebar() {
           className={styles.hiddenInput}
           onChange={handleFileChange}
         />
-        <div className={styles.dropContent}>
+        <div
+          className={styles.dropContent}
+          onClick={() => inputRef.current?.click()}
+        >
           <div className={styles.addIcon}>
             <Upload size={20} strokeWidth={2} />
           </div>
