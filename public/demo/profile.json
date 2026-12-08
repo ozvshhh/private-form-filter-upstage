@@ -3,7 +3,9 @@
   "files": [
     "/demo/02_program_application.hwpx",
     "/demo/03_result_report.hwpx",
-    "/demo/06_privacy_consent.hwpx"
+    "/demo/06_privacy_consent.hwpx",
+    "/demo/SW중심대학_신청서.hwpx",
+    "/demo/SW중심대학_결과보고서.hwpx"
   ],
   "profile": [
     { "key": "이름", "type": "text", "values": [{ "id": "v-name", "text": "홍길동" }] },
