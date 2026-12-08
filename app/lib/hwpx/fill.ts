@@ -274,8 +274,9 @@ export async function fillHwpx(
         if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
           const xHwp = Math.round(v.imageX * PX);
           const yHwp = Math.round(v.imageY * PX);
-          // hp:pos 요소 직접 찾기 (네임스페이스 쿼리 대신)
-          const pos = Array.from(pic.children).find((child) => child.nodeName === 'hp:pos') as Element | undefined;
+          // hp:pos 요소 찾기 (getElementsByTagName은 네임스페이스 지원, 모든 descendant 검색)
+          const posElements = pic.getElementsByTagName('hp:pos');
+          const pos = posElements.length > 0 ? posElements[0] as Element : undefined;
           if (pos) {
             pos.setAttribute('vertRelTo', 'PAGE');
             pos.setAttribute('horzRelTo', 'PAGE');
