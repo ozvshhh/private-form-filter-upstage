@@ -4,6 +4,7 @@
 import AppHeader from './AppHeader';
 import FileSidebar from './FileSidebar';
 import ViewerPane from './ViewerPane';
+import FieldPanel from './FieldPanel';
 import styles from './WorkScreen.module.css';
 
 export default function WorkScreen() {

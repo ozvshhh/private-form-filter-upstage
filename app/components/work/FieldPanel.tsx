@@ -18,6 +18,17 @@ export default function FieldPanel() {
     }
   }, [selectedFieldId]);
 
+  // 활성 파일 없을 때도 훅 순서 유지를 위해 여기서 정의
+  const activeFields = fields.filter((f) => !f.excluded);
+  const unresolved = activeFields.filter((f) => f.status === 'needs' || f.status === 'manual');
+  const done = activeFields.filter((f) => f.status === 'done');
+  const total = activeFields.length;
+
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    setProgress(total > 0 ? Math.round((done.length / total) * 100) : 0);
+  }, [done.length, total]);
+
   if (!activeFileId) {
     return (
       <div className={styles.panel}>
@@ -27,15 +38,6 @@ export default function FieldPanel() {
       </div>
     );
   }
-
-  const activeFields = fields.filter((f) => !f.excluded);
-  const unresolved = activeFields.filter((f) => f.status === 'needs' || f.status === 'manual');
-  const done = activeFields.filter((f) => f.status === 'done');
-  const total = activeFields.length;
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    setProgress(total > 0 ? Math.round((done.length / total) * 100) : 0);
-  }, [done.length, total]);
 
   const filteredFields = filter === 'all'
     ? activeFields
