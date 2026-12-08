@@ -14,7 +14,7 @@ export default function WorkScreen() {
       <div className={styles.threePane}>
         <FileSidebar />
         <ViewerPane />
-        {/* FieldPanel: Hooks 순서 에러로 임시 제거 — 별도 조사 필요 */}
+        <FieldPanel />
       </div>
     </div>
   );
