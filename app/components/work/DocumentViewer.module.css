@@ -103,7 +103,6 @@
 .doc-table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
   margin: 4px 0;
 }
 
