@@ -471,6 +471,7 @@ export default function DocumentViewer() {
           requestAnimationFrame(() => {
             fieldEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           });
+          return; // 기존 필드 있는 셀은 추가 모달 안 열림
         }
         const isCell = fieldEl.tagName === 'TD';
         const kind: TargetKind = isCell ? 'cell' : 'paragraph-after-label';
