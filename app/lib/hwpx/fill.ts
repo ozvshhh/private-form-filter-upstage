@@ -256,20 +256,41 @@ export async function fillHwpx(
       const pic = el.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
 
       // 위치 조정 옵션이 켜져 있으면 페이지 기준 절대 좌표로 배치
+      // 셀 내부가 아닌, 셀을 포함하는 문단(run)에 이미지를 추가
       if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
         // px → HWPUNIT 변환 (1px = 75 HWPUNIT)
         const xHwp = Math.round(v.imageX * PX);
         const yHwp = Math.round(v.imageY * PX);
-        // offset은 0,0으로 두고 pos에서 PAGE 기준 오프셋 지정
-        pic.querySelector('hp:offset')!.setAttribute('x', '0');
-        pic.querySelector('hp:offset')!.setAttribute('y', '0');
-        const pos = pic.querySelector('hp:pos')!;
-        pos.setAttribute('vertRelTo', 'PAGE');
-        pos.setAttribute('horzRelTo', 'PAGE');
-        pos.setAttribute('vertOffset', String(yHwp));
-        pos.setAttribute('horzOffset', String(xHwp));
-        pos.setAttribute('vertAlign', 'TOP');
-        pos.setAttribute('horzAlign', 'LEFT');
+
+        // 셀 포함 문단 찾기
+        const paraEl = el.nodeName === 'hp:tc'
+          ? (el as Element).closest('hp:p') || (el.parentNode as Element | null)?.closest?.('hp:p')
+          : el;
+
+        if (paraEl) {
+          // 문단의 첫 run에 이미지 추가 (PAGE 기준 절대 좌표)
+          const paraRuns = paraEl.querySelectorAll('hp:run');
+          const targetRun = paraRuns.length > 0 ? paraRuns[0] : paraEl;
+          const run = targetRun.nodeName === 'hp:run' ? targetRun : paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
+
+          // offset은 0,0으로 두고 pos에서 PAGE 기준 오프셋 지정
+          pic.querySelector('hp:offset')!.setAttribute('x', '0');
+          pic.querySelector('hp:offset')!.setAttribute('y', '0');
+          const pos = pic.querySelector('hp:pos')!;
+          pos.setAttribute('vertRelTo', 'PAGE');
+          pos.setAttribute('horzRelTo', 'PAGE');
+          pos.setAttribute('vertOffset', String(yHwp));
+          pos.setAttribute('horzOffset', String(xHwp));
+          pos.setAttribute('vertAlign', 'TOP');
+          pos.setAttribute('horzAlign', 'LEFT');
+
+          if (!paraEl.contains(run)) {
+            paraEl.insertBefore(run, paraEl.firstChild);
+          }
+          run.appendChild(pic);
+        }
+        // 셀은 비워둠 (이미지가 별도 위치에 배치됨)
+        continue;
       }
 
       c.run.appendChild(pic);
