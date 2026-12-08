@@ -366,8 +366,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // ── IndexedDB 초기 로드 (새로고침 후 복원) ──────────────────
   useEffect(() => {
     const loadFromStorage = async () => {
+      console.log('[IndexedDB load] 시작');
       try {
         const storedFiles = await loadAllFiles();
+        console.log('[IndexedDB load] 저장된 파일 수:', storedFiles.length);
         if (storedFiles.length === 0) {
           setIsStorageLoading(false);
           return;
@@ -393,6 +395,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           });
         }
 
+        console.log('[IndexedDB load] 복원된 파일:', restored.map(f => f.name).join(', '));
         setFiles(restored);
 
         // 첫 파일 활성화, 필드 로드
@@ -404,6 +407,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           if (fieldData) {
             try {
               const fields = JSON.parse(fieldData) as FormField[];
+              console.log('[IndexedDB load] 필드 복원:', fields.length, '개');
               setFields(fields);
               setFiles((prev) =>
                 prev.map((f) =>
@@ -411,7 +415,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
                 )
               );
             } catch {
-              // 직렬화 데이터 손상 시 무시
+              console.log('[IndexedDB load] 필드 직렬화 오류, 무시');
             }
           }
         }
@@ -419,6 +423,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         console.error('[IndexedDB load] error:', e);
       } finally {
         setIsStorageLoading(false);
+        console.log('[IndexedDB load] 완료, isStorageLoading=false');
       }
     };
     loadFromStorage();

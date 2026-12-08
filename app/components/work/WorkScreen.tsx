@@ -4,7 +4,6 @@
 import AppHeader from './AppHeader';
 import FileSidebar from './FileSidebar';
 import ViewerPane from './ViewerPane';
-import FieldPanel from './FieldPanel';
 import styles from './WorkScreen.module.css';
 
 export default function WorkScreen() {
@@ -14,7 +13,7 @@ export default function WorkScreen() {
       <div className={styles.threePane}>
         <FileSidebar />
         <ViewerPane />
-        <FieldPanel />
+        {/* FieldPanel: Hooks 순서 에러로 임시 제거 — 별도 조사 필요 */}
       </div>
     </div>
   );
