@@ -122,27 +122,15 @@ export default function AppHeader() {
   );
 }
 
+// 로고 이미지 (public/icon.png 사용)
 function LogoMark({ size = 30 }: { size?: number }) {
-  const s = size;
-  const paperW = s * 0.67;
-  const paperH = s * 0.56;
   return (
-    <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} style={{ flexShrink: 0 }}>
-      {/* 타일 배경 */}
-      <rect x={s * 0.05} y={s * 0.05} width={s * 0.9} height={s * 0.9} rx={s * 0.25}
-        fill="var(--color-dark)" stroke="var(--color-text-muted)" strokeWidth={s * 0.025} />
-      {/* 자물쇠 고리 */}
-      <path d={`M ${s * 0.6} ${s * 0.18} L ${s * 0.6} ${s * 0.32} A ${s * 0.06} ${s * 0.06} 0 0 1 ${s * 0.72} ${s * 0.32} L ${s * 0.72} ${s * 0.18}`}
-        fill="none" stroke="#fff" strokeWidth={s * 0.04} strokeLinecap="round" />
-      {/* 서류 */}
-      <rect x={s * 0.2} y={s * 0.32} width={paperW} height={paperH}
-        rx={s * 0.05} fill="#fff" />
-      {/* 채운 줄 (파란) */}
-      <rect x={s * 0.28} y={s * 0.42} width={paperW * 0.7} height={s * 0.04}
-        fill="var(--color-primary)" rx={s * 0.02} />
-      {/* 빈 줄 (회색) */}
-      <rect x={s * 0.28} y={s * 0.52} width={paperW * 0.45} height={s * 0.03}
-        fill="var(--color-border)" rx={s * 0.02} />
-    </svg>
+    <img
+      src="/icon.png"
+      alt="로고"
+      width={size}
+      height={size}
+      style={{ flexShrink: 0, display: 'block' }}
+    />
   );
 }
