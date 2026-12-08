@@ -15,7 +15,7 @@ export default function FileSidebar() {
 
   // 파일 필터링
   const filteredFiles = searchQuery
-    ? files.filter((f) => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    ? files.filter((f) => matchesSearch(f.name, searchQuery))
     : files;
 
   // 파일이 없으면 + 파일 추가 버튼 강조
@@ -186,6 +186,19 @@ function formatDate(ts: number): string {
   const hh = String(d.getHours()).padStart(2, '0');
   const mi = String(d.getMinutes()).padStart(2, '0');
   return `${yy}.${mm}.${dd} ${hh}:${mi}`;
+}
+
+// 파일 이름 검색 매칭
+function matchesSearch(fileName: string, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const queryTokens = q.split(/\s+/).filter(Boolean);
+  // 파일 이름을 구분자 기준 토큰으로 분리 (영문·한글·숫자 + 구분자)
+  const nameTokens = fileName.toLowerCase().split(/[^a-z0-9가-힣]+/).filter(Boolean);
+  // 검색어 모든 토큰이 파일 이름 토큰에 포함되는지 확인
+  return queryTokens.every((qt) =>
+    nameTokens.some((nt) => nt.includes(qt) || nt.startsWith(qt))
+  );
 }
 
 // 파일 종류별 아이콘 (간단한 SVG)
