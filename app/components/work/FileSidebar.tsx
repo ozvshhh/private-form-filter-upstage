@@ -11,6 +11,12 @@ export default function FileSidebar() {
   const { files, activeFileId, setActiveFileId, addFiles, updateFile, removeFile, processingFileId, setProcessingFileId, pendingUploads, setPendingUploads, openModal, processUploads } = useWorkspace();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // 파일 필터링
+  const filteredFiles = searchQuery
+    ? files.filter((f) => f.name.toLowerCase().includes(searchQuery.toLowerCase()))
+    : files;
 
   // 파일이 없으면 + 파일 추가 버튼 강조
   const hasFiles = files.length > 0;
@@ -116,8 +122,23 @@ export default function FileSidebar() {
         </div>
       </div>
 
+      <div className={styles.searchArea}>
+        <input
+          type="text"
+          className={styles.searchInput}
+          placeholder="파일 검색"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        {searchQuery && (
+          <button className={styles.searchClear} onClick={() => setSearchQuery('')}>
+            <X size={14} />
+          </button>
+        )}
+      </div>
+
       <ul className={styles.fileList}>
-        {files.map((file) => (
+        {filteredFiles.map((file) => (
           <li
             key={file.id}
             className={`${styles.fileCard} ${file.id === activeFileId ? styles.active : ''}`}
@@ -146,7 +167,7 @@ export default function FileSidebar() {
             </button>
           </li>
         ))}
-        {files.length === 0 && (
+        {filteredFiles.length === 0 && (
           <li className={styles.emptyList}>
             <span>올린 파일이 없어요</span>
           </li>
