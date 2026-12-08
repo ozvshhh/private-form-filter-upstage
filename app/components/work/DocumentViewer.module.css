@@ -330,6 +330,7 @@ span.field-hit {
   border: 1px solid var(--color-border, #d1d6db);
   border-radius: 4px;
   display: block;
+  margin: 0 auto;
 }
 
 .need-input {
