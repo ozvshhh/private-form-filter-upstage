@@ -274,16 +274,20 @@ export async function fillHwpx(
         if (v.imageX != null && v.imageY != null && v.imageX >= 0 && v.imageY >= 0) {
           const xHwp = Math.round(v.imageX * PX);
           const yHwp = Math.round(v.imageY * PX);
-          pic.querySelector('hp:pos')!.setAttribute('vertRelTo', 'PAGE');
-          pic.querySelector('hp:pos')!.setAttribute('horzRelTo', 'PAGE');
-          pic.querySelector('hp:pos')!.setAttribute('vertOffset', String(yHwp));
-          pic.querySelector('hp:pos')!.setAttribute('horzOffset', String(xHwp));
+          // hp:pos 요소 직접 찾기 (네임스페이스 쿼리 대신)
+          const pos = Array.from(pic.children).find((child) => child.nodeName === 'hp:pos') as Element | undefined;
+          if (pos) {
+            pos.setAttribute('vertRelTo', 'PAGE');
+            pos.setAttribute('horzRelTo', 'PAGE');
+            pos.setAttribute('vertOffset', String(yHwp));
+            pos.setAttribute('horzOffset', String(xHwp));
+          }
         }
         // PARA 기준 (기본): picXml에서 생성된 값 유지 (vertRelTo=PARA, vertOffset=0 등)
 
         // 문단에 run 추가 후 이미지 배치
-        const paraRuns = paraEl.querySelectorAll('hp:run');
-        const targetRun = paraRuns.length > 0 ? paraRuns[0] : paraEl;
+        const paraRuns = paraEl.getElementsByTagName('hp:run');
+        const targetRun = paraRuns.length > 0 ? paraRuns[0] as Element : paraEl;
         const run = targetRun.nodeName === 'hp:run' ? targetRun : paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
         if (!paraEl.contains(run)) {
           paraEl.insertBefore(run, paraEl.firstChild);

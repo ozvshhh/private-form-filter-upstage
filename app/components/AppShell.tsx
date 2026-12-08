@@ -39,6 +39,12 @@ function ShellContent({ children }: { children: ReactNode }) {
     setFields,
   } = useWorkspace();
 
+  // onDownloadConfirm 최신값 유지용 ref (모달 onConfirm에서 stale closure 방지)
+  const downloadConfirmRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    downloadConfirmRef.current = onDownloadConfirm;
+  }, [onDownloadConfirm]);
+
   // 데스크톱 전용 안내 (D-31)
   const isMobile = typeof window !== 'undefined' &&
     (window.innerWidth < 1280 || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
@@ -159,7 +165,7 @@ function ShellContent({ children }: { children: ReactNode }) {
           fieldNames={modalData.fieldNames}
           onConfirm={() => {
             closeModal();
-            onDownloadConfirm?.();
+            downloadConfirmRef.current?.();
           }}
           onCancel={closeModal}
         />
