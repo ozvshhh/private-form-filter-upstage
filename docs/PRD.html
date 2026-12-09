@@ -111,12 +111,127 @@
 </ul>
 
 <h3>2.2 기존 대안과 차별점</h3>
+
+<p>크게 세 부류로 나눠 본다: (1) 수동으로 하는 기존 방식, (2) 비슷한 기능을 제공하는 기존 서비스, (3) Claude·ChatGPT 같은 일반 LLM 챗봇.</p>
+
+<h4>(1) 수동으로 하는 기존 방식</h4>
 <table>
   <tr><th>대안</th><th>한계</th><th>본 서비스 차별점</th></tr>
   <tr><td>한글에서 직접 손으로 작성</td><td>칸마다 반복 입력, 이미지 배치 번거로움</td><td>AI가 칸을 자동 인식하고 프로필로 한 번에 채움</td></tr>
-  <tr><td>온라인 양식 서비스</td><td>프로필이 서버에 저장될 수 있다는 불안</td><td>프로필은 브라우저 내에서만 처리, 서버는 문서 구조만 분석</td></tr>
+  <tr><td>온라인 양식 서비스 (일반)</td><td>프로필이 서버에 저장될 수 있다는 불안</td><td>프로필은 브라우저 내에서만 처리, 서버는 문서 구조만 분석</td></tr>
   <tr><td>이미지 삽입 (한글)</td><td>문서 서식을 해치지 않고 이미지 배치 어려움</td><td>이미지를 원본 글자 위에 떠 있는 형태로 배치 (문서 서식 무변경)</td></tr>
 </table>
+
+<h4>(2) 비슷한 기능을 제공하는 기존 서비스</h4>
+
+<p>HWP·PDF 양식을 AI로 채우는 서비스는 있지만, <strong>개인정보 보호 + HWP·HWPX·PDF 모두 지원 + 이미지 배치 에디터</strong>를 함께 제공하는 서비스는 없다.</p>
+
+<table>
+  <tr><th>서비스</th><th>방식</th><th>지원 형식</th><th>개인정보 처리</th><th>한계 / 우리와 차이</th></tr>
+  <tr>
+    <td>genDOC (gendoc.ai)</td>
+    <td>서버 AI 처리</td>
+    <td>HWP 중심</td>
+    <td>서버 전송 (보호 설계 언급 없음)</td>
+    <td>HWP 특화 이메일이지만 서버 처리 방식. 이미지 칸 배치 에디터 없음. 개인정보 보호를 핵심 가치로 내세우지 않음</td>
+  </tr>
+  <tr>
+    <td>modu-ai (decimal.ai)</td>
+    <td>서버 API (B2B)</td>
+    <td>HWP·HWPX·PDF·XLSX·DOCX</td>
+    <td>서버 전송</td>
+    <td>문서 파싱·필드 추출·비교 API. UI·프로필 저장·이미지 배치 없음. 서버 방식</td>
+  </tr>
+  <tr>
+    <td>Instafill.ai</td>
+    <td>서버 AI 처리 (Stateless 옵션 선택 가능)</td>
+    <td>PDF·Word·Excel·이미지 (OCR)</td>
+    <td>기본 서버 저장, Stateless 선택 시 처리 후 삭제</td>
+    <td>PDF 폼 위주. HWP 미지원. HIPAA/GDPR/SOC2 등 인증 중심. 처리 후 삭제 옵션은 있지만 애초에 서버로 보내는 구조</td>
+  </tr>
+  <tr>
+    <td>FillWise (fillwise.ai)</td>
+    <td>서버 AI 처리 ("process, fill, forget")</td>
+    <td>PDF·웹 폼·이미지</td>
+    <td>처리 후 저장 안 함</td>
+    <td>PDF·웹 폼 위주. HWP 미지원. "서버에 안 남긴다"는 접근이지만 전송 자체는 발생</td>
+  </tr>
+  <tr>
+    <td>Filly AI (getfilly.app)</td>
+    <td>서버 AI 처리 (Claude 연동)</td>
+    <td>PDF·DOCX</td>
+    <td>서버 저장 (12개월 후 자동 삭제)</td>
+    <td>PDF·DOCX 위주. HWP 미지원. 서명·저장 구조</td>
+  </tr>
+  <tr>
+    <td>auto-hwp (GitHub, kwakseongjae)</td>
+    <td>로컬 WASM (브라우저 or 자체 서버)</td>
+    <td>HWP·HWPX</td>
+    <td>파일 서버 전송 없음 (AI 편집 선택 시에만 컨텍스트 전송, 파일 자체는 안 보냄)</td>
+    <td>철학이 가장 비슷함. 그러나 <strong>AI 칸 추출 없음</strong> — 규칙 기반 벌크 양식 채우기만 제공. UI도 직접 구현해야 하는 엔진</td>
+  </tr>
+  <tr>
+    <td>kordoc (npm, sodam-ai)</td>
+    <td>로컬 Node.js CLI·라이브러리 (폐쇄망 오프라인 가능)</td>
+    <td>HWP·HWPX·PDF·Office</td>
+    <td>로컬 실행, 외부 통신 없음 (<code>KORDOC_OFFLINE=1</code>)</td>
+    <td>로컬 양식 필드 추출·채움 가능. 서식 보존 모드 있음. 그러나 <strong>AI 없음</strong> — 규칙 기반 필드 인식. CLI/라이브러리지 UI 아님. 임베딩·유사도 매칭 없음</td>
+  </tr>
+  <tr>
+    <td>LeapLabs / Pyeol / KVBiz 등</td>
+    <td>브라우저 WASM (서버 업로드 없음)</td>
+    <td>HWP·HWPX → PDF 변환·뷰어</td>
+    <td>파일 서버 전송 없음</td>
+    <td>HWP 뷰어·변환기까지 로컬로 구현된 사례는 있음. 그러나 <strong>양식 채우기·필드 추출·AI 기능은 없음</strong></td>
+  </tr>
+</table>
+
+<div class="note"><strong>요약:</strong> 서버 방식 서비스(genDOC·Instafill·FillWise 등)는 HWP 지원이 약하거나 없고, 개인정보를 서버로 보내는 구조다. 로컬 방식(auto-hwp·kordoc·LeapLabs·Pyeol)은 파일이 서버를 안 거친다는 점은 같지만, AI 칸 추출·유사항 매칭·이미지 배치 에디터가 없다. <strong>이 셋을 모두 갖춘 서비스는 현재 없다.</strong></div>
+
+<h4>(3) Claude·ChatGPT 같은 일반 LLM 챗봇과의 차이</h4>
+
+<p>일반 LLM 챗봇에 "이 양식에 홍길동, 010-0000-0000 넣어줘"라고 할 수도 있지만, 다음과 차이가 있다.</p>
+
+<table>
+  <tr><th>구분</th><th>일반 LLM 챗봇</th><th>본 서비스</th></tr>
+  <tr>
+    <td>입력 방식</td>
+    <td>파일 업로드 → 채팅 프롬프트로 요청. 매번 새로 설명해야 함</td>
+    <td>양식 업로드 → AI가 칸 자동 추출 → 목록에서 선택/입력. 한 번 올리면 반복 작업 구조</td>
+  </tr>
+  <tr>
+    <td>칸 인식</td>
+    <td>프롬프트로 간접 지정하거나 사용자가 일일이 설명. 칸 위치·타입 자동 인식 없음</td>
+    <td>문서 구조와 라벨 텍스트를 분석해 빈 칸 목록과 타입(text/image/check/date)을 자동 추출</td>
+  </tr>
+  <tr>
+    <td>개인정보 처리</td>
+    <td>채팅 내용에 프로필 값이 포함됨 — 서버·AI로 전송됨 (서비스 이용약관·데이터 정책에 따름)</td>
+    <td>서버에는 라벨 텍스트만 전송. 프로필 값·이미지·채워진 파일은 브라우저 밖으로 나가지 않음</td>
+  </tr>
+  <tr>
+    <td>출력물</td>
+    <td>텍스트 답변이나 마크다운. 원본 양식 서식을 유지한 완성본은 별도 작업 필요</td>
+    <td>원본 서식을 유지한 HWPX·PDF 완성본을 브라우저에서 직접 생성·다운로드</td>
+  </tr>
+  <tr>
+    <td>이미지 칸</td>
+    <td>이미지 첨부는 가능하지만 문서 위 위치·크기 조정은 불가능</td>
+    <td>이미지 칸에 업로드한 이미지를 문서 위에 떠 있는 형태로 배치하고 크기·위치 조정 가능</td>
+  </tr>
+  <tr>
+    <td>프로필 재사용</td>
+    <td>매 대화마다 다시 입력하거나 컨텍스트에 포함 (컨텍스트 길이 소모)</td>
+    <td>localStorage·IndexedDB에 프로필 저장, 다음 양식에서 유사도 기반 자동 매칭</td>
+  </tr>
+  <tr>
+    <td>재현성·다수 파일</td>
+    <td>대화 기록에 의존. 여러 파일을 체계적으로 처리하기 어려움</td>
+    <td>파일별 칸 목록·상태 관리, 여러 파일 동시 작업, 한 파일 값이 다른 파일에 공유</td>
+  </tr>
+</table>
+
+<div class="note"><strong>정리:</strong> 일반 LLM 챗봇은 <em>"한 번 맡겨서 텍스트 답변을 받는"</em> 도구고, 본 서비스는 <em>"양식을 올리면 칸을 찾고, 저장된 정보로 채우고, 원본 그대로 내려받는"</em> 도구다. LLM을 쓰지 않는 것이 아니라, LLM을 <strong>칸 찾기 단계에만 제한적으로 쓰고(Upstage Solar), 실제 값과 이미지는 브라우저 안에서만 다루는</strong> 구조다.</div>
 
 <div class="page-break"></div>
 
