@@ -75,7 +75,6 @@ export default function MainScreen() {
             desc="양식 구조와 칸 이름만 읽어요. 값은 내 파일에 그대로 둡니다."
             accent
           />
-          <div className={styles.flowTag}>보내지 않아요</div>
           <FlowCard
             icon={
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -86,7 +85,8 @@ export default function MainScreen() {
               </svg>
             }
             title="서버·AI에 보내는 것"
-            desc="빈 양식 구조, 칸 이름, 프로필 키뿐. 프로필 값과 채워진 파일은 보내지 않아요."
+            desc={<span>빈 양식 구조, 칸 이름, 프로필 키뿐.<br />프로필 값과 채워진 파일은 보내지 않아요.</span>}
+            accent
           />
         </div>
         <VerifyCard />
@@ -156,7 +156,7 @@ function TrustPill({ icon, text }: { icon: React.ReactNode; text: string }) {
 }
 
 // ── 흐름 카드 ──────────────────────────────────────────────
-function FlowCard({ icon, title, desc, accent }: { icon: React.ReactNode; title: string; desc: string; accent?: boolean }) {
+function FlowCard({ icon, title, desc, accent }: { icon: React.ReactNode; title: string; desc: React.ReactNode; accent?: boolean }) {
   return (
     <div className={`${styles.flowCard} ${accent ? styles.accent : ''}`}>
       <div className={styles.flowIcon}>{icon}</div>
@@ -168,7 +168,7 @@ function FlowCard({ icon, title, desc, accent }: { icon: React.ReactNode; title:
 
 function VerifyCard() {
   return (
-    <div className={styles.verify}>
+    <div className={`${styles.verify} ${styles.accent}`}>
       <div className={styles.verifyInner}>
         <h3 className={styles.verifyTitle}>직접 확인할 수 있어요</h3>
         <div className={styles.codeChip}>
