@@ -236,15 +236,15 @@
 <!-- 6.4 주요 화면 구성 -->
 <h2>6.4 주요 화면 구성</h2>
 
-<p>서비스는 단일 페이지(<code>/work</code>)에서 모든 흐름이 이뤄지는 3단 레이아웃 구조다. 아래는 캡처 대상자를 위한 화면별 설계 명세서다. 각 항목은 별도 캡처 후 <code>docs/screen-N.png</code>로 저장하고, 위 각 항목의 <code>&lt;img&gt;</code> 주석에 파일명을 기재한다.</p>
+<p> services는 <code>/work</code> 한 페이지에서 모든 흐름이 이어진다. 아래는 각 화면에서 사용자가 무엇을 보고 무엇을 하는지, 사용자 행동 중심으로 정리한 것이다.</p>
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>① 메인화면 (최초 진입 화면 `/`)</h3>
   <img src="screen-hero-combined.png" alt="메인화면 전체" style="width:100%; max-width:680px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <div style="margin-top:10px;">
     <ul>
-      <li><strong>시작하기</strong> 버튼(오른쪽): 체험하기 모드를 벗어나 실제로 파일을 올려 작업을 시작할 때 클릭. 기존 작업 내역이 있으면 해당 작업으로 바로 이동, 없으면 빈 상태에서 파일 업로드로 진입.</li>
-      <li><strong>체험하기</strong> 버튼(재생 아이콘): 로그인 없이 샘플 문서와 더미 프로필로 서비스 전체 흐름을 즉시 체험할 수 있는 데모 모드 진입 버튼. 클릭 시 <code>/work</code> 페이지로 이동하여 샘플 양식 로딩 후 필드 입력 화면이 표시된다.</li>
+      <li><strong>시작하기</strong> 버튼(오른쪽): 파일 올려서 실제 작업 시작할 때 누른다. 이미 작업 중이면 이어서 하기.</li>
+      <li><strong>체험하기</strong> 버튼(재생 아이콘): 로그인 없이 샘플 문서로 바로 체험. 누르면 작업 화면으로 이동.</li>
     </ul>
   </div>
 </div>
@@ -254,10 +254,10 @@
   <p class="caption">← 캡처 대상: 파일 올리기 전 최초 화면</p>
   <img src="screen-2.png" alt="첫 진입 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <ul>
-    <li>상단 앱 헤더: 로고, <strong>내려받기</strong> 버튼(미활성화), <strong>체험하기</strong> 버튼</li>
-    <li>좌측 파일사이드바: '아직 양식이 없어요. 양식을 올리면 여기서 관리해요.' 안내 텍스트</li>
-    <li>중앙 편집영역: ' 양식을 올려주세요' 유도 UI (ドラッグ 앤 드롭 안내 문구 또는 빈 페이지)</li>
-    <li>우측 필드패널: '아직 칸이 없어요. 양식을 올리면 AI가 칸을 찾아요.' 안내</li>
+    <li>아무것도 올리지 않은 상태. 상단에 로고, 내려받기 버튼(아직 안 눌림), 체험하기 버튼.</li>
+    <li>왼쪽: '아직 양식이 없어요. 양식을 올리면 여기서 관리해요.'</li>
+    <li>가운데: '양식을 올려주세요' 안내</li>
+    <li>오른쪽: '아직 칸이 없어요. 양식을 올리면 AI가 칸을 찾아요.'</li>
   </ul>
 </div>
 
@@ -266,11 +266,10 @@
   <p class="caption">← 캡처 대상: 양식 업로드 완료 후 전체 화면</p>
   <img src="screen-3.png" alt="문서 업로드 후 작업 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <ul>
-    <li>상단 앱 헤더: 로고 + <strong>내려받기</strong> 버튼(활성화) + <strong>체험하기</strong> 버튼</li>
-    <li>좌측 파일사이드바: 업로드된 파일 목록(파일명, 형식, 처리 상태 표시)</li>
-    <li>중앙 편집영역: 문서 원본 렌더링 + 필드(칸) 하이라이트(색상 박스). 스크롤 가능. 빈 칸 클릭 가능.</li>
-    <li>우측 필드패널: 인식된 칸 목록(이름·상태 표시) + 현재 선택된 칸의 입력 카드 확장</li>
-    <li>편집영역 툴바: '편집 보기' / '완성본 보기' 토글 버튼(HWPX·PDF만)</li>
+    <li>왼쪽: 올린 파일 목록 (파일명, 형식, 처리 상태)</li>
+    <li>가운데: 올린 문서 + 빈 칸 위치 표시 (색 박스로 강조). 스크롤하면서 빈 칸 클릭 가능.</li>
+    <li>오른쪽: AI가 찾은 칸 목록 + 현재 선택된 칸의 값 입력 카드</li>
+    <li>위 toolbar: '편집 보기' / '완성본 보기' 토글 (HWPX·PDF만)</li>
   </ul>
 </div>
 
@@ -279,13 +278,9 @@
   <p class="caption">← 캡처 대상: 문서 내 칸 클릭 후 입력 중인 화면</p>
   <img src="screen-4.png" alt="필드 클릭 및 입력 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <ul>
-    <li>중앙 편집영역: 클릭된 칸 강조 표시(테두리 색 변경)</li>
-    <li>우측 필드패널: 해당 필드 카드 확장 — 필드명, 현재 값, 입력 방식
-      <ul>
-        <li><strong>텍스트 필드</strong>: 직접 값 입력(input) + AI 추천값 칩 목록(클릭 한 번 적용)</li>
-        <li><strong>이미지 필드</strong>: '새 이미지 올리기' 버튼 → 로컬 파일 선택 → IndexedDB 저장 → 셀 선택 모드 진입</li>
-      </ul>
-    </li>
+    <li>가운데 문서에서 빈 칸 클릭 → 오른쪽 패널이 열리면서 해당 칸의 값 입력 가능</li>
+    <li>글자 칸: 직접 입력하거나, AI가 프로필과 매칭해서 추천한 값 중 하나를 클릭해서 넣기</li>
+    <li>이미지 칸: '새 이미지 올리기' 눌러서 사진 파일 선택 → 이미지가 문서에 들어갈 위치를 클릭해서 배치</li>
   </ul>
 </div>
 
@@ -294,12 +289,11 @@
   <p class="caption">← 캡처 대상: 이미지 업로드 ~ 배치 완료까지 (연속 캡처 권장)</p>
   <img src="screen-5a.png" alt="이미지 첨부" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <ul>
-    <li>③에서 이미지 필드 카드 내 '새 이미지 올리기' 클릭 → OS 파일 선택 창</li>
-    <li>파일 선택 후: 이미지 미리보기 + IndexedDB 저장 확인 → '셀 선택' 모드 자동 진입</li>
-    <li>셀 선택 모드: 중앙 편집영역에 안내 오버레이('이미지를 넣을 위치를 클릭하세요') → 문서 내 칸 클릭 → 해당 칸에 이미지 배치</li>
+    <li>이미지 칸에서 '새 이미지 올리기' 클릭 → 파일 선택 창 → 선택한 파일이 미리보기와 함께 열림</li>
+    <li>문서에 들어갈 위치 클릭 → 이미지가 그 자리에 놓임</li>
     <img src="screen-5b.png" alt="이미지 세부 조정" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin:8px 0;">
-    <li>배치 후: 이미지 크기 슬라이더 + X/Y 좌표 슬라이더(−1200~1200) → 미세 조정</li>
-    <li>조정 완료 후: 편집영역 툴바 '문서에 적용' 또는 자동 반영</li>
+    <li>놓인 이미지의 크기와 위치를 슬라이드(막대)로 조절</li>
+    <li>조절 끝나면 자동 반영</li>
   </ul>
 </div>
 
@@ -308,9 +302,13 @@
   <p class="caption">← 캡처 대상: 완성본 보기 전환 후 화면</p>
   <img src="screen-6.png" alt="완성본 보기 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <ul>
-    <li>편집영역 툴바: '완성본 보기' 탭 활성화</li>
-    <li>중앙 편집영역: @rhwp/core로 HWPX(또는 PDF) 페이지를 캔버스에 렌더링 → 실제 제출 파일과 동일한 레이아웃</li>
-    <li>필드값이 채워진 최종 문서 상태 확인 가능. 다중 페이지인 경우 페이지별 렌더링.</li>
+    <li>'완성본 보기' 탭 누르면 채워진 문서를 원본과 똑같은 모습으로 확인</li>
+    <li>페이지가 여러 장이면 차례로 보여줌</li>
+    <li>'내려받기' 버튼 누르면 채워진 파일 다운로드</li>
+  </ul>
+</div>
+
+<div class="note" style="margin-top:16px;"><strong>캡처 가이드:</strong> ①~⑥ 순서로 각 화면의 핵심 UI가 잘 보이게 캡처한다. 이미지는 <code>docs/screen-N.png</code>(N=1~6)로 저장하고, 각 항목 옆 img 주석에 파일명을 기재한다.</div>
     <li>상단 '내려받기' 버튼: 채워진 HWPX 파일 다운로드</li>
   </ul>
 </div>
