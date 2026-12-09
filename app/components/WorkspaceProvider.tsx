@@ -27,6 +27,7 @@ export interface DownloadWarningData {
   unresolvedCount: number;
   fileId: string;
   fieldNames: string[]; // 최대 5개
+  isEmpty?: boolean; // 빈양식(원본 데이터 없음)인 경우 true
 }
 
 // ── 업로드 대기열 (경고창 확인 후 업로드 시작 전) ──────────
@@ -78,9 +79,10 @@ interface WorkspaceContextValue {
   openModal: (kind: ModalKind, data?: DownloadWarningData) => void;
   closeModal: () => void;
 
-  // 다운로드 확인 콜백 (경고 모달에서 확인 시 호출)
-  onDownloadConfirm: (() => void) | null;
+  // 다운로드 확인 콜백 저장-setter (경고 모달에서 확인 시 사용)
   setOnDownloadConfirm: (cb: (() => void) | null) => void;
+  // 모달 확인 시 실제 다운로드를 트리거하는 콜백
+  triggerDownload: () => void;
 
   // 업로드 대기열
   pendingUploads: PendingUpload[];
@@ -365,8 +367,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setModalData(null);
   }, []);
 
-  // 다운로드 확인 콜백
-  const [onDownloadConfirm, setOnDownloadConfirm] = useState<(() => void) | null>(null);
+  // 다운로드 확인 콜백 (useRef로 저장 — setState는 함수를 업데이터로 간주해 즉시 호출하므로)
+  const onDownloadConfirmRef = useRef<(() => void) | null>(null);
+  const setOnDownloadConfirm = useCallback((cb: (() => void) | null) => {
+    onDownloadConfirmRef.current = cb;
+  }, []);
+  const triggerDownload = useCallback(() => {
+    const cb = onDownloadConfirmRef.current;
+    if (cb) {
+      onDownloadConfirmRef.current = null;
+      cb();
+    }
+  }, []);
 
   // 업로드 대기열
   const [pendingUploads, setPendingUploads] = useState<PendingUpload[]>([]);
@@ -581,8 +593,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         pendingUploads,
         setPendingUploads,
         clearPendingUploads,
-        onDownloadConfirm,
         setOnDownloadConfirm,
+        triggerDownload,
         processingFileId,
         setProcessingFileId,
         isUploading,

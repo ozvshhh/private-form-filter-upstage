@@ -6,10 +6,12 @@ import styles from './AppHeader.module.css';
 import { Lock, Download, FileText } from 'lucide-react';
 import { fillHwpx } from '../../lib/hwpx/fill';
 import { getFillImage } from '../../lib/client/images';
+import { useRef } from 'react';
 
 export default function AppHeader() {
-  const { demoMode, files, activeFileId, modal, openModal, closeModal, updateFile, setOnDownloadConfirm, fields } = useWorkspace();
+  const { demoMode, files, activeFileId, modal, openModal, closeModal, updateFile, setOnDownloadConfirm, fields, triggerDownload } = useWorkspace();
   const activeFile = files.find((f) => f.id === activeFileId);
+  const isDownloadingRef = useRef(false);
 
   const readyCount = files.filter((f) => f.stage === 'ready').length;
   const unresolvedCount = files
@@ -17,32 +19,20 @@ export default function AppHeader() {
     .flatMap((f) => f.fields)
     .filter((fld) => !fld.excluded && (fld.status === 'needs' || fld.status === 'manual')).length;
 
-  const handleDownloadOriginal = async (confirm: boolean) => {
-    if (!confirm) {
-      // 경고 모달 열기 (미확인 칸이 있을 때만)
-      if (unresolvedCount > 0) {
-        const fieldNames = files
-          .find((f) => f.id === activeFileId)
-          ?.fields
-          .filter((fld) => !fld.excluded && (fld.status === 'needs' || fld.status === 'manual'))
-          .slice(0, 5)
-          .map((fld) => fld.name) || [];
-        // 확인 시 다운로드 실행할 콜백 설정
-        setOnDownloadConfirm(() => handleDownloadOriginal(true));
-        openModal('download-warning', {
-          unresolvedCount,
-          fileId: activeFileId!,
-          fieldNames,
-        });
-        return;
-      }
-      // 미확인 칸이 없으면 바로 다운로드
-      confirm = true;
-    }
+  const handleDownloadOriginal = async () => {
+    // 이미 다운로드 중이면 무시 (1회만 실행)
+    if (isDownloadingRef.current) return;
+    isDownloadingRef.current = true;
 
     // 실제 다운로드
-    if (!activeFile?.data) return;
-    if (!activeFileId) return;
+    if (!activeFile?.data) {
+      isDownloadingRef.current = false;
+      return;
+    }
+    if (!activeFileId) {
+      isDownloadingRef.current = false;
+      return;
+    }
 
     try {
       const filled = await fillHwpx(
@@ -65,6 +55,10 @@ export default function AppHeader() {
       updateFile(activeFileId, { downloaded: true });
     } catch (e) {
       console.error('다운로드 실패:', e);
+    } finally {
+      isDownloadingRef.current = false;
+      // 다운로드 시도 후 저장값 비우기
+      setOnDownloadConfirm(null);
     }
   };
 
@@ -72,7 +66,43 @@ export default function AppHeader() {
     // TODO: PDF 다운로드 (P1)
   };
 
-  const doDownload = () => handleDownloadOriginal(false); // 항상 경고 모달 먼저
+  const doDownload = () => {
+    // 조건 탐색: 미해결 칸 또는 빈양식이면 모달만 오픈
+    if (!activeFile?.data) {
+      const fieldNames = files
+        .find((f) => f.id === activeFileId)
+        ?.fields
+        .filter((fld) => !fld.excluded && (fld.status === 'needs' || fld.status === 'manual'))
+        .slice(0, 5)
+        .map((fld) => fld.name) || [];
+      setOnDownloadConfirm(() => handleDownloadOriginal());
+      openModal('download-warning', {
+        unresolvedCount: 0,
+        fileId: activeFileId!,
+        fieldNames,
+        isEmpty: true,
+      });
+      return;
+    }
+    if (unresolvedCount > 0) {
+      const fieldNames = files
+        .find((f) => f.id === activeFileId)
+        ?.fields
+        .filter((fld) => !fld.excluded && (fld.status === 'needs' || fld.status === 'manual'))
+        .slice(0, 5)
+        .map((fld) => fld.name) || [];
+      setOnDownloadConfirm(() => handleDownloadOriginal());
+      openModal('download-warning', {
+        unresolvedCount,
+        fileId: activeFileId!,
+        fieldNames,
+        isEmpty: false,
+      });
+      return;
+    }
+    // 조건 OK → 바로 다운로드
+    handleDownloadOriginal();
+  };
 
   return (
     <header className={styles.header}>

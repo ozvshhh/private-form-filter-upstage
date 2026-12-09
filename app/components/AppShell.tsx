@@ -34,18 +34,13 @@ function ShellContent({ children }: { children: ReactNode }) {
     clearPendingUploads,
     updateFile,
     profile,
-    onDownloadConfirm,
+    setOnDownloadConfirm,
+    triggerDownload,
     demoMode,
     setIsUploading,
     setFields,
     fields,
   } = useWorkspace();
-
-  // onDownloadConfirm 최신값 유지용 ref (모달 onConfirm에서 stale closure 방지)
-  const downloadConfirmRef = useRef<(() => void) | null>(null);
-  useEffect(() => {
-    downloadConfirmRef.current = onDownloadConfirm;
-  }, [onDownloadConfirm]);
 
   // 데스크톱 전용 안내 (D-31)
   const isMobile = typeof window !== 'undefined' &&
@@ -161,15 +156,19 @@ function ShellContent({ children }: { children: ReactNode }) {
         />
       )}
 
-      {modal === 'download-warning' && modalData && onDownloadConfirm && (
+      {modal === 'download-warning' && modalData && (
         <DownloadWarningModal
           count={modalData.unresolvedCount}
           fieldNames={modalData.fieldNames}
+          isEmpty={modalData.isEmpty}
           onConfirm={() => {
             closeModal();
-            downloadConfirmRef.current && downloadConfirmRef.current();
+            triggerDownload();
           }}
-          onCancel={closeModal}
+          onCancel={() => {
+            closeModal();
+            setOnDownloadConfirm(null);
+          }}
         />
       )}
 
@@ -223,19 +222,24 @@ function UploadWarningModal({ fileCount, onConfirm, onCancel }: {
 }
 
 // ── 내려받기 경고 모달 ─────────────────────────────────────
-function DownloadWarningModal({ count, fieldNames, onConfirm, onCancel }: {
+function DownloadWarningModal({ count, fieldNames, onConfirm, onCancel, isEmpty }: {
   count: number;
   fieldNames: string[];
   onConfirm: () => void;
   onCancel: () => void;
+  isEmpty?: boolean;
 }) {
   return (
-    <Modal open={true} onClose={onCancel} title="아직 확인하지 않은 칸이 있어요" size="sm">
-      <p>
-        <strong style={{ color: 'var(--color-manual-dot)' }}>{count}개</strong>의 칸이 아직 확인되지 않았어요.
-        그래도 받을까요?
-      </p>
-      {fieldNames.length > 0 && (
+    <Modal open={true} onClose={onCancel} title={isEmpty ? "원본 데이터가 없어요" : "아직 확인하지 않은 칸이 있어요"} size="sm">
+      {isEmpty ? (
+        <p>원본 파일 데이터가 없어요. 그래도 내려받으시겠어요?</p>
+      ) : (
+        <p>
+          <strong style={{ color: 'var(--color-manual-dot)' }}>{count}개</strong>의 칸이 아직 확인되지 않았어요.
+          그래도 받을까요?
+        </p>
+      )}
+      {!isEmpty && fieldNames.length > 0 && (
         <div style={{
           marginTop: '12px', padding: '8px 12px', background: 'var(--color-bg)',
           borderRadius: '8px', fontSize: '12px', color: 'var(--color-text-sub)'
@@ -393,7 +397,7 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
     if (selectedFieldId) {
       // 기존 필드 업데이트
       await updateField(selectedFieldId, {
-        value: { imageId: imgId, imageX: 0, imageY: 0 },
+        value: { imageId: imgId },
         valueType: 'image' as const,
         status: 'manual',
       });
@@ -412,7 +416,7 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
         id: 'manual-img--' + Date.now(),
         name: '이미지',
         valueType: 'image',
-        value: { imageId: imgId, imageX: 0, imageY: 0 },
+        value: { imageId: imgId },
         status: 'manual',
         target: { kind: 'cell', id: cellId },
         excluded: false,
