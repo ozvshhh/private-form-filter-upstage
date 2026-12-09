@@ -15,11 +15,13 @@ interface AddFieldPopoverProps {
   onClose: () => void;
   position?: { top: number; left: number } | null;
   popoverType?: 'button' | 'cell';
+  hasImageInCell: boolean;
 }
 
 const POPOVER_TYPES: Record<'button' | 'cell', { type: FieldValueType; label: string }[]> = {
   button: [
     { type: 'text', label: '라벨 뒤 글자' },
+    { type: 'image', label: '이미지' },
     { type: 'date', label: '날짜' },
   ],
   cell: [
@@ -47,6 +49,7 @@ export default function AddFieldPopover({
   onClose,
   position,
   popoverType = 'button',
+  hasImageInCell,
 }: AddFieldPopoverProps) {
   const [selectedType, setSelectedType] = useState<FieldValueType>(type);
   const prevLabelText = useRef(labelText);
@@ -58,6 +61,8 @@ export default function AddFieldPopover({
   }, [labelText]);
 
   const selectedKind: TargetKind = selectedType === 'date' ? 'date-pattern' : (kind || 'cell-after-label');
+  const isImageSelected = selectedType === 'image';
+  const canAddImage = !hasImageInCell || isImageSelected;
 
   const types = POPOVER_TYPES[popoverType];
   const title = POPOVER_TITLES[popoverType];
@@ -74,24 +79,31 @@ export default function AddFieldPopover({
         autoFocus
       />
       <div className="chips">
-        {types.map((t) => (
-          <button
-            key={t.type}
-            className={`chip field-type-chip${selectedType === t.type ? ' selected' : ''}`}
-            data-type={t.type}
-            onClick={() => setSelectedType(t.type)}
-          >
-            {t.label}
-          </button>
-        ))}
+        {types.map((t) => {
+          const isImage = t.type === 'image';
+          const disabled = isImage && hasImageInCell && !isImageSelected;
+          return (
+            <button
+              key={t.type}
+              className={`chip field-type-chip${selectedType === t.type ? ' selected' : ''}${disabled ? ' disabled' : ''}`}
+              data-type={t.type}
+              onClick={() => setSelectedType(t.type)}
+              disabled={disabled}
+            >
+              {t.label}
+            </button>
+          );
+        })}
       </div>
-      <input
-        type="text"
-        placeholder="라벨 텍스트 (예: 신청인 :)"
-        className="input"
-        value={labelText}
-        onChange={(e) => onLabelTextChange(e.target.value)}
-      />
+      {!isImageSelected && (
+        <input
+          type="text"
+          placeholder="라벨 텍스트 (예: 신청인 :)"
+          className="input"
+          value={labelText}
+          onChange={(e) => onLabelTextChange(e.target.value)}
+        />
+      )}
       <button className="btn btn-primary add-field-btn" onClick={() => onCreate(name, selectedType, labelText, selectedKind)}>
         칸으로 추가
       </button>

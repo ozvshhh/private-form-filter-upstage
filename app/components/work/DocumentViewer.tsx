@@ -498,8 +498,13 @@ export default function DocumentViewer() {
         const ySet = f.value?.imageY != null;
         const x = f.value?.imageX ?? 0.5;  // 기본값: 셀 가운데 (비율 0.5)
         const y = f.value?.imageY ?? 0.5;
-        // 화면에 표시되는 이미지 크기 (fill.ts와 같은 기준)
-        const displayedWidth = f.value?.imageWidth || 120;
+        // 셀에 다른 필드(이미지 외)가 있는지 확인
+        const allFieldsInCell = fieldMap.byTargetId.get(f.target.id) ?? [];
+        const hasOtherFields = allFieldsInCell.some(g => g.valueType !== 'image');
+        // 화면에 표시되는 이미지 크기: 다른 칸과 같이 있으면 80px, 단독이면 셀 너비 기준
+        const displayedWidth = hasOtherFields
+          ? 80  // 다른 칸과 같이 있는 셀: 고정 80px
+          : (f.value?.imageWidth || Math.min(cellRect.width, 120));
         // 높이: width × 기본 비율 (4:3 추정, 정확도는 이미지 업로드 시 저장된 값 필요)
         const displayedHeight = Math.round(displayedWidth * 0.75);
         // 위치 = 남은 공간 × 비율 (셀에서 이미지를 뺀 공간에서 어느 위치인지)
@@ -514,7 +519,7 @@ export default function DocumentViewer() {
     }
 
     setOverlayPositions(positions);
-  }, [imageFieldsWithPosition]);
+  }, [imageFieldsWithPosition, fieldMap]);
 
   const html = doc && Object.keys(doc.cells).length > 0
     ? renderDoc(doc, fieldMap, selectedFieldId, imageUrls)
@@ -568,6 +573,12 @@ export default function DocumentViewer() {
       const fieldEl = target.closest('[data-field]') as HTMLElement | null;
       if (fieldEl && 'string' === typeof fieldEl.dataset.field) {
         const fieldId = fieldEl.dataset.field;
+        // 셀 선택 모드: 셀 먼저 선택 (기존 필드 있어도 셀 선택)
+        if (selectingCellMode) {
+          setSelectedCellId(fieldId);
+          setSelectingCellMode(false);
+          return;
+        }
         // 1. fieldMap.byId에 있으면 → 그 필드만 선택 후 끝
         const byIdField = fieldMap.byId.get(fieldId);
         if (byIdField) {
@@ -578,23 +589,12 @@ export default function DocumentViewer() {
         const existingFields = fieldMap.byTargetId.get(fieldId) ?? [];
         const existingField = existingFields[0];
         if (existingField) {
-          // 셀 선택 모드에서도 기존 필드 있는 셀은 선택 가능
-          if (selectingCellMode) {
-            setSelectedCellId(fieldId);
-            setSelectingCellMode(false);
-          }
           console.log('[DV] 기존 필드 있는 셀 클릭:', { fieldId, existingFieldId: existingField.id, name: existingField.name });
           setSelectedFieldId(existingField.id);
           requestAnimationFrame(() => {
             fieldEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           });
           return; // 기존 필드 있는 셀은 추가 모달 안 열림
-        }
-        // 셀 선택 모드: 빈 셀 클릭 → selectedCellId 설정 후 모드 해제
-        if (selectingCellMode) {
-          setSelectedCellId(fieldId);
-          setSelectingCellMode(false);
-          return;
         }
         const isCell = fieldEl.tagName === 'TD';
         const kind: TargetKind = isCell ? 'cell' : 'paragraph-after-label';
@@ -726,11 +726,6 @@ export default function DocumentViewer() {
           <div className={styles['doc-section']} dangerouslySetInnerHTML={{ __html: html }} />
         ) : null}
         {showPopover && popoverCellId && (
-          <div className="debug-badge" style={{ position: 'fixed', top: 0, left: 0, background: '#fff', color: '#000', padding: '4px 8px', fontSize: '12px', zIndex: 9999 }}>
-            debug: showPopover={String(showPopover)} popoverCellId={String(popoverCellId)}
-          </div>
-        )}
-        {showPopover && popoverCellId && (
           <AddFieldPopover
             cellId={popoverCellId}
             name={popoverName}
@@ -739,6 +734,7 @@ export default function DocumentViewer() {
             kind={popoverKind}
             labelText={popoverLabelText}
             popoverType={popoverType}
+            hasImageInCell={fieldMap.byTargetId.get(popoverCellId)?.some(f => f.valueType === 'image') ?? false}
             onNameChange={setPopoverName}
             onLabelTextChange={setPopoverLabelText}
             onCreate={async (name, type, labelText, selectedKind) => {
@@ -771,15 +767,19 @@ export default function DocumentViewer() {
           const w = f.value?.imageWidth;
           const xSet = f.value?.imageX != null;
           const ySet = f.value?.imageY != null;
+          // 셀에 다른 필드가 있는지 확인 (이미지 너비 결정용)
+          const allFieldsInCell = fieldMap.byTargetId.get(f.target.id) ?? [];
+          const hasOtherFields = allFieldsInCell.some(g => g.valueType !== 'image');
+          const displayW = hasOtherFields ? 80 : (w || 120);
           const style: React.CSSProperties = {
             position: 'absolute',
             left: `${pos.left}px`,
             top: `${pos.top}px`,
             transform: (xSet && ySet) ? undefined : 'translate(-50%, -50%)',
-            maxWidth: w ? `${w}px` : '120px',
+            maxWidth: `${displayW}px`,
             maxHeight: w ? 'auto' : '120px',
-            width: w ? 'auto' : 'auto',
-            height: w ? 'auto' : 'auto',
+            width: 'auto',
+            height: 'auto',
           };
           return (
             <img
