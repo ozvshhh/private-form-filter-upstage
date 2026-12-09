@@ -12,6 +12,30 @@ export interface FillImage {
   height: number;
 }
 
+/**
+ * 이미지 표시 너비 결정.
+ * - 저장된 width 있으면 그 값 사용
+ * - 없으면 같은 셀에 이미지 아닌 필드가 있으면 80px
+ * - 혼자면 셀 너비 기준 (fitImage로 축소)
+ */
+export function determineImageWidth(field: FormField, allFields: FormField[], cellWidth: number): number | undefined {
+  if (field.value?.imageWidth != null && field.value.imageWidth > 0) {
+    return field.value.imageWidth;
+  }
+  // 같은 타겟 셀에 이미지 아닌 필드가 있는지 확인
+  if (field.target?.id) {
+    const hasOtherFields = allFields.some(f =>
+      f.target?.id === field.target.id &&
+      f.valueType !== 'image' &&
+      f.id !== field.id
+    );
+    if (hasOtherFields) {
+      return 80;
+    }
+  }
+  return undefined; // 셀 너비에 맞춤
+}
+
 const PX = 75; // 1px(96dpi) = 75 HWPUNIT
 const MIN_IMG_H = 2835; // 1cm
 
@@ -329,10 +353,13 @@ export async function fillHwpx(
       const orgW = Math.max(1, Math.round(img.width * PX));
       const orgH = Math.max(1, Math.round(img.height * PX));
 
+      // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
+      const displayWidth = determineImageWidth(f, fields, isCellTarget ? inner.width / PX : 120);
+
       let curW: number, curH: number;
-      if (v.imageWidth != null && v.imageWidth > 0) {
-        // 사용자가 지정한 너비 (px → HWPUNIT), 비율 유지
-        curW = Math.max(1, Math.round(v.imageWidth * PX));
+      if (displayWidth != null) {
+        // 결정된 너비 (px → HWPUNIT), 비율 유지
+        curW = Math.max(1, Math.round(displayWidth * PX));
         curH = Math.max(1, Math.round(curW * (img.height / img.width)));
         // 셀 너비 초과 시 제한
         if (curW > inner.width) {

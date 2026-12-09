@@ -281,14 +281,25 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                   onChange={(e) => {
                     const raw = e.target.value;
                     if (raw === '') {
-                      if (imageSelected) updateField(field.id, { value: { imageId: imageSelected } });
+                      // 너비만 지우고 위치(imageX, imageY)는 유지
+                      if (imageSelected) {
+                        updateField(field.id, {
+                          value: {
+                            imageId: imageSelected as string,
+                            imageX: field.value?.imageX,
+                            imageY: field.value?.imageY,
+                          },
+                        });
+                      }
                       return;
                     }
                     const n = Number(raw);
                     const w = Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
                     if (imageSelected) {
                       updateField(field.id, {
-                        value: w != null ? { imageId: imageSelected as string, imageWidth: w } : { imageId: imageSelected },
+                        value: w != null
+                          ? { imageId: imageSelected as string, imageWidth: w, imageX: field.value?.imageX, imageY: field.value?.imageY }
+                          : { imageId: imageSelected as string, imageX: field.value?.imageX, imageY: field.value?.imageY },
                       });
                     }
                   }}

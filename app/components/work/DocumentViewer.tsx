@@ -14,6 +14,7 @@ import {
   valueToText,
   fillCheckBox,
 } from '../../lib/text-fill';
+import { determineImageWidth } from '../../lib/hwpx/fill';
 
 // 필드맵: id / targetId / labelCellId 별 인덱싱 (한 셀에 여러 필드 가능 → 배열)
 interface FieldMap {
@@ -498,9 +499,12 @@ export default function DocumentViewer() {
         const ySet = f.value?.imageY != null;
         const x = f.value?.imageX ?? 0.5;  // 기본값: 셀 가운데 (비율 0.5)
         const y = f.value?.imageY ?? 0.5;
-        // 화면에 표시되는 이미지 크기: 저장된 imageWidth 사용, 없으면 셀 너비 기준
-        const w = f.value?.imageWidth;
-        const displayedWidth = w != null ? w : Math.min(cellRect.width, 120);
+        // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
+        const allFields = Array.from(fieldMap.byTargetId.values()).flatMap(a => a);
+        const cellWidth = cellRect.width;
+        const displayWidth = determineImageWidth(f, allFields, cellWidth);
+        // 화면에 표시되는 이미지 크기
+        const displayedWidth = displayWidth != null ? displayWidth : Math.min(cellRect.width, 120);
         // 높이: width × 기본 비율 (4:3 추정, 정확도는 이미지 업로드 시 저장된 값 필요)
         const displayedHeight = Math.round(displayedWidth * 0.75);
         // 위치 = 남은 공간 × 비율 (셀에서 이미지를 뺀 공간에서 어느 위치인지)
@@ -760,15 +764,16 @@ export default function DocumentViewer() {
           if (!url) return null;
           const pos = overlayPositions[f.id];
           if (!pos) return null;
-          const w = f.value?.imageWidth;
-          const xSet = f.value?.imageX != null;
-          const ySet = f.value?.imageY != null;
+          // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
+          const allFields = Array.from(fieldMap.byTargetId.values()).flatMap(a => a);
+          const cellWidth = overlayPositions[f.id] ? 120 : 120; // 위치는 이미 계산됨, 너비 결정용
+          const displayWidth = determineImageWidth(f, allFields, cellWidth);
           const style: React.CSSProperties = {
             position: 'absolute',
             left: `${pos.left}px`,
             top: `${pos.top}px`,
-            maxWidth: w != null ? `${w}px` : '120px',
-            maxHeight: w ? 'auto' : '120px',
+            maxWidth: displayWidth != null ? `${displayWidth}px` : '120px',
+            maxHeight: displayWidth != null ? 'auto' : '120px',
             width: 'auto',
             height: 'auto',
           };
