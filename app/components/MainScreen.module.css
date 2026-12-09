@@ -269,9 +269,9 @@
 
 .flowGrid {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: var(--space-4);
-  max-width: 960px;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  max-width: 740px;
   margin: 0 auto var(--space-8);
   align-items: stretch;
 }
@@ -343,6 +343,13 @@
   border-radius: var(--radius-xl);
   padding: var(--space-5);
   box-shadow: var(--shadow-sm);
+}
+.verify.accent {
+  border: 2px solid var(--color-primary);
+}
+
+.accent {
+  border: 2px solid var(--color-primary) !important;
 }
 
 .verifyInner {
