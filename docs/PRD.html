@@ -346,10 +346,9 @@ processFile() 호출 → readStructure(ArrayBuffer) → 셀·문단 텍스트 �
 <h2>11. 향후 개선 계획</h2>
 
 <ol>
-  <li><strong>DOCX 지원</strong>: 현재 미지원. python-docx 또는 타 라이브러리 기반 변환 추가</li>
+  <li><strong>사용성 개선 (AI 자동 매칭 + 편집기 UX)</strong>: AI 자동 매칭 정확도를 높이고, 한글 PDF 문서편집기 수준의 직관적인 UX 제공. 필드 클릭 흐름·이미지 배치·완성본 보기를 일반 문서편집기처럼 자연스럽게 다듬는다.</li>
+  <li><strong>AI 라벨 매칭 확률 99% 급 개선</strong>: 라벨 매칭 유사도 알고리즘 고도화, 도메인 특화 프롬프트 개선, 규칙 기반 매칭과 AI 결과 결합으로 매칭 확률 99% 목표. 수동 오버라이드 UI 보완.</li>
   <li><strong>프로필 저장·불러오기</strong>: 현재는 매번 입력. IndexedDB에 프로필 저장·복원 기능 추가</li>
-  <li><strong>AI 추천 정확도 향상</strong>: 라벨 매칭 유사도 알고리즘 개선, 수동 오버라이드 UI 보완</li>
-  <li><strong>서비스 공개 배포</strong>: Vercel 등 퍼블릭 호스팅에 배포하여 누구나 접근 가능하게</li>
   <li><strong>추가 문서 형식</strong>: Excel(xlsx) 양식 지원 검토</li>
   <li><strong>접근성</strong>: 키보드 탐색, 스크린리더 대응 개선</li>
 </ol>
