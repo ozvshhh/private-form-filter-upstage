@@ -66,9 +66,10 @@
   <p class="subtitle">개인정보 보호형 AI 양식 작성 서비스</p>
   <div class="meta">
     <strong>PRD (서비스 개발 기획서)</strong><br>
-    버전 1.0 &nbsp;|&nbsp; 2026년 12월<br>
+    버전 1.1 &nbsp;|&nbsp; 2026년 12월<br>
     작성자: private-form-filler 팀<br>
-    라이선스: 개인 정보 보호 우선 설계
+    라이선스: 개인 정보 보호 우선 설계<br>
+    <span style="color:#3182F6;">v1.1 변경사항: 한 셀에 여러 칸 추가, 이미지 너비 결정 로직, 필드 필터링 개선</span>
   </div>
 </div>
 
@@ -269,6 +270,8 @@
 
 <p><strong>칸 상태 결정 기준값</strong>: AI가 찾은 칸과 프로필 키의 코사인 유사도로 칸 상태를 정한다. 자동 채움(auto)은 최고 유사도 ≥ 0.95이고 차순위와의 차이 ≥ 0.03일 때, 확인 필요(needs)는 유사도 ≥ 0.80이지만 차순위와 차이가 0.03 미만이거나 후보 값이 여러 개일 때, 직접 입력 필요(manual)는 유사도가 낮거나 알맞은 프로필 키가 없을 때 부여한다. 상세 기준과 예외 처리는 ADR 003(D-38)을 따른다.</p>
 
+<p><strong>규칙 기반 필드와 AI 결과 결합 (D-39)</strong>: AI 칸 추출 결과에 규칙 기반 결과(라벨 셀 옆·아래 빈 셀, "라벨 :" 줄, 날짜 자리)를 항상 합친다. <strong>글자가 있는 셀에도 이미지 칸을 추가할 수 있다.</strong> 기존 칸이 있는 셀에서 "+ 이 셀에 칸 추가"로 텍스트·이미지·날짜 칸을 추가 가능하며, 이미지 칸은 한 셀에 하나만 추가할 수 있다.</p>
+
 <h3>5.3 프로필 값 입력·적용</h3>
 <ul>
   <li><strong>필드 클릭</strong>: 편집화면에서 칸 클릭 → 오른쪽 필드패널에서 값 선택/입력</li>
@@ -292,6 +295,29 @@
   <li><strong>특징</strong>: 이미지는 원본 문서 서식(글자·표)을 바꾸지 않고 글자 위에 떠 있는 형태로 배치. 완성본 보기에서도 동일 위치 확인 가능</li>
 </ul>
 
+<h4>5.4.1 한 셀에 여러 칸 추가</h4>
+<ul>
+  <li><strong>"+ 이 셀에 칸 추가"</strong>: 칸이 하나 이상 있는 셀을 선택하면 셀 근처에 "+ 이 셀에 칸 추가" 버튼이 표시된다. 클릭하면 팝오버에서 칸 이름·값 종류를 정할 수 있다.</li>
+  <li><strong>지원 값 종류</strong>: 라벨 뒤 글자(텍스트), 이미지, 날짜. 버튼으로 열었을 때는 이 세 가지만 표시된다. 빈 셀을 직접 클릭하면 텍스트·이미지·체크·날짜 모두 표시된다.</li>
+  <li><strong>이미지 칸 제한</strong>: 이미지 칸은 한 셀에 하나만 추가할 수 있다. 이미 이미지 칸이 있는 셀에서 "+ 이 셀에 칸 추가"를 열면 이미지 선택지가 비활성화된다.</li>
+  <li><strong>이미지 선택 시 라벨 숨김</strong>: 이미지 타입을 선택하면 라벨 입력칸이 숨겨진다. 이미지 칸은 라벨 없이 칸 이름만 입력하면 된다.</li>
+  <li><strong>셀 고르기 모드</strong>: 이미지 첨부 시 셀을 고르는 모드에서는 셀 안 글자를 눌러도 셀이 먼저 선택된다 (칸 번호 확인보다 셀 선택이 우선).</li>
+</ul>
+
+<h4>5.4.2 이미지 너비 결정</h4>
+<ul>
+  <li><strong>결정 로직 (determineImageWidth)</strong>:
+    <ol>
+      <li>저장된 <code>imageWidth</code> 값이 있으면 → 그 값 사용</li>
+      <li>저장값 없고 같은 셀에 이미지 아닌 칸이 있으면 → <strong>80px</strong> (다른 칸과 같이 있는 셀은 작게 시작)</li>
+      <li>혼자면 (같은 셀에 다른 필드 없음) → 셀 너비에 맞춤 (<code>fitImage</code>로 비율 유지하며 축소)</li>
+    </ol>
+  </li>
+  <li><strong>적용 위치</strong>: 이 로직은 <strong>화면 미리보기(DocumentViewer)</strong>와 <strong>파일 채우기(fill.ts)</strong> 양쪽에서 동일하게 적용된다. 화면과 내려받은 파일의 이미지 크기가 같다.</li>
+  <li><strong>너비 입력 비우기</strong>: FieldCard에서 너비 입력칸을 비우면 <code>imageWidth</code> 값만 제거되고, 위치 값(<code>imageX</code>, <code>imageY</code>)은 유지된다.</li>
+  <li><strong>위치 조정</strong>: 이미지 위치는 기존 위치 조정 슬라이더(X·Y 좌표 입력)로 이동한다. 기본값(비율 0.5)은 셀 가운데.</li>
+</ul>
+
 <div class="note"><strong>데모 이미지</strong>: 체험하기 모드에서는 미리 준비된 신분증·통장사본·서명 placeholder 이미지가 자동 로드된다.</div>
 
 <h3>5.5 완성본 보기</h3>
@@ -300,6 +326,8 @@
   <li><strong>렌더링</strong>: @rhwp/core로 HWPX 페이지를 캔버스에 렌더 → toDataURL → img 태그로 표시. 다중 페이지 순차적으로 렌더</li>
   <li><strong>채워진 문서</strong>: 필드 값이 적용된 HWPX를 별도 생성(fillHwpx)하여 렌더링. '내려받기' 버튼으로 채워진 HWPX 파일 다운로드</li>
 </ul>
+
+<div class="note"><strong>필드 전달 방식</strong>: 내려받기·완성본 보기에서 fillHwpx에 전달하는 필드는 <code>!f.excluded</code>인 모든 필드를 넘긴다 (값이 없어도 포함). fill.ts는 값이 없는 칸을 자동으로 건너뛰므로, 셀 구성 파악에 필요한 빈 칸 정보(대상 셀 ID 등)도 함께 전달된다. 예: 신청인 칸이 비어 있어도 같은 셀의 서명 이미지 칸은 "다른 칸이 있는 셀"로 판단하여 80px 너비를 적용받는다.</div>
 
 <div class="warn"><strong>주의:</strong> @rhwp/core의 WASM 파일(rhwp_bg.wasm)이 public/ 루트에 있어야 정상 동작한다.</div>
 
@@ -351,13 +379,13 @@
 <table>
   <tr><th>모듈</th><th>위치</th><th>역할</th></tr>
   <tr><td>WorkspaceProvider</td><td>app/components/WorkspaceProvider.tsx</td><td>전체 상태(파일, 필드, 프로필, 데모모드) 관리, Context 공급</td></tr>
-  <tr><td>DocumentViewer</td><td>app/components/work/DocumentViewer.tsx</td><td>문서 렌더링, 필드 하이라이트, 셀 클릭 처리</td></tr>
+  <tr><td>DocumentViewer</td><td>app/components/work/DocumentViewer.tsx</td><td>문서 렌더링, 필드 하이라이트, 셀 클릭 처리. <strong>한 셀에 여러 칸 추가 지원, 셀 고르기 모드 우선순위, determineImageWidth 기반 이미지 너비 계산</strong></td></tr>
   <tr><td>FileSidebar</td><td>app/components/work/FileSidebar.tsx</td><td>왼쪽 파일 목록 UI, 파일 선택·상태 표시</td></tr>
   <tr><td>ViewerPane</td><td>app/components/work/ViewerPane.tsx</td><td>편집보기/완성본보기 전환, 툴바</td></tr>
-  <tr><td>CompletedView</td><td>app/components/work/CompletedView.tsx</td><td>HWPX 완성본 렌더링, 다운로드</td></tr>
-  <tr><td>FieldPanel / FieldCard</td><td>app/components/work/FieldPanel.tsx, FieldCard.tsx</td><td>오른쪽 필드 목록·입력 UI</td></tr>
+  <tr><td>CompletedView</td><td>app/components/work/CompletedView.tsx</td><td>HWPX 완성본 렌더링, 다운로드. <strong>fillHwpx에 !f.excluded 필드 전체 전달</strong></td></tr>
+  <tr><td>FieldPanel / FieldCard</td><td>app/components/work/FieldPanel.tsx, FieldCard.tsx</td><td>오른쪽 필드 목록·입력 UI. <strong>이미지 너비 입력 비울 때 imageX/imageY 유지</strong></td></tr>
   <tr><td>upload.ts</td><td>app/lib/client/upload.ts</td><td>파싱·추출·AI 매칭·필드 적용 파이프라인</td></tr>
-  <tr><td>fill.ts</td><td>app/lib/hwpx/fill.ts</td><td>HWPX 채우기: hp:pic 생성, 이미지 삽입, 필드값 기록</td></tr>
+  <tr><td>fill.ts</td><td>app/lib/hwpx/fill.ts</td><td>HWPX 채우기: hp:pic 생성, 이미지 삽입, 필드값 기록. <strong>determineImageWidth 함수 포함 — 저장된 너비, 다른 필드 있으면 80px, 혼자면 셀 맞춤</strong></td></tr>
   <tr><td>images.ts</td><td>app/lib/client/images.ts</td><td>IndexedDB 이미지 저장·조회, normalizeImage</td></tr>
   <tr><td>AppShell</td><td>app/components/AppShell.tsx</td><td>전체 레이아웃, ImageUploadModal, 다운로드</td></tr>
 </table>
@@ -541,6 +569,8 @@ processFile() 호출 → readStructure(ArrayBuffer) → 셀·문단 텍스트 �
   <tr><td>WASM 파일 누락 (CompletedView)</td><td>@rhwp/core 초기화 실패 → '문서 뷰어 초기화 실패' 안내, 완성본 렌더링 중단</td></tr>
   <tr><td>다운로드 중 오류</td><td>downloadConfirm 모달에서 확인 후 다운로드. Blob 생성 실패 시 오류 안내</td></tr>
   <tr><td>데모 프로필 로드 실패</td><td>/demo/profile.json 404 → '데모 프로필을 불러오지 못했어요' 오류 (현재 해결됨)</td></tr>
+  <tr><td>이미지에 이미지 칸 추가 시도</td><td>이미 이미지 칸이 있는 셀에서 "+ 이 셀에 칸 추가" 팝오버 열면 이미지 선택지 비활성화. "이미지 칸은 한 셀에 하나만 추가할 수 있어요" 안내</td></tr>
+  <tr><td>이미지 너비 0 또는 음수 입력</td><td>FieldCard 너비 입력칸에 0·음수 입력 시 자동 보정 또는 무시. 유효한 양수만 imageWidth로 저장</td></tr>
 </table>
 
 <div class="page-break"></div>
