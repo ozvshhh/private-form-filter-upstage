@@ -37,7 +37,7 @@ export default function AppHeader() {
     try {
       const filled = await fillHwpx(
         activeFile.data,
-        fields.filter((f) => !f.excluded && f.value),
+        fields.filter((f) => !f.excluded),
         getFillImage,
       );
 

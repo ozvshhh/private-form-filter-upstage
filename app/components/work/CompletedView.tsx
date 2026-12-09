@@ -149,7 +149,7 @@ export default function CompletedView() {
     fieldsTimerRef.current = setTimeout(() => {
       (async () => {
         try {
-          const fieldsToFill = fields.filter((f) => !f.excluded && f.value);
+          const fieldsToFill = fields.filter((f) => !f.excluded);
           const filled = await fillHwpx(data, fieldsToFill, getFillImage);
           setFilledBytes(filled);
         } catch (e) {

@@ -766,8 +766,7 @@ export default function DocumentViewer() {
           if (!pos) return null;
           // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
           const allFields = Array.from(fieldMap.byTargetId.values()).flatMap(a => a);
-          const cellWidth = overlayPositions[f.id] ? 120 : 120; // 위치는 이미 계산됨, 너비 결정용
-          const displayWidth = determineImageWidth(f, allFields, cellWidth);
+          const displayWidth = determineImageWidth(f, allFields, 120);
           const style: React.CSSProperties = {
             position: 'absolute',
             left: `${pos.left}px`,
