@@ -1,140 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="960" height="620">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 820" width="960" height="820" role="img" aria-labelledby="ttl dsc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="ttl">private-form-filler 시스템 아키텍처</title>
+  <desc id="dsc">사용자 업로드에서 시작해 파싱, 필드 입력, 완성본 생성과 렌더링을 거쳐 사용자 다운로드로 끝나는 브라우저 기반 서식 자동 입력 흐름과 외부 서비스, 개인정보 처리 원칙</desc>
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f8fafc"/>
-      <stop offset="100%" stop-color="#f1f5f9"/>
-    </linearGradient>
-    <linearGradient id="clientGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fff"/>
-      <stop offset="100%" stop-color="#eef2ff"/>
-    </linearGradient>
-    <linearGradient id="serverGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fff7ed"/>
-      <stop offset="100%" stop-color="#fff"/>
-    </linearGradient>
-    <linearGradient id="aiGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f0fdf4"/>
-      <stop offset="100%" stop-color="#e6f7e6"/>
-    </linearGradient>
-    <filter id="shadow1" x="-3%" y="-3%" width="106%" height="106%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#1e293b" flood-opacity="0.10"/>
-    </filter>
-    <filter id="shadow2" x="-4%" y="-4%" width="108%" height="108%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1e293b" flood-opacity="0.12"/>
-    </filter>
+    <style>
+      text { font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; }
+      .h1 { font-size: 24px; font-weight: 700; fill: #191F28; }
+      .h1s { font-size: 13px; fill: #8B95A1; }
+      .t { font-size: 14px; font-weight: 700; fill: #191F28; }
+      .s { font-size: 12px; fill: #6B7684; }
+      .m { font-size: 11px; fill: #8B95A1; font-family: 'SF Mono',Menlo,Consolas,monospace; }
+      .w { fill: #FFFFFF; }
+      .wt { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .ws { font-size: 12px; fill: #D6E8FF; }
+      .bn { font-size: 11px; font-weight: 700; }
+      .lb { font-size: 12px; fill: #3182F6; font-weight: 600; }
+    </style>
+    <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1.5L8 5L2 8.5" fill="none" stroke="#3182F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1.5L8 5L2 8.5" fill="none" stroke="#B0B8C1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
   </defs>
 
-  <!-- 배경 -->
-  <rect width="960" height="620" fill="url(#bgGrad)"/>
+  <rect width="960" height="820" fill="#F2F4F6"/>
 
-  <!-- 타이틀 -->
-  <text x="480" y="32" text-anchor="middle" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="15" font-weight="700" fill="#1e293b">private-form-filler 시스템 아키텍처</text>
-  <text x="480" y="50" text-anchor="middle" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10" fill="#94a3b8">브라우저 기반 · AI 필드 추출 · 개인정보 비저장 설계</text>
+  <text class="h1" x="20" y="44">private-form-filler 아키텍처</text>
+  <text class="h1s" x="20" y="68">브라우저 기반 · AI 필드 추출 · 개인정보 비저장 설계</text>
 
-  <!-- ===== 클라이언트 영역 ===== -->
-  <rect x="30" y="72" width="420" height="460" rx="12" fill="url(#clientGrad)" stroke="#cbd5e1" stroke-width="1" filter="url(#shadow2)"/>
-  <text x="50" y="96" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="12" font-weight="700" fill="#1e293b">🖥 클라이언트 (브라우저)</text>
-  <text x="50" y="110" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">Next.js 15 + TypeScript · IndexedDB · Canvas API</text>
+  <rect x="20" y="102" width="200" height="44" rx="22" fill="#3182F6"/>
+  <text class="wt" x="120" y="129" text-anchor="middle">사용자 · 파일 업로드</text>
 
-  <!-- 업로드 박스 -->
-  <rect x="50" y="128" width="185" height="72" rx="8" fill="#fff" stroke="#3182f6" stroke-width="1.5" filter="url(#shadow1)"/>
-  <text x="58" y="148" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">📤 파일 업로드</text>
-  <text x="58" y="164" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">Drag &amp; Drop / 파일 선택</text>
-  <text x="58" y="177" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">HWP · HWPX · PDF · DOCX</text>
-  <text x="58" y="189" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">→ HWPX 변환 (서버)</text>
+  <rect x="20" y="164" width="920" height="298" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="920" y="190" text-anchor="end">클라이언트 (브라우저)</text>
+  <text class="s" x="920" y="208" text-anchor="end">Next.js 15 · TypeScript · Canvas API</text>
 
-  <!-- 파서 박스 -->
-  <rect x="250" y="128" width="185" height="72" rx="8" fill="#fff" stroke="#8b5cf6" stroke-width="1.5" filter="url(#shadow1)"/>
-  <text x="258" y="148" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">🔍 문서 파싱·추출</text>
-  <text x="258" y="164" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">readStructure()</text>
-  <text x="258" y="177" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">셀·문단 텍스트 추출</text>
-  <text x="258" y="189" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">→ AI 필드 추출 API</text>
+  <rect x="40" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="62" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="62" y="250" text-anchor="middle">1</text>
+  <text class="t" x="80" y="251">파일 업로드</text>
+  <text class="s" x="56" y="278">Drag &amp; Drop</text>
+  <text class="s" x="56" y="298">HWP·HWPX·PDF</text>
 
-  <!-- 화살표: 업로드 → 파서 -->
-  <path d="M235 164 L248 164" stroke="#3182f6" stroke-width="1.5" stroke-dasharray="3,2" fill="none"/>
-  <polygon points="248,161 252,164 248,167" fill="#3182f6"/>
+  <rect x="220" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="242" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="242" y="250" text-anchor="middle">2</text>
+  <text class="t" x="260" y="251">문서 파싱·추출</text>
+  <text class="s" x="236" y="278">readStructure()</text>
+  <text class="s" x="236" y="298">셀·문단 텍스트</text>
 
-  <!-- 필드 목록/상태 관리 박스 -->
-  <rect x="50" y="218" width="385" height="80" rx="8" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" filter="url(#shadow1)"/>
-  <text x="58" y="238" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">📋 필드 목록 · 상태 관리</text>
-  <text x="58" y="254" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">WorkspaceProvider (React Context)</text>
-  <text x="58" y="267" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">필드 상태: auto → needs → manual → done</text>
-  <text x="58" y="280" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">추천키 매칭 · 값 적용 · IndexedDB 저장</text>
+  <rect x="400" y="222" width="160" height="96" rx="16" fill="#3182F6"/>
+  <circle cx="422" cy="246" r="10" fill="#FFFFFF"/>
+  <text class="bn" x="422" y="250" text-anchor="middle" fill="#3182F6">3</text>
+  <text class="wt" x="440" y="251">필드 목록·상태</text>
+  <text class="ws" x="416" y="278">WorkspaceProvider</text>
+  <text class="ws" x="416" y="298">필드 상태 · 값 관리</text>
 
-  <!-- 이미지 처리 박스 -->
-  <rect x="50" y="316" width="185" height="80" rx="8" fill="#fff" stroke="#03b26c" stroke-width="1.5" filter="url(#shadow1)"/>
-  <text x="58" y="336" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">🖼 이미지 처리</text>
-  <text x="58" y="352" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">파일 선택 → normalizeImage()</text>
-  <text x="58" y="365" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">→ IndexedDB 저장 (PNG/JPEG)</text>
-  <text x="58" y="378" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">→ 문서에 배치 (좌표·크기 조정)</text>
+  <rect x="580" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="602" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="602" y="250" text-anchor="middle">4</text>
+  <text class="t" x="620" y="251">완성본 생성</text>
+  <text class="s" x="596" y="278">fillHwpx()</text>
+  <text class="s" x="596" y="298">채워진 HWPX 생성</text>
 
-  <!-- 완성본 렌더링 박스 -->
-  <rect x="250" y="316" width="185" height="80" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.5" filter="url(#shadow1)"/>
-  <text x="258" y="336" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="600" fill="#1e293b">📄 완성본 렌더링</text>
-  <text x="258" y="352" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">@rhwp/core 캔버스 렌더</text>
-  <text x="258" y="365" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">fillHwpx() → 채워진 HWPX</text>
-  <text x="258" y="378" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">→ toDataURL → img 표시</text>
+  <rect x="760" y="222" width="160" height="96" rx="16" fill="#E8F3FF"/>
+  <circle cx="782" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="782" y="250" text-anchor="middle">5</text>
+  <text class="t" x="800" y="251" style="fill:#1B64DA">완성본 렌더링</text>
+  <text class="s" x="776" y="278" style="fill:#4E7FC4">@rhwp/core 캔버스</text>
+  <text class="s" x="776" y="298" style="fill:#4E7FC4">미리보기 이미지 표시</text>
 
-  <!-- 화살표: 파서 → 필드목록 -->
-  <path d="M250 200 L250 218" stroke="#64748b" stroke-width="1.5" fill="none"/>
-  <polygon points="247,216 250,220 253,216" fill="#64748b"/>
+  <line x1="120" y1="148" x2="120" y2="220" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="203" y1="270" x2="217" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="383" y1="270" x2="397" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="563" y1="270" x2="577" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="743" y1="270" x2="757" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
 
-  <!-- ===== 외부 서비스 영역 ===== -->
-  <!-- AI API -->
-  <rect x="510" y="72" width="200" height="120" rx="12" fill="url(#aiGrad)" stroke="#22c55e" stroke-width="1.5" filter="url(#shadow2)"/>
-  <text x="530" y="96" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="12" font-weight="700" fill="#1e293b">🤖 Upstage API</text>
-  <text x="530" y="112" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9.5" fill="#64748b">POST /api/ai/extract-fields</text>
-  <text x="530" y="126" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">문서 라벨 텍스트 → 빈 칸</text>
-  <text x="530" y="138" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">위치·분석·필드 목록 반환</text>
-  <text x="530" y="150" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b" font-style="italic">※ 프로필 값은 전송하지 않음</text>
+  <rect x="400" y="350" width="160" height="88" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="416" y="376">IndexedDB</text>
+  <text class="s" x="416" y="398">파일 · 필드 상태 저장</text>
+  <text class="s" x="416" y="418">이미지 Blob 보관</text>
 
-  <!-- HWP 변환 서버 -->
-  <rect x="730" y="72" width="200" height="120" rx="12" fill="url(#serverGrad)" stroke="#f97316" stroke-width="1.5" filter="url(#shadow2)"/>
-  <text x="750" y="96" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="12" font-weight="700" fill="#1e293b">⚙ HWP→HWPX 변환</text>
-  <text x="750" y="112" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9.5" fill="#64748b">POST /api/hwp/convert</text>
-  <text x="750" y="126" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">HWP / PDF</text>
-  <text x="750" y="138" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">→ HWPX (ArrayBuffer)</text>
-  <text x="750" y="150" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="9" fill="#64748b">hwp-convert 패키지 사용</text>
+  <rect x="580" y="350" width="160" height="88" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="596" y="376">이미지 처리</text>
+  <text class="s" x="596" y="398">normalizeImage()</text>
+  <text class="s" x="596" y="418">→ 좌표·크기 조정</text>
 
-  <!-- ===== 데이터 흐름 화살표 (클라이언트 → 외부) ===== -->
-  <!-- 파서 → AI API -->
-  <path d="M435 164 C 470 164, 490 100, 505 100" stroke="#3182f6" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
-  <polygon points="503,97 507,100 503,103" fill="#3182f6"/>
-  <text x="468" y="135" text-anchor="middle" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8" fill="#3182f6">라벨 텍스트 전송</text>
+  <line x1="480" y1="320" x2="480" y2="348" stroke="#B0B8C1" stroke-width="2" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <line x1="660" y1="348" x2="660" y2="320" stroke="#B0B8C1" stroke-width="2" marker-end="url(#ag)"/>
+  <line x1="578" y1="394" x2="562" y2="394" stroke="#B0B8C1" stroke-width="2" marker-end="url(#ag)"/>
 
-  <!-- 업로드 → 변환 서버 -->
-  <path d="M235 180 C 280 180, 420 120, 725 120" stroke="#f97316" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
-  <polygon points="723,117 727,120 723,123" fill="#f97316"/>
-  <text x="480" y="152" text-anchor="middle" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8" fill="#f97316">HWP·PDF 파일 전송</text>
+  <rect x="20" y="498" width="520" height="150" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="520" y="524" text-anchor="end">Next.js 서버</text>
+  <text class="s" x="520" y="542" text-anchor="end">API Routes</text>
 
-  <!-- ===== 하단: 데이터 저장/흐름 요약 ===== -->
-  <rect x="510" y="210" width="420" height="322" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" filter="url(#shadow1)"/>
-  <text x="530" y="234" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="12" font-weight="700" fill="#1e293b">📦 데이터 저장·흐름 요약</text>
+  <rect x="40" y="560" width="200" height="72" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="56" y="584">HWP→HWPX 변환</text>
+  <text class="m" x="56" y="603">POST /api/hwp/convert</text>
+  <text class="s" x="56" y="621">HWP → HWPX 반환</text>
 
-  <!-- IndexedDB -->
-  <rect x="525" y="250" width="190" height="90" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
-  <text x="533" y="270" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10" font-weight="600" fill="#334155">IndexedDB (브라우저)</text>
-  <text x="533" y="285" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· 업로드 파일 (ArrayBuffer)</text>
-  <text x="533" y="297" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· 필드 상태·값</text>
-  <text x="533" y="309" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· 이미지 (Blob)</text>
+  <rect x="260" y="560" width="260" height="72" rx="16" fill="#E8F3FF"/>
+  <text class="t" x="276" y="584" style="fill:#1B64DA">AI 필드 추출</text>
+  <text class="m" x="276" y="603">POST /api/ai/extract-fields</text>
+  <text class="s" x="276" y="621" style="fill:#4E7FC4">라벨 텍스트 → Upstage 호출</text>
 
-  <!-- 메모리 -->
-  <rect x="735" y="250" width="190" height="90" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1"/>
-  <text x="743" y="270" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10" font-weight="600" fill="#334155">React 메모리 (State)</text>
-  <text x="743" y="285" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· WorkspaceProvider 상태</text>
-  <text x="743" y="297" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· 활성 파일·필드·프로필</text>
-  <text x="743" y="309" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#64748b">· 데모 모드 프로필 (비저장)</text>
+  <line x1="120" y1="320" x2="120" y2="556" stroke="#B0B8C1" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <text class="s" x="132" y="414">HWP 전송</text>
+  <line x1="300" y1="320" x2="300" y2="556" stroke="#B0B8C1" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <text class="s" x="312" y="414">라벨만 전송</text>
 
-  <!-- 개인정보 처리 원칙 -->
-  <rect x="525" y="356" width="395" height="90" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1"/>
-  <text x="533" y="376" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="10.5" font-weight="700" fill="#b91c1c">🔒 개인정보 처리 원칙</text>
-  <text x="533" y="392" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#991b1b">① 프로필 값(이름·주소·계좌 등)은 서버에 전송하지 않는다</text>
-  <text x="533" y="404" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#991b1b">② AI 추출은 문서 내 라벨 텍스트만 Upstage API에 전송</text>
-  <text x="533" y="416" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#991b1b">③ 이미지·신분투터·서명 등 민감 파일은 브라우저 내에서만 처리</text>
-  <text x="533" y="428" font-family="'Apple SD Gothic Neo','Nanum Gothic',sans-serif" font-size="8.5" fill="#991b1b">④ 체험하기 데모 프로필은 메모리에서만 유지, IndexedDB 미저장</text>
+  <rect x="610" y="572" width="220" height="76" rx="20" fill="#FFFFFF"/>
+  <text class="t" x="628" y="602">Upstage API</text>
+  <rect x="772" y="586" width="44" height="22" rx="11" fill="#E8F3FF"/>
+  <text class="lb" x="794" y="601" text-anchor="middle">외부</text>
+  <text class="s" x="628" y="628">문서 라벨 → 빈 칸 위치 반환</text>
+  <line x1="522" y1="596" x2="608" y2="596" stroke="#3182F6" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ab)" marker-end="url(#ab)"/>
+  <text class="lb" x="565" y="588" text-anchor="middle">API 호출</text>
 
-  <!-- ===== 연결선 스타일 ===== -->
-  <!-- 클라이언트 ↔ AI API (양방향) -->
-  <path d="M435 100 C 470 100, 490 100, 505 100" stroke="#3182f6" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+  <line x1="840" y1="320" x2="840" y2="496" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <text class="s" x="852" y="414" style="fill:#3182F6">확인 후 저장</text>
+  <rect x="740" y="498" width="200" height="44" rx="22" fill="#3182F6"/>
+  <text class="wt" x="840" y="525" text-anchor="middle">사용자 · 완성본 다운로드</text>
 
-</svg>
+  <rect x="20" y="676" width="920" height="120" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="44" y="710">개인정보 처리 원칙</text>
+  <circle cx="53" cy="740" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="53" y="744" text-anchor="middle" fill="#3182F6">1</text>
+  <text class="s" x="72" y="744" style="fill:#4E5968">프로필 값(이름·주소·계좌 등)은 서버로 전송하지 않음</text>
+  <circle cx="499" cy="740" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="499" y="744" text-anchor="middle" fill="#3182F6">2</text>
+  <text class="s" x="518" y="744" style="fill:#4E5968">서버는 문서의 라벨 텍스트만 Upstage API로 전달</text>
+  <circle cx="53" cy="770" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="53" y="774" text-anchor="middle" fill="#3182F6">3</text>
+  <text class="s" x="72" y="774" style="fill:#4E5968">이미지·신분증·서명 등 민감 파일은 브라우저 안에서만 처리</text>
+  <circle cx="499" cy="770" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="499" y="774" text-anchor="middle" fill="#3182F6">4</text>
+  <text class="s" x="518" y="774" style="fill:#4E5968">체험 데모 프로필은 메모리에만 두고 IndexedDB에 저장 안 함</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjMWJmODY5OS00MWYzLTRkODQtODM0ZS1mNjJmYWRjYTNkZTYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEZbOVqZzfPj895xwk3WQcYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5MTQ1Nzg4OS1lNjYzLTRkMzQtYjk0Mi1iNDlmM2MzM2RjYzdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoyS8EydK421oGJtApT5Q+uQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggDLOY3et7UGZ8HzkNKjmF7QKKxSwntA9qtTogizFoOVqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMokc1JQPEPutUS7zXb02GkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEXnTVxwqE5B1uOo0Xx5QJ4lOsbGRX0UI1rSL76Y6mm7ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSNnZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmMxYmY4Njk5LTQxZjMtNGQ4NC04MzRlLWY2MmZhZGNhM2RlNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU2MTNhOWI2LWVhNTMtNGZmZi05ZjZjLWVhYWMzMjc3NGRlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAMs5jd63tQZnwfOQ0qOYXtAorFLCe0D2q1OiCLMWg5WqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggXI5C2Ts+gLXBSCZeyBqqcwumXkly/gqfMql5TFOKUnuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLo8knDEfbzfzWkZEJSNWCGaS6fXZh1vxowcVIlodyCx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQP/N9Yb4iPLrESg6vX7fM4+CaVPuME/4kcytM2WSxPGc3Ta6NliUFO+6RZufvPxpDuTv64jttfG4tDX2wKG+MD0=</c2pa:manifest></metadata></svg>
