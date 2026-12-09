@@ -40,6 +40,9 @@
   .two-col { display: flex; gap: 16px; }
   .two-col > div { flex: 1; }
   .arch { padding: 14px; border-radius: 8px; margin: 8px 0; background: #fff; border: 1px solid #e5e7eb; }
+  .screen-spec { margin: 12px 0; }
+  .screen-spec h3 { font-size: 11pt; color: #1f2937; margin-bottom: 6px; }
+  .screen-spec p { font-size: 9.5pt; color: #6b7684; margin-top: 4px; }
   .footer { text-align: center; font-size: 8.5pt; color: #9ca3af; margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
 </style>
 </head>
@@ -226,6 +229,31 @@
   <tr><td>images.ts</td><td>app/lib/client/images.ts</td><td>IndexedDB 이미지 저장·조회, normalizeImage</td></tr>
   <tr><td>AppShell</td><td>app/components/AppShell.tsx</td><td>전체 레이아웃, ImageUploadModal, 다운로드</td></tr>
 </table>
+
+<div class="page-break"></div>
+
+<!-- 6.3 주요 화면 구성 -->
+<h2>6.3 주요 화면 구성</h2>
+
+<div class="screen-spec">
+  <h3>① 문서 업로드 화면 (작업 화면 `/work`)</h3>
+  <img src="screen-1.png" alt="문서 업로드 및 작업 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px;">
+  <p>좌측 파일사이드바(업로드된 파일 목록), 중앙 편집영역(문서 렌더링 + 필드 하이라이트), 우측 필드패널(칸 목록·값 입력)로 구성된 3단 레이아웃. 상단에 앱 헤더(로고, 내려받기 버튼, 체험하기 버튼). 중앙 영역에서 문서를 스크롤하며 빈 칸을 클릭하면 우측 패널에서 값을 선택·입력할 수 있다.</p>
+</div>
+
+<div class="screen-spec" style="margin-top:16px;">
+  <h3>② 필드 입력 화면</h3>
+  <img src="screen-2.png" alt="필드 입력 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px;">
+  <p>문서 내 필드(칸)를 클릭하면 우측 필드패널에 해당 필드 카드 확장. 텍스트 필드는 직접 값 입력 또는 추천값 칩 선택. 이미지 필드(신분증·통장사본·서명 등)는 '새 이미지 올리기' 버튼으로 로컬 파일 업로드 후, 셀 선택 모드에서 문서 내 위치를 클릭하여 배치. 업로드된 이미지는 크기·X/Y 좌표 슬라이더로 미세 조정 가능.</p>
+</div>
+
+<div class="screen-spec" style="margin-top:16px;">
+  <h3>③ 완성본 보기 화면</h3>
+  <img src="screen-3.png" alt="완성본 보기 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px;">
+  <p>편집화면 툴바의 '완성본 보기' 탭 선택 시 전환. @rhwp/core로 HWPX 페이지를 캔버스에 렌더링하여 실제 제출 파일과 동일한 모양으로 표시. 필드값이 적용된 최종 문서를 확인할 수 있으며, '내려받기' 버튼으로 채워진 HWPX 파일 다운로드. PDF도 동일한 방식으로 완성본 확인 가능.</p>
+</div>
+
+<div class="note" style="margin-top:16px;"><strong>참고:</strong> 위 화면은 실제 서비스 동작 화면 캡처이다. 체험하기 모드에서 로그인 없이 모든 화면을 직접 확인할 수 있다.</div>
 
 <div class="page-break"></div>
 
