@@ -236,58 +236,35 @@
 <!-- 6.3 히어로 페이지 (메인 화면) -->
 <h2>6.3 히어로 페이지 (메인 화면)</h2>
 
-<p>서비스 최초 진입 시 표시되는 메인 페이지(`/`)의 캡처이다. 로그인 없이 모든 UI 요소를 확인할 수 있다. 아래 두 장은 동일한 히어로 페이지의 서로 다른 영역을 보여준다.</p>
+<p>서비스 최초 진입 시 표시되는 메인 페이지(`/`)의 캡처이다. 로그인 없이 모든 UI 요소를 확인할 수 있다. 아래는 히어로 페이지 전체를 위에서 아래로 이어 붙인 단일 뷰(上: 전체 상단, 下: 개인정보 흐름 카드 확대)이다.</p>
 
-<div class="screen-spec">
-  <h3>① 히어로 페이지 전체(상단)</h3>
-  <p class="caption">← 캡처: 히어로 상단 — 타이틀 · 부제목 · CTA · 개인정보 흐름 카드</p>
-  <img src="screen-hero-1.png" alt="히어로 페이지 상단" style="width:100%; max-width:680px; border:1px solid #d1d6db; border-radius:8px;">
+<img src="screen-hero-combined.png" alt="히어로 페이지 전체" style="width:100%; max-width:680px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+
+<div style="margin-top:12px;">
+  <h3>구성 요소</h3>
   <ul>
-    <li>상단 앱 헤더: 로고 + <strong>내려받기</strong> 버튼 + <strong>체험하기</strong> 버튼</li>
-    <li>히어로 띠:
+    <li><strong>상단 앱 헤더</strong>: 로고 + <strong>내려받기</strong> 버튼 + <strong>체험하기</strong> 버튼</li>
+    <li><strong>히어로 띠</strong>:
       <ul>
         <li>kicker: "빈 양식 채우기"</li>
         <li>타이틀: "양식 올리면 / <span style="color:#1B64DA;">AI가 칸을 찾아주고</span> / 내 정보가 채워져요" (3줄 구성)</li>
         <li>부제목: 제출할 서류의 빈 양식을 올리면, AI가 입력 칸을 찾아 주고, 전에 입력했던 프로필 값을 알맞은 칸에 채워 줍니다. 개인정보는 내 기기 안에서만 다뤄요.</li>
       </ul>
     </li>
-    <li>CTA 버튼: <strong>시작하기</strong> (우측) + <strong>체험하기</strong> (재생 아이콘)</li>
-    <li>개인정보 섹션("세 단계면 끝나요"): 2단 나란히·가운데 정렬, 3개 카드 모두 파란테두리</li>
+    <li><strong>CTA 버튼</strong>: <strong>시작하기</strong> (우측) + <strong>체험하기</strong> (재생 아이콘)</li>
+    <li><strong>개인정보 섹션 — "세 단계면 끝나요"</strong> (2단 나란히·가운데 정렬, 파란테두리 3종):
+      <ul>
+        <li><strong>카드 1 - 내 기기에서</strong> (파란테두리·강조): 아이콘(↓) · "양식 구조와 칸 이름만 읽어요. 값은 내 파일에 그대로 둡니다."</li>
+        <li><strong>카드 2 - 서버·AI에 보내는 것</strong> (파란테두리): 아이콘(서버 랙) · "빈 양식 구조, 칸 이름, 프로필 키뿐. / 프로필 값과 채워진 파일은 보내지 않아요." (2줄)</li>
+        <li><strong>카드 3 - 직접 확인할 수 있어요</strong> (파란테두리): 코드 칩("서버 로그" / "양식 구조 · 칸 이름 · 프로필 키") · "브라우저 개발자 도구 네트워크 탭에서 확인해 보세요. 프로필 값과 채워진 파일은 보이지 않아요."</li>
+      </ul>
+    </li>
+    <li><strong>레이아웃</strong>: <code>grid-template-columns: 1fr 1fr</code>, <code>max-width: 740px</code>, 좌우 여백 자동 — 2단 가운데 정렬</li>
+    <li><strong>개인정보 보호 설계 핵심</strong>: 프로필 값·채워진 파일은 서버 미전송. 문서 라벨 텍스트만 AI에 전송하여 칸 위치 식별.</li>
   </ul>
 </div>
 
-<div class="screen-spec" style="margin-top:16px;">
-  <h3>② 히어로 페이지 개인정보 흐름 카드 (확대)</h3>
-  <p class="caption">← 캡처: '세 단계면 끝나요' 섹션 — 2단 나란히, 가운데 정렬, 파란테두리 3종</p>
-  <img src="screen-hero-2.png" alt="히어로 페이지 개인정보 흐름 카드 확대" style="width:100%; max-width:680px; border:1px solid #d1d6db; border-radius:8px; margin-top:12px;">
-  <ul>
-    <li><strong>카드 1 - 내 기기에서</strong> (파란테두리·강조):
-      <ul>
-        <li>아이콘: 다운로드(↓) SVG</li>
-        <li>제목: 내 기기에서</li>
-        <li>설명: 양식 구조와 칸 이름만 읽어요. 값은 내 파일에 그대로 둡니다.</li>
-      </ul>
-    </li>
-    <li><strong>카드 2 - 서버·AI에 보내는 것</strong> (파란테두리):
-      <ul>
-        <li>아이콘: 서버 랙 SVG</li>
-        <li>제목: 서버·AI에 보내는 것</li>
-        <li>설명: 빈 양식 구조, 칸 이름, 프로필 키뿐.
-          <br/>프로필 값과 채워진 파일은 보내지 않아요.</li>
-      </ul>
-    </li>
-    <li><strong>카드 3 - 직접 확인할 수 있어요</strong> (파란테두리):
-      <ul>
-        <li>코드 칩: "서버 로그" / "양식 구조 · 칸 이름 · 프로필 키"</li>
-        <li>설명: 브라우저 개발자 도구 네트워크 탭에서 확인해 보세요. 프로필 값과 채워진 파일은 보이지 않아요.</li>
-      </ul>
-    </li>
-    <li>레이아웃: <code>grid-template-columns: 1fr 1fr</code>, <code>max-width: 740px</code>, 좌우 여백 자동 — 2단 가운데 정렬</li>
-    <li><strong>개인정보 보호 설계 핵심:</strong> 프로필 값·채워진 파일은 서버 미전송. 문서 라벨 텍스트만 AI에 전송하여 칸 위치 식별.</li>
-  </ul>
-</div>
-
-<div class="note" style="margin-top:16px;"><strong>참고:</strong> 위 캡처는 실제 서비스 화면이다. 체험하기 모드로 로그인 없이 히어로 페이지 전체를 직접 확인할 수 있다.</div>
+<div class="note" style="margin-top:12px;"><strong>참고:</strong> 위 캡처는 실제 서비스 화면이다. 체험하기 모드로 로그인 없이 히어로 페이지 전체를 직접 확인할 수 있다.</div>
 
 <div class="page-break"></div>
 
