@@ -39,7 +39,7 @@
   code { background: #f3f4f6; padding: 1px 4px; border-radius: 3px; font-family: 'Menlo', monospace; font-size: 9pt; }
   .two-col { display: flex; gap: 16px; }
   .two-col > div { flex: 1; }
-  .arch { background: #1f2937; color: #e5e7eb; padding: 14px; border-radius: 8px; font-family: 'Menlo', monospace; font-size: 8.5pt; line-height: 1.5; white-space: pre; margin: 8px 0; }
+  .arch { padding: 14px; border-radius: 8px; margin: 8px 0; background: #fff; border: 1px solid #e5e7eb; }
   .footer { text-align: center; font-size: 8.5pt; color: #9ca3af; margin-top: 30px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
 </style>
 </head>
@@ -211,27 +211,7 @@
 <h2>6. 시스템 구성</h2>
 
 <h3>6.1 전체 아키텍처</h3>
-<div class="arch">┌─────────────────────────────────────────────────────────────┐
-│                        클라이언트 (브라우저)                      │
-│  ┌──────────┐  ┌──────────────┐  ┌─────────────────────────────┐ │
-│  │ 업로드    │→ │  파싱·추출    │→ │  필드 목록 표시·값 입력        │ │
-│  │ (Drag&Drop)│  │ (readStructure)│  │  (WorkspaceProvider 상태)      │ │
-│  └──────────┘  └──────────────┘  └─────────────┬───────────────┘ │
-│                                                 │                 │
-│                    이미지 처리                      │                 │
-│  IndexedDB 저장 ← normalizeImage(canvas) ← 파일 선택              │
-│                         │                        │                 │
-│                    완성본 렌더링                       │                 │
-│  @rhwp/core 캔버스 렌더 ← fillHwpx(채워진 HWPX) ← 필드값 적용    │
-└─────────────────────────────────────────────────────────────┘
-                              │
-                    ┌─────────┴─────────┐
-                    ▼                   ▼
-          ┌──────────────┐    ┌──────────────┐
-          │  Upstage API  │    │ HWP→HWPX     │
-          │  (칸 추출 AI)  │    │ 변환 서버     │
-          └──────────────┘    └──────────────┘
-</div>
+<div class="arch"><img src="architecture.svg" alt="시스템 아키텍처 다이어그램" style="width:100%; max-width:720px; display:block; margin:0 auto; border-radius:8px;"></div>
 
 <h3>6.2 주요 모듈</h3>
 <table>
