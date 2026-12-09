@@ -130,19 +130,8 @@ function renderCell(
     } else if (field.valueType === 'date' && field.value.date) {
       content = `<span class="filled">${field.value.date}</span>`;
     } else if (field.valueType === 'image' && field.value.imageId) {
-      // 위치 조정이 활성화되어 있으면(x,y 설정) 셀 이미지 렌더링 생략
-      // (완성본에서 지정된 위치에 배치됨)
-      if (field.value.imageX != null && field.value.imageY != null) {
-        // 위치 조정 중: 셀은 비우고, 오버레이에서 위치 표시
-        content = '';
-      } else {
-        const url = imageUrls[field.value.imageId];
-        if (url) {
-          const w = field.value.imageWidth;
-          const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
-          content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
-        }
-      }
+      // 이미지는 오버레이로 표시 (셀에는 글자만 유지, 글 앞으로)
+      // content는 이미 escapeHtml(cell.text)로 설정됨 — 그대로 유지
     }
   }
 
@@ -383,7 +372,7 @@ export default function DocumentViewer() {
 
   const imageFieldsWithPosition = useMemo(() => {
     return fields.filter(
-      (f) => f.valueType === 'image' && f.value?.imageId && f.value?.imageX != null && f.value?.imageY != null
+      (f) => f.valueType === 'image' && f.value?.imageId
     );
   }, [fields]);
 
@@ -419,11 +408,21 @@ export default function DocumentViewer() {
       const cellEl = container.querySelector(`td[data-field="${f.target.id}"]`);
       if (cellEl) {
         const cellRect = cellEl.getBoundingClientRect();
-        const x = f.value?.imageX ?? 0;
-        const y = f.value?.imageY ?? 0;
+        const xSet = f.value?.imageX != null;
+        const ySet = f.value?.imageY != null;
+        const x = f.value?.imageX ?? 0.5;  // 기본값: 셀 가운데 (비율 0.5)
+        const y = f.value?.imageY ?? 0.5;
+        // 화면에 표시되는 이미지 크기 (fill.ts와 같은 기준)
+        const displayedWidth = f.value?.imageWidth || 120;
+        // 높이: width × 기본 비율 (4:3 추정, 정확도는 이미지 업로드 시 저장된 값 필요)
+        const displayedHeight = Math.round(displayedWidth * 0.75);
+        // 위치 = 남은 공간 × 비율 (셀에서 이미지를 뺀 공간에서 어느 위치인지)
+        // 0 = 왼쪽(위) 끝, 0.5 = 가운데, 1 = 오른쪽(아래) 끝
+        const offsetX = xSet ? (cellRect.width - displayedWidth) * x : (cellRect.width - displayedWidth) / 2;
+        const offsetY = ySet ? (cellRect.height - displayedHeight) * y : (cellRect.height - displayedHeight) / 2;
         positions[f.id] = {
-          left: cellRect.left - paperRect.left + x,
-          top: cellRect.top - paperRect.top + y,
+          left: cellRect.left - paperRect.left + offsetX,
+          top: cellRect.top - paperRect.top + offsetY,
         };
       }
     }
@@ -615,10 +614,13 @@ export default function DocumentViewer() {
           const pos = overlayPositions[f.id];
           if (!pos) return null;
           const w = f.value?.imageWidth;
+          const xSet = f.value?.imageX != null;
+          const ySet = f.value?.imageY != null;
           const style: React.CSSProperties = {
             position: 'absolute',
             left: `${pos.left}px`,
             top: `${pos.top}px`,
+            transform: (xSet && ySet) ? undefined : 'translate(-50%, -50%)',
             maxWidth: w ? `${w}px` : '120px',
             maxHeight: w ? 'auto' : '120px',
             width: w ? 'auto' : 'auto',

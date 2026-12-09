@@ -33,13 +33,19 @@ const STATUS_DOT: Record<string, string> = {
 };
 
 export default function FieldCard({ field, expanded, selected, onToggle, onApply, onExclude }: FieldCardProps) {
-  const { profile, addProfileValue, openModal, demoMode, updateField, setSelectedFieldId, setSelectingCellMode, setSelectedCellId } = useWorkspace();
+  const { profile, addProfileValue, openModal, demoMode, updateField, setSelectedFieldId, setSelectingCellMode, setSelectedCellId, files, activeFileId } = useWorkspace();
   const [saving, setSaving] = useState(true); // "내 정보에 저장" 체크박스 기본
   const [directText, setDirectText] = useState('');
   const [dateValue, setDateValue] = useState('');
   const [checked, setChecked] = useState(false);
   const [imageSelected, setImageSelected] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // 셀 크기 계산 (슬라이더 범위용, px 환산)
+  const activeFile = files.find(f => f.id === activeFileId);
+  const cell = activeFile?.doc?.cells[field.target.id];
+  const cellWidthPx = cell?.width ? Math.round(cell.width / 75) : 200;
+  const cellHeightPx = cell?.height ? Math.round(cell.height / 75) : 150;
 
   // 초기값 설정
   useEffect(() => {
@@ -299,13 +305,13 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                     checked={field.value?.imageX != null || field.value?.imageY != null}
                     onChange={(e) => {
                       if (e.target.checked) {
-                        // 켤 때: 기존 값 유지 또는 0으로 초기화
+                        // 켤 때: 기존 값 유지 또는 셀 중심(0.5)으로 초기화
                         updateField(field.id, {
                           value: {
                             imageId: imageSelected as string,
                             imageWidth: field.value?.imageWidth,
-                            imageX: field.value?.imageX ?? 0,
-                            imageY: field.value?.imageY ?? 0,
+                            imageX: field.value?.imageX ?? 0.5,
+                            imageY: field.value?.imageY ?? 0.5,
                           },
                         });
                       } else {
@@ -332,36 +338,34 @@ export default function FieldCard({ field, expanded, selected, onToggle, onApply
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={-1200}
-                          max={1200}
-                          step={1}
-                          value={field.value?.imageX ?? 0}
+                          min={0}
+                          max={1}
+                          step={0.001}
+                          value={field.value?.imageX ?? 0.5}
                           onChange={(e) => {
-                            const x = Number(e.target.value);
                             updateField(field.id, {
-                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: x, imageY: field.value?.imageY ?? 0 },
+                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: Number(e.target.value), imageY: field.value?.imageY ?? 0.5 },
                             });
                           }}
                         />
-                        <span className={styles.imagePositionValue}>{field.value?.imageX ?? 0}px</span>
+                        <span className={styles.imagePositionValue}>{Math.round((field.value?.imageX ?? 0.5) * cellWidthPx)}px</span>
                       </div>
                       <div className={styles.imagePositionSliderRow}>
                         <label className={styles.imagePositionLabel}>Y</label>
                         <input
                           type="range"
                           className={styles.imagePositionSlider}
-                          min={-800}
-                          max={800}
-                          step={1}
-                          value={field.value?.imageY ?? 0}
+                          min={0}
+                          max={1}
+                          step={0.001}
+                          value={field.value?.imageY ?? 0.5}
                           onChange={(e) => {
-                            const y = Number(e.target.value);
                             updateField(field.id, {
-                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: field.value?.imageX ?? 0, imageY: y },
+                              value: { imageId: imageSelected as string, imageWidth: field.value?.imageWidth, imageX: field.value?.imageX ?? 0.5, imageY: Number(e.target.value) },
                             });
                           }}
                         />
-                        <span className={styles.imagePositionValue}>{field.value?.imageY ?? 0}px</span>
+                        <span className={styles.imagePositionValue}>{Math.round((field.value?.imageY ?? 0.5) * cellHeightPx)}px</span>
                       </div>
                     </div>
                   </div>

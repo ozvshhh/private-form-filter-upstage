@@ -68,6 +68,27 @@ class HeaderEditor {
     this.paraCache.set(id, nid);
     return nid;
   }
+  /** 위쪽 정렬 문단 모양 (셀 안 이미지용 — 한글에서 세로 위치를 위에서부터 계산하게 함) */
+  topAligned(id: string): string {
+    const hit = this.paraCache.get(id);
+    if (hit) return hit;
+    const src = this.find(this.paraProps, 'hh:paraPr', id);
+    if (!src || !this.paraProps) return id;
+    const clone = src.cloneNode(true) as Element;
+    const nid = String(this.nextId(this.paraProps, 'hh:paraPr'));
+    clone.setAttribute('id', nid);
+    const align = kid(clone, 'hh:align');
+    if (align) {
+      if (align.getAttribute('horizontal')) {
+        // 기존 가로 정렬은 유지
+      }
+      align.setAttribute('vertical', 'TOP');
+    }
+    this.paraProps.appendChild(clone);
+    this.paraProps.setAttribute('itemCnt', String(kids(this.paraProps, 'hh:paraPr').length));
+    this.paraCache.set(id, nid);
+    return nid;
+  }
 }
 
 function dropLineSegs(p: Element) {
@@ -174,8 +195,13 @@ function picXml(binId: string, org: { w: number; h: number }, cur: { w: number; 
   const id = 1_900_000_000 + Math.floor(Math.random() * 90_000_000) + picSeq;
   const sx = (cur.w / org.w).toFixed(6);
   const sy = (cur.h / org.h).toFixed(6);
+  // 셀·페이지 모든 이미지: 떠 있는 방식 (글 앞으로, 쪽 영역 안으로 제한)
+  const treatAsChar = "0";
+  const flowWithText = "1";
+  const allowOverlap = "1";
+  const textWrap = "SQUARE";
   return (
-    `<hp:pic xmlns:hp="${HP_NS}" xmlns:hc="${HC_NS}" id="${id}" zOrder="${1000 + picSeq}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id + 1}" reverse="0">` +
+    `<hp:pic xmlns:hp="${HP_NS}" xmlns:hc="${HC_NS}" id="${id}" zOrder="${1000 + picSeq}" numberingType="PICTURE" textWrap="${textWrap}" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id + 1}" reverse="0">` +
     `<hp:offset x="0" y="0"/><hp:orgSz width="${org.w}" height="${org.h}"/><hp:curSz width="${cur.w}" height="${cur.h}"/>` +
     `<hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${Math.round(cur.w / 2)}" centerY="${Math.round(cur.h / 2)}" rotateimage="1"/>` +
     `<hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="${sx}" e2="0" e3="0" e4="0" e5="${sy}" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo>` +
@@ -184,7 +210,7 @@ function picXml(binId: string, org: { w: number; h: number }, cur: { w: number; 
     `<hp:imgClip left="0" right="${org.w}" top="0" bottom="${org.h}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>` +
     `<hp:imgDim dimwidth="${org.w}" dimheight="${org.h}"/><hp:effects/>` +
     `<hp:sz width="${cur.w}" widthRelTo="ABSOLUTE" height="${cur.h}" heightRelTo="ABSOLUTE" protect="0"/>` +
-    `<hp:pos treatAsChar="0" affectLSpacing="0" flowWithText="0" allowOverlap="1" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
+    `<hp:pos treatAsChar="${treatAsChar}" affectLSpacing="0" flowWithText="${flowWithText}" allowOverlap="${allowOverlap}" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
     `<hp:outMargin left="0" right="0" top="0" bottom="0"/></hp:pic>`
   );
 }
@@ -262,11 +288,8 @@ export async function fillHwpx(
         console.log(`[fillHwpx] image 필드 skip: imageId=${!!v.imageId}, hpf=${!!hpf}`);
         continue;
       }
-      // 셀인 경우에만 글자 있는 셀 보호
-      if (isCell && /[가-힣A-Za-z0-9]/.test(paragraphsOf(targetEl).map((p) => kids(p, 'hp:run').flatMap((r) => kids(r, 'hp:t')).map(tText).join('')).join(''))) {
-        console.log(`[fillHwpx] image 필드 skip: 글자 있는 셀 보호`);
-        continue;
-      }
+      // 셀인 경우에도 글자 있는 셀에 이미지 추가 가능 (글 앞으로, 글자 유지)
+      // 셀에 원래 있던 글자는 지우지 않고 그 위에 이미지를 겹쳐 올린다
       const img = await getImage(v.imageId);
       if (!img) {
         console.log(`[fillHwpx] image 필드 skip: getImage 실패`);
@@ -295,8 +318,12 @@ export async function fillHwpx(
         console.log(`[fillHwpx] manifest 없음, BinData만 추가됨`);
       }
       const isPageTarget = f.target.kind === 'page';
+      const isCellTarget = targetEl.nodeName === 'hp:tc';
+      // 위치 조정되었으면 플로팅 모드 (한글에서 위치 반영됨)
+      // 셀 타겟 + 위치 미조정이면 인라인 모드 (셀 안에 상주, 표 위에 뜨는 문제 방지)
+      const inline = isCellTarget && v.imageX == null && v.imageY == null;
       const inner = isPageTarget ? { width: Infinity, height: Infinity } : cellInner(targetEl);
-      console.log(`[fillHwpx] 타겟 내부 크기: inner.width=${inner.width}, inner.height=${inner.height}, isPageTarget=${isPageTarget}`);
+      console.log(`[fillHwpx] 타겟 내부 크기: inner.width=${inner.width}, inner.height=${inner.height}, isPageTarget=${isPageTarget}, isCellTarget=${isCellTarget}, inline=${inline}`);
 
       // 원본 크기 (HWPUNIT, 1px = 75 HWPUNIT)
       const orgW = Math.max(1, Math.round(img.width * PX));
@@ -322,29 +349,26 @@ export async function fillHwpx(
 
       const pic = targetEl.ownerDocument!.importNode(parseXml(picXml(binId, { w: orgW, h: orgH }, { w: curW, h: curH })).documentElement, true);
 
-      // 셀 비우기 (셀 타겟일 때만). 페이지 타겟은 문단 그대로 사용.
-      const isCellTarget = targetEl.nodeName === 'hp:tc';
-      let c: { p: Element; run: Element } | null = null;
+      // 이미지 필드: 셀 타겟일 때 셀 안쪽에 이미지 추가 (글자 유지, 글 앞으로)
+      let paraEl: Element | null = null;
+
       if (isCellTarget) {
-        c = clearCell(targetEl);
-        if (!c) {
-          console.log(`[fillHwpx] clearCell 실패, skip`);
+        // 셀 안쪽의 문단 찾기 (subList > hp:p) — 위로 걷지 않음
+        const sub = kid(targetEl, 'hp:subList');
+        if (sub) {
+          const ps = kids(sub, 'hp:p');
+          if (ps.length > 0) {
+            paraEl = ps[0];
+          }
+        }
+        if (!paraEl) {
+          console.log(`[fillHwpx] image 필드 skip: 셀 내 문단이 없음`);
           continue;
         }
-        console.log(`[fillHwpx] clearCell 성공`);
+        console.log(`[fillHwpx] 셀 내부 문단 사용 (clearCell 안 함, 글자 유지, 글 앞으로)`);
+      } else {
+        paraEl = targetEl;
       }
-
-      // 플로팅 이미지 배치: 항상 문단 레벨에 추가
-      // 위치 조정 ON → PAGE 기준 좌표, OFF → PARA 기준 (셀 위치)
-      const paraEl = targetEl.nodeName === 'hp:tc'
-        ? (function findPara(node: Node | null): Element | null {
-            while (node) {
-              if (node.nodeName === 'hp:p') return node as Element;
-              node = node.parentNode;
-            }
-            return null;
-          })(targetEl)
-        : targetEl;
       console.log(`[fillHwpx] paraEl.nodeName=${paraEl?.nodeName || 'null'}, isPageTarget=${isPageTarget}, isCellTarget=${isCellTarget}`);
 
       if (!paraEl) {
@@ -353,48 +377,72 @@ export async function fillHwpx(
       }
 
       if (paraEl) {
-        // 위치 조정 ON이면 좌표 설정
-        if (v.imageX != null && v.imageY != null) {
-          let xHwp = Math.round(v.imageX * PX);
-          let yHwp = Math.round(v.imageY * PX);
-          // 페이지 크기 내로 제한
-          if (pageWidth > 0) xHwp = Math.max(0, Math.min(pageWidth, xHwp));
-          if (pageHeight > 0) yHwp = Math.max(0, Math.min(pageHeight, yHwp));
-          // hp:pos 요소 찾기
-          const posElements = pic.getElementsByTagName('hp:pos');
-          const pos = posElements.length > 0 ? posElements[0] as Element : undefined;
-          if (pos) {
-            if (isPageTarget) {
-              // 페이지 기준: 페이지 왼쪽 상단 기준 절대 좌표
-              pos.setAttribute('vertRelTo', 'PAGE');
-              pos.setAttribute('horzRelTo', 'PAGE');
+        // 위치 설정: 셀 기준, 기본 = 셀 가운데
+        const inner = cellInner(targetEl); // 셀 내부 크기 (마진 제외)
+        const posElements = pic.getElementsByTagName('hp:pos');
+        const pos = posElements.length > 0 ? posElements[0] as Element : undefined;
+
+        if (pos) {
+          if (isPageTarget) {
+            // 페이지 타겟: 페이지 왼쪽 상단 기준 절대 좌표
+            pos.setAttribute('vertRelTo', 'PAGE');
+            pos.setAttribute('horzRelTo', 'PAGE');
+            if (v.imageX != null && v.imageY != null) {
+              let xHwp = Math.round(v.imageX * PX);
+              let yHwp = Math.round(v.imageY * PX);
+              if (pageWidth > 0) xHwp = Math.max(0, Math.min(pageWidth, xHwp));
+              if (pageHeight > 0) yHwp = Math.max(0, Math.min(pageHeight, yHwp));
               pos.setAttribute('vertOffset', String(yHwp));
               pos.setAttribute('horzOffset', String(xHwp));
             } else {
-              // 셀/문단 기준: 기존 방식
-              pos.setAttribute('vertRelTo', 'PARA');
-              pos.setAttribute('horzRelTo', 'PARA');
-              pos.setAttribute('vertOffset', String(yHwp));
-              pos.setAttribute('horzOffset', String(xHwp));
+              // 페이지 타겟 기본 위치: 페이지 가운데
+              const pw = pageWidth || 0;
+              const ph = pageHeight || 0;
+              pos.setAttribute('vertOffset', String(Math.round((ph - curH) / 2)));
+              pos.setAttribute('horzOffset', String(Math.round((pw - curW) / 2)));
             }
-            console.log(`[fillHwpx] hp:pos 설정 완료 (kind=${isPageTarget ? 'page' : 'cell'}): vertOffset=${yHwp}, horzOffset=${xHwp}`);
+            console.log(`[fillHwpx] hp:pos 설정 (페이지): vertOffset=${pos.getAttribute('vertOffset')}, horzOffset=${pos.getAttribute('horzOffset')}`);
           } else {
-            console.log(`[fillHwpx] hp:pos 요소 없음, 위치 설정 skip`);
+            // 셀 타겟: 셀 내부 문단 기준 (글 앞으로)
+            pos.setAttribute('vertRelTo', 'PARA');
+            pos.setAttribute('horzRelTo', 'PARA');
+            // 사용자 지정 위치 (셀에서 이미지를 뺀 남은 공간 기준 비율 0~1 → HWPUNIT)
+            // 0 = 왼쪽(위) 끝, 0.5 = 가운데, 1 = 오른쪽(아래) 끝
+            const xSet = v.imageX != null;
+            const ySet = v.imageY != null;
+            let xHwp = xSet ? Math.round((inner.width - curW) * v.imageX!) : Math.max(0, Math.round((inner.width - curW) / 2));
+            let yHwp = ySet ? Math.round((inner.height - curH) * v.imageY!) : Math.max(0, Math.round((inner.height - curH) / 2));
+            // 셀 크기 내로 제한 (이미지 크기 고려)
+            if (inner.width > 0) xHwp = Math.max(0, Math.min(inner.width - curW, xHwp));
+            if (inner.height > 0) yHwp = Math.max(0, Math.min(inner.height - curH, yHwp));
+            pos.setAttribute('vertOffset', String(yHwp));
+            pos.setAttribute('horzOffset', String(xHwp));
+            console.log(`[fillHwpx] hp:pos 설정 (셀 기준${xSet || ySet ? ', 사용자' : ', 기본'}): vertOffset=${yHwp}, horzOffset=${xHwp}`);
           }
+        } else {
+          console.log(`[fillHwpx] hp:pos 요소 없음, 위치 설정 skip`);
         }
-        // PARA 기준 (기본): picXml에서 생성된 값 유지 (vertRelTo=PARA, vertOffset=0 등)
 
-        // 문단에 run 추가 후 이미지 배치
+        // 문단에 이미지용 run 추가 (기존 글자와 분리, 글 앞으로)
         const paraRuns = paraEl.getElementsByTagName('hp:run');
-        const targetRun = paraRuns.length > 0 ? paraRuns[0] as Element : paraEl;
-        const run = targetRun.nodeName === 'hp:run' ? targetRun : paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
-        if (!paraEl.contains(run)) {
-          paraEl.insertBefore(run, paraEl.firstChild);
+        let imgRun: Element;
+        if (paraRuns.length > 0) {
+          // 기존 run 앞에 새 run 삽입 (글 앞으로 떠 있게)
+          imgRun = paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
+          imgRun.setAttribute('charPrIDRef', paraRuns[0].getAttribute('charPrIDRef') || '0');
+          paraEl.insertBefore(imgRun, paraRuns[0]);
+        } else {
+          imgRun = paraEl.ownerDocument!.createElementNS(HP_NS, 'hp:run');
+          imgRun.setAttribute('charPrIDRef', '0');
+          paraEl.insertBefore(imgRun, paraEl.firstChild);
         }
-        run.appendChild(pic);
-        console.log(`[fillHwpx] pic 요소 문단(hp:p)에 추가 완료`);
-        // 셀 문단 가운데정렬 적용 (페이지 타겟 제외)
-        if (!isPageTarget) {
+        imgRun.appendChild(pic);
+        console.log(`[fillHwpx] pic 요소 셀 내부 문단에 별도 run으로 추가 완료 (글 앞으로)`);
+        // 셀 문단은 위쪽 정렬 (한글에서 세로 위치를 위에서부터 계산하게 함)
+        // 페이지 타겟은 정렬 유지, 그 외 문단은 가운데 정렬
+        if (isCellTarget) {
+          paraEl.setAttribute('paraPrIDRef', header.topAligned(paraEl.getAttribute('paraPrIDRef') || '0'));
+        } else if (!isPageTarget) {
           paraEl.setAttribute('paraPrIDRef', header.centered(paraEl.getAttribute('paraPrIDRef') || '0'));
         }
       }
