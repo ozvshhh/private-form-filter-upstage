@@ -367,13 +367,26 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
       const img = await putImage(file, true, undefined, width ?? undefined);
       setUploadedImageId(img.id);
       if (selectedFieldId) {
+        // 대상 셀에 다른 필드(이미지 외)가 있는지 확인 → 있으면 imageWidth: 80
+        const field = fields.find(f => f.id === selectedFieldId);
+        let imageWidth = undefined;
+        if (field?.target?.id) {
+          const hasOtherFields = fields.some(f =>
+            f.target?.id === field.target.id &&
+            f.valueType !== 'image' &&
+            f.id !== selectedFieldId
+          );
+          if (hasOtherFields) {
+            imageWidth = 80;
+          }
+        }
         // 기존 필드에 바로 적용 (셀 선택 생략)
-        await updateField(selectedFieldId, { value: { imageId: img.id }, valueType: 'image' as const, status: 'manual' });
-        const field = fields.find((f) => f.id === selectedFieldId);
-        if (field) {
+        await updateField(selectedFieldId, { value: { imageId: img.id, imageWidth }, valueType: 'image' as const, status: 'manual' });
+        const f = fields.find((f) => f.id === selectedFieldId);
+        if (f) {
           addProfileValue({
-            fieldName: field.name,
-            suggestKey: field.suggestKey,
+            fieldName: f.name,
+            suggestKey: f.suggestKey,
             type: 'image',
             imageId: img.id,
           });
@@ -394,10 +407,20 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
     setSelectedCellIdState(cellId);
     const imgId = uploadedImageId;
 
+    // 셀에 다른 필드(이미지 외)가 있는지 확인 → 있으면 imageWidth: 80
+    let imageWidth = undefined;
+    const hasOtherFields = fields.some(f =>
+      f.target?.id === cellId &&
+      f.valueType !== 'image'
+    );
+    if (hasOtherFields) {
+      imageWidth = 80;
+    }
+
     if (selectedFieldId) {
       // 기존 필드 업데이트
       await updateField(selectedFieldId, {
-        value: { imageId: imgId },
+        value: { imageId: imgId, imageWidth },
         valueType: 'image' as const,
         status: 'manual',
       });
@@ -416,7 +439,7 @@ function ImageUploadModal({ onClose }: { onClose: () => void }) {
         id: 'manual-img--' + Date.now(),
         name: '이미지',
         valueType: 'image',
-        value: { imageId: imgId },
+        value: { imageId: imgId, imageWidth },
         status: 'manual',
         target: { kind: 'cell', id: cellId },
         excluded: false,
