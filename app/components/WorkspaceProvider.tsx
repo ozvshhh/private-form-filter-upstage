@@ -207,11 +207,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
   // 칸 추가 (셀에 새 폼필드 생성)
   const addField = useCallback((fileId: string, cellId: string, name: string, valueType: FieldValueType, kind?: TargetKind, labelText?: string) => {
-    console.log('[addField] called, fileId:', fileId, 'cellId:', cellId, 'name:', name, 'valueType:', valueType);
-    // 같은 셀에 이미 필드가 있으면 추가하지 않음 (셀 중복 방지)
-    const existing = fields.find((f) => f.target?.id === cellId && !f.excluded);
+    // 같은 셀에 같은 종류, 같은 라벨이면 추가하지 않음
+    const existing = fields.find((f) =>
+      f.target?.id === cellId &&
+      f.target?.kind === (kind || 'cell') &&
+      f.target?.labelText === (labelText || undefined) &&
+      !f.excluded
+    );
     if (existing) {
-      console.warn('[addField] 이미 필드가 있는 셀:', cellId, '-> 기존 필드:', existing.id);
+      console.warn('[addField] 이미 같은 칸이 있는 셀:', cellId, '-> 기존 필드:', existing.id);
       return Promise.resolve();
     }
     const finalId = `${cellId}_user_${Date.now()}`;
@@ -234,7 +238,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         return f;
       })
     );
-    console.log('[addField] done, fieldId:', finalId);
     return Promise.resolve();
   }, [fields]);
 

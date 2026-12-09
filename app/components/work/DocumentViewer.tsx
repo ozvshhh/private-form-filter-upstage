@@ -8,12 +8,102 @@ import type { ParsedDoc, FormField, FieldValueType, TargetKind } from '../../lib
 import { useRef, useEffect, useState, useCallback, useMemo, useLayoutEffect } from 'react';
 import AddFieldPopover from './AddFieldPopover';
 import { imageUrl } from '../../lib/client/images';
+import {
+  locateDate,
+  locateAfterLabel,
+  valueToText,
+  fillCheckBox,
+} from '../../lib/text-fill';
 
-// 필드맵: id / targetId / labelCellId 별 인덱싱
+// 필드맵: id / targetId / labelCellId 별 인덱싱 (한 셀에 여러 필드 가능 → 배열)
 interface FieldMap {
   byId: Map<string, FormField>;
-  byTargetId: Map<string, FormField>;
-  byLabelCellId: Map<string, FormField>;
+  byTargetId: Map<string, FormField[]>;
+  byLabelCellId: Map<string, FormField[]>;
+}
+
+// 셀 텍스트에 여러 필드 값 채우기 (셀 단위 렌더링용)
+// text-fill.ts의 locateAfterLabel / locateDate 사용
+function fillCellText(
+  cellIds: string[],
+  allFields: FormField[],
+  text: string,
+  selectedId: string | null,
+  imageUrls: Record<string, string>,
+): string {
+  // cellIds에 해당하는 필드만 필터링
+  const cellFields = allFields.filter((f) => {
+    const t = f.target;
+    if (t.kind === 'cell' || t.kind === 'cell-after-label' || t.kind === 'date-pattern' || t.kind === 'page') {
+      return cellIds.includes(t.id);
+    }
+    return false;
+  });
+
+  if (cellFields.length === 0) return escapeHtml(text);
+
+  // 체크박스 필드 먼저 처리 (□→■, 텍스트 자체 교체)
+  const checkFields = cellFields.filter(f => f.valueType === 'check');
+  if (checkFields.length > 0) {
+    let modifiedText = text;
+    for (const cf of checkFields) {
+      if (cf.value?.checked) {
+        const filled = fillCheckBox(modifiedText, cf.target.labelText);
+        if (filled) modifiedText = filled;
+      }
+    }
+    text = modifiedText;
+  }
+
+  // 각 필드의 범위 계산 (체크박스·이미지 제외)
+  const ranges: { field: FormField; start: number; end: number }[] = [];
+  for (const f of cellFields) {
+    if (f.valueType === 'check') continue;  // 체크박스는 별도 처리됨
+    if (f.valueType === 'image') continue;  // 이미지는 오버레이로 표시, 텍스트 범위 제외
+    if (f.target.kind === 'cell-after-label' && f.target.labelText) {
+      const r = locateAfterLabel(text, f.target.labelText);
+      if (r) ranges.push({ field: f, start: r[0], end: r[1] });
+    } else if (f.target.kind === 'cell') {
+      ranges.push({ field: f, start: 0, end: text.length });
+    } else if (f.target.kind === 'date-pattern') {
+      const r = locateDate(text);
+      if (r) ranges.push({ field: f, start: r[0], end: r[1] });
+    }
+  }
+
+  if (ranges.length === 0) return escapeHtml(text);
+
+  // 겹치는 범위 제거
+  const nonOverlapping: { field: FormField; start: number; end: number }[] = [];
+  for (const r of ranges) {
+    const overlap = nonOverlapping.some((ex) => r.start < ex.end && ex.start < r.end);
+    if (!overlap) nonOverlapping.push(r);
+  }
+  nonOverlapping.sort((a, b) => a.start - b.start);
+
+  // 텍스트 조각화
+  const parts: string[] = [];
+  let lastEnd = 0;
+  for (const r of nonOverlapping) {
+    if (r.start > lastEnd) {
+      parts.push(escapeHtml(text.slice(lastEnd, r.start)));
+    }
+    const field = r.field;
+    const textValue = valueToText(field.valueType, field.value);
+    const inner =
+      textValue
+        ? `<span class="filled">${escapeHtml(textValue)}</span>`
+        : `<span class="need-input">[${field.name}]</span>`;
+    parts.push(
+      `<span class="field-hit${field.id === selectedId ? ' selected' : ''} st-${field.status}" data-field="${field.id}">${inner}</span>`,
+    );
+    lastEnd = r.end;
+  }
+  if (lastEnd < text.length) {
+    parts.push(escapeHtml(text.slice(lastEnd)));
+  }
+
+  return parts.join('');
 }
 
 // ── 유틸리티 ──────────────────────────────────────────────────────────────
@@ -25,26 +115,6 @@ function escapeHtml(s: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-}
-
-// 라벨 뒤 빈칸 위치 찾기 (명세서 4-4)
-function locateAfterLabel(text: string, label: string): [number, number] | null {
-  if (!label) return null;
-  const idx = text.indexOf(label);
-  if (idx < 0) return null;
-  let start = idx + label.length;
-  while (start < text.length && /\s/.test(text[start])) start++;
-  let end = start;
-  while (end < text.length && !/[■□_\s ㄱ-ㅣ가-힣]/.test(text[end])) end++;
-  if (start >= end) return null;
-  return [start, end];
-}
-
-// 날짜 패턴 위치 찾기 (명세서 4-4)
-function locateDate(text: string): [number, number] | null {
-  const m = text.match(/\d{4}[-/]\d{1,2}[-/]\d{1,2}/);
-  if (!m || m.index === undefined) return null;
-  return [m.index, m.index + m[0].length];
 }
 
 // 문단 텍스트에서 폼필드 위치 표시
@@ -69,7 +139,19 @@ function renderTextWithFields(
         if (r) ranges.push({ field: f, start: r[0], end: r[1] });
       }
     }
-    // 날짜 패턴 (planner상 별도 처리 가능)
+    if (f.valueType === 'check') continue;
+    if (f.valueType === 'image') continue;
+    if (f.target.kind === 'cell-after-label' || f.target.kind === 'paragraph-after-label') {
+      if (f.target.labelText) {
+        const r = locateAfterLabel(text, f.target.labelText);
+        if (r) ranges.push({ field: f, start: r[0], end: r[1] });
+      }
+    }
+    // 날짜 패턴
+    if (f.target.kind === 'date-pattern') {
+      const r = locateDate(text);
+      if (r) ranges.push({ field: f, start: r[0], end: r[1] });
+    }
   }
 
   if (ranges.length === 0) return escapeHtml(text);
@@ -90,12 +172,13 @@ function renderTextWithFields(
       parts.push(escapeHtml(text.slice(lastEnd, r.start)));
     }
     const field = r.field;
+    const textValue = valueToText(field.valueType, field.value);
     const inner =
-      field.value?.text
-        ? `<span class="filled">${escapeHtml(field.value.text)}</span>`
+      textValue
+        ? `<span class="filled">${escapeHtml(textValue)}</span>`
         : `<span class="need-input">[${field.name}]</span>`;
     parts.push(
-      `<span class="field-hit${field.id === selectedId ? ' selected' : ''} st-${field.status} data-field="${field.id}">${inner}</span>`,
+      `<span class="field-hit${field.id === selectedId ? ' selected' : ''} st-${field.status}" data-field="${field.id}">${inner}</span>`,
     );
     lastEnd = r.end;
   }
@@ -114,28 +197,34 @@ function renderCell(
   selectedId: string | null,
   imageUrls: Record<string, string>,
 ): string {
-  const fieldByTarget = fieldMap.byTargetId.get(cell.id);
-  const fieldByLabel = fieldMap.byLabelCellId.get(cell.id);
-  const field = fieldByTarget || fieldByLabel;
-  const isField = !!field;
-  const isSelected = cell.id === selectedId;
-  const st = (field?.status as string) ?? 'auto';
+  // 해당 셀에 속한 모든 필드 수집 (byTargetId + byLabelCellId)
+  const targetFields = fieldMap.byTargetId.get(cell.id) ?? [];
+  const labelFields = fieldMap.byLabelCellId.get(cell.id) ?? [];
+  const allFieldsInCell = [...targetFields, ...labelFields];
 
-  let content = escapeHtml(cell.text);
-  if (isField && field.value) {
-    if (field.valueType === 'text' && field.value.text) {
-      content = `<span class="filled">${escapeHtml(field.value.text)}</span>`;
-    } else if (field.valueType === 'check' && field.value.checked) {
-      content = content.replace(/□/g, '■');
-    } else if (field.valueType === 'date' && field.value.date) {
-      content = `<span class="filled">${field.value.date}</span>`;
-    } else if (field.valueType === 'image' && field.value.imageId) {
-      // 이미지는 오버레이로 표시 (셀에는 글자만 유지, 글 앞으로)
-      // content는 이미 escapeHtml(cell.text)로 설정됨 — 그대로 유지
-    }
+  // 셀 색: 여러 필드 중 가장 급한 상태 기준
+  const statusPriority: Record<string, number> = {
+    manual: 4,
+    needs: 3,
+    auto: 2,
+    done: 1,
+  };
+  let maxPriority = 0;
+  for (const f of allFieldsInCell) {
+    const p = statusPriority[f.status] ?? 0;
+    if (p > maxPriority) maxPriority = p;
   }
+  const st =
+    maxPriority === 4 ? 'manual' : maxPriority === 3 ? 'needs' : maxPriority === 2 ? 'auto' : 'done';
 
-  const cls = `doc-table-cell${isField ? ' field-hit' : ''}${isSelected ? ' selected' : ''}${isField ? ` st-${st}` : ''}`;
+  const isField = allFieldsInCell.length > 0;
+
+  // fillCellText로 여러 필드 반영한 텍스트 생성
+  const allFieldsFlat = Array.from(fieldMap.byTargetId.values()).flatMap((a) => a)
+    .concat(Array.from(fieldMap.byLabelCellId.values()).flatMap((a) => a));
+  const content = fillCellText([cell.id], allFieldsFlat, cell.text, selectedId, imageUrls);
+
+  const cls = `doc-table-cell${isField ? ' field-hit' : ''}${allFieldsInCell.some(f => f.id === selectedId) ? ' selected' : ''}${isField ? ` st-${st}` : ''}`;
 
   return `<div class="doc-cell-inner">${content}</div>`;
 }
@@ -190,56 +279,44 @@ function renderTable(
       const rowspan = cell.rowSpan > 1 ? ` rowspan="${cell.rowSpan}"` : '';
       const colspan = cell.colSpan > 1 ? ` colspan="${cell.colSpan}"` : '';
       const style = ` style="width:${widthPct.toFixed(1)}%"`;
-      const fieldByTarget = fieldMap.byTargetId.get(cell.id);
-      const fieldByLabel = fieldMap.byLabelCellId.get(cell.id);
-      const field = fieldByTarget || fieldByLabel;
-      const isTargetCell = !!fieldByTarget;
-      const isLabelCell = !!fieldByLabel;
-      const isSelected = cell.id === selectedId;
+      const targetFields = fieldMap.byTargetId.get(cell.id);
+      const labelFields = fieldMap.byLabelCellId.get(cell.id);
+      const isTargetCell = targetFields && targetFields.length > 0;
+      const isLabelCell = labelFields && labelFields.length > 0;
+      const allFieldsInCell = [...(targetFields ?? []), ...(labelFields ?? [])];
+      const isSelected = allFieldsInCell.some(f => f.id === selectedId);
+      const fieldsInCell = allFieldsInCell;
+      const isField = allFieldsInCell.length > 0;
 
       let cls: string;
       if (isLabelCell) {
         // 라벨 셀: 회색 배경
         cls = `doc-table-cell field-label${isSelected ? ' selected' : ''}`;
       } else if (isTargetCell) {
-        // 입력칸: 값 있으면 done 스타일, 없으면 status별 스타일
-        const hasValue = field && field.value && (
-          (field.valueType === 'text' && field.value.text) ||
-          (field.valueType === 'check' && field.value.checked) ||
-          (field.valueType === 'date' && field.value.date)
-        );
-        if (!hasValue) {
-          const statusClass = field && field.status ? ` st-${field.status}` : ' st-manual';
-          cls = `doc-table-cell field-hit${statusClass}${isSelected ? ' selected' : ''}`;
-        } else {
-          // 값 있음: done 스타일 (연한 초록 배경 + 초록 밑줄)
-          cls = `doc-table-cell field-hit st-done${isSelected ? ' selected' : ''}`;
+        // 입력칸: 상태 기준 스타일
+        const statusPriority: Record<string, number> = { manual: 4, needs: 3, auto: 2, done: 1 };
+        let maxPriority = 0;
+        for (const f of fieldsInCell) {
+          const p = statusPriority[f.status] ?? 0;
+          if (p > maxPriority) maxPriority = p;
         }
+        const st = maxPriority === 4 ? 'manual' : maxPriority === 3 ? 'needs' : maxPriority === 2 ? 'auto' : 'done';
+        cls = `doc-table-cell field-hit st-${st}${isSelected ? ' selected' : ''}`;
       } else {
         cls = 'doc-table-cell';
       }
 
-      let content = escapeHtml(cell.text);
-      // 값은 입력칸 셀에만 표시 (라벨 셀은 원래 텍스트 유지)
-      if (isTargetCell && field && field.value) {
-        if (field.valueType === 'text' && field.value.text) {
-          content = `<span class="filled">${escapeHtml(field.value.text)}</span>`;
-        } else if (field.valueType === 'check' && field.value.checked) {
-          content = content.replace(/□/g, '■');
-        } else if (field.valueType === 'date' && field.value.date) {
-          content = `<span class="filled">${escapeHtml(field.value.date)}</span>`;
-        } else if (field.valueType === 'image' && field.value.imageId) {
-          const url = imageUrls[field.value.imageId];
-          if (url) {
-            const w = field.value.imageWidth;
-            const style = w ? `style="width:${w}px; height:auto; max-width:100%"` : 'style="width:100%; height:auto"';
-            content = `<img src="${url}" alt="${field.name}" class="field-image" ${style}>`;
-          }
-        }
-      }
+      // 셀에 '셀 전체' 칸이 있는지 확인
+      const hasCellWhole = allFieldsInCell.some(f => f.target?.kind === 'cell');
+
+      // "+ 이 셀에 칸 추가" 버튼 (셀 선택 + 필드 있음 + 셀 전체 아님)
+      const showAddBtn = isSelected && isField && !hasCellWhole;
+      const addBtnHtml = showAddBtn
+        ? `<button class="add-field-btn-cell" data-cell-id="${cell.id}" title="이 셀에 칸 추가">+ 이 셀에 칸 추가</button>`
+        : '';
 
       cells.push(
-        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${content}</div></td>`,
+        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${renderCell(cell, fieldMap, selectedId, imageUrls)}${addBtnHtml}</div></td>`,
       );
 
       // 병합된 열만큼 건너뛰기 (이미 렌더링됨)
@@ -324,6 +401,7 @@ export default function DocumentViewer() {
   const [popoverKind, setPopoverKind] = useState<TargetKind>('cell');
   const [popoverLabelText, setPopoverLabelText] = useState('');
   const [popoverPosition, setPopoverPosition] = useState<{ top: number; left: number } | null>(null);
+  const [popoverType, setPopoverType] = useState<'button' | 'cell'>('button');
 
   const extractLabelText = (doc: ParsedDoc | undefined, paragraphId: string): string => {
     if (!doc) return '';
@@ -341,14 +419,22 @@ export default function DocumentViewer() {
 
   const fieldMap = useMemo(() => {
     const byId = new Map<string, FormField>();
-    const byTargetId = new Map<string, FormField>();
-    const byLabelCellId = new Map<string, FormField>();
+    const byTargetId = new Map<string, FormField[]>();
+    const byLabelCellId = new Map<string, FormField[]>();
 
     fields.forEach((f) => {
       if (f.excluded) return;  // 칸 아님(excluded)된 필드는 맵에서 제외
       byId.set(f.id, f);
-      if (f.target?.id) byTargetId.set(f.target.id, f);
-      if (f.labelCellId) byLabelCellId.set(f.labelCellId, f);
+      if (f.target?.id) {
+        const arr = byTargetId.get(f.target.id) ?? [];
+        arr.push(f);
+        byTargetId.set(f.target.id, arr);
+      }
+      if (f.labelCellId) {
+        const arr = byLabelCellId.get(f.labelCellId) ?? [];
+        arr.push(f);
+        byLabelCellId.set(f.labelCellId, arr);
+      }
     });
 
     return { byId, byTargetId, byLabelCellId };
@@ -443,9 +529,11 @@ export default function DocumentViewer() {
       console.log(`  필드 개수: ${fields.length}`);
       console.log('\n=== 셀 목록 ===');
       for (const [cid, cell] of Object.entries(doc.cells)) {
-        const targetField = fieldMap.byTargetId.get(cid);
-        const labelField = fieldMap.byLabelCellId.get(cid);
-        const fieldInfo = targetField ? `target(${targetField.name})` : labelField ? `label(${labelField.name})` : '필드 없음';
+        const targetFields = fieldMap.byTargetId.get(cid);
+        const labelFields = fieldMap.byLabelCellId.get(cid);
+        const targetName = targetFields && targetFields.length > 0 ? targetFields[0].name : '';
+        const labelName = labelFields && labelFields.length > 0 ? labelFields[0].name : '';
+        const fieldInfo = targetName ? `target(${targetName})` : labelName ? `label(${labelName})` : '필드 없음';
         console.log(`  ${cid}: "${cell.text.replace(/\n/g, ' / ').slice(0, 40)}" → ${fieldInfo}`);
       }
       console.log('\n=== 필드 목록 ===');
@@ -461,10 +549,34 @@ export default function DocumentViewer() {
 
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      // "+ 이 셀에 칸 추가" 버튼 클릭 처리
+      const addBtn = target.closest('.add-field-btn-cell');
+      if (addBtn) {
+        const cellId = (addBtn as HTMLElement).dataset.cellId;
+        if (cellId) {
+          setPopoverCellId(cellId);
+          setPopoverName('');
+          setPopoverKind('cell-after-label');
+          setPopoverLabelText('');
+          const rect = addBtn.getBoundingClientRect();
+          setPopoverPosition({ top: rect.bottom + 4, left: rect.left });
+          setShowPopover(true);
+          setPopoverType('button');
+        }
+        return;
+      }
       const fieldEl = target.closest('[data-field]') as HTMLElement | null;
       if (fieldEl && 'string' === typeof fieldEl.dataset.field) {
         const fieldId = fieldEl.dataset.field;
-        const existingField = fieldMap.byTargetId.get(fieldId);
+        // 1. fieldMap.byId에 있으면 → 그 필드만 선택 후 끝
+        const byIdField = fieldMap.byId.get(fieldId);
+        if (byIdField) {
+          setSelectedFieldId(byIdField.id);
+          return;
+        }
+        // 2. fieldMap.byTargetId에 있으면 → 셀 ID, 첫 번째 필드 선택
+        const existingFields = fieldMap.byTargetId.get(fieldId) ?? [];
+        const existingField = existingFields[0];
         if (existingField) {
           // 셀 선택 모드에서도 기존 필드 있는 셀은 선택 가능
           if (selectingCellMode) {
@@ -497,6 +609,7 @@ export default function DocumentViewer() {
         const rect = fieldEl.getBoundingClientRect();
         setPopoverPosition({ top: rect.bottom + 6, left: Math.max(0, rect.left) });
         setShowPopover(true);
+        setPopoverType('cell');
         setPopoverCellId(fieldId);
         setPopoverName('');
         setPopoverKind(kind);
@@ -509,9 +622,15 @@ export default function DocumentViewer() {
         const td = target.closest('td');
         if (td && td.dataset.field) {
           const fieldId = td.dataset.field;
-          const existingField = fieldMap.byTargetId.get(fieldId);
+          const byIdField = fieldMap.byId.get(fieldId);
+          if (byIdField) {
+            setSelectedFieldId(byIdField.id);
+            return;
+          }
+          const existingFields = fieldMap.byTargetId.get(fieldId) ?? [];
+          const existingField = existingFields[0];
           if (existingField) {
-            setSelectedFieldId(fieldId);
+            setSelectedFieldId(existingField.id);
             return;
           }
           // 빈 셀(병합 누락 위치, width/height=0)은 필드 추가 불가
@@ -522,6 +641,7 @@ export default function DocumentViewer() {
           const rect = td.getBoundingClientRect();
           setPopoverPosition({ top: rect.bottom + 6, left: Math.max(0, rect.left) });
           setShowPopover(true);
+          setPopoverType('cell');
           setPopoverCellId(fieldId);
           setPopoverName('');
           setPopoverKind('cell');
@@ -530,14 +650,21 @@ export default function DocumentViewer() {
           const p = target.closest('p') || target.closest('.doc-para');
           if (p && p.dataset.id) {
             const fieldId = p.dataset.id;
-            const existingField = fieldMap.byTargetId.get(fieldId);
+            const byIdField = fieldMap.byId.get(fieldId);
+            if (byIdField) {
+              setSelectedFieldId(byIdField.id);
+              return;
+            }
+            const existingFields = fieldMap.byTargetId.get(fieldId) ?? [];
+            const existingField = existingFields[0];
             if (existingField) {
-              setSelectedFieldId(fieldId);
+              setSelectedFieldId(existingField.id);
               return;
             }
             const rect = p.getBoundingClientRect();
             setPopoverPosition({ top: rect.bottom + 6, left: Math.max(0, rect.left) });
             setShowPopover(true);
+            setPopoverType('cell');
             setPopoverCellId(fieldId);
             setPopoverName('');
             setPopoverKind('paragraph-after-label');
@@ -564,8 +691,34 @@ export default function DocumentViewer() {
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [showPopover]);
+
+  // "+ 이 셀에 칸 추가" 버튼 전용 스타일
+  const addFieldBtnStyle = `
+    .add-field-btn-cell {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #333;
+      z-index: 10;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      line-height: 1.4;
+    }
+    .add-field-btn-cell:hover {
+      background: #f5f5f5;
+      border-color: #999;
+    }
+  `;
+
   return (
     <div className={styles.viewer}>
+      <style>{addFieldBtnStyle}</style>
       <div className={styles.paper} ref={containerRef}>
         {!doc || Object.keys(doc.cells).length === 0 ? (
           <div className={styles['viewer-empty']}>왼쪽에서 파일을 골라 주세요.</div>
@@ -584,11 +737,13 @@ export default function DocumentViewer() {
             position={popoverPosition}
             type="text"
             kind={popoverKind}
+            labelText={popoverLabelText}
+            popoverType={popoverType}
             onNameChange={setPopoverName}
             onLabelTextChange={setPopoverLabelText}
-            onCreate={async (name, type, labelText) => {
+            onCreate={async (name, type, labelText, selectedKind) => {
               if (activeFileId) {
-                await addField(activeFileId, popoverCellId, name, type, popoverKind, labelText);
+                await addField(activeFileId, popoverCellId, name, type, selectedKind, labelText);
               }
               setShowPopover(false);
               setPopoverCellId(null);
