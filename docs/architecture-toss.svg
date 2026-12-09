@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 820" width="960" height="820" role="img" aria-labelledby="ttl dsc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="ttl">private-form-filler 시스템 아키텍처</title>
+  <desc id="dsc">사용자 업로드에서 시작해 파싱, 필드 입력, 완성본 생성과 렌더링을 거쳐 사용자 다운로드로 끝나는 브라우저 기반 서식 자동 입력 흐름과 외부 서비스, 개인정보 처리 원칙</desc>
+  <defs>
+    <style>
+      text { font-family: 'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif; }
+      .h1 { font-size: 24px; font-weight: 700; fill: #191F28; }
+      .h1s { font-size: 13px; fill: #8B95A1; }
+      .t { font-size: 14px; font-weight: 700; fill: #191F28; }
+      .s { font-size: 12px; fill: #6B7684; }
+      .m { font-size: 11px; fill: #8B95A1; font-family: 'SF Mono',Menlo,Consolas,monospace; }
+      .w { fill: #FFFFFF; }
+      .wt { font-size: 14px; font-weight: 700; fill: #FFFFFF; }
+      .ws { font-size: 12px; fill: #D6E8FF; }
+      .bn { font-size: 11px; font-weight: 700; }
+      .lb { font-size: 12px; fill: #3182F6; font-weight: 600; }
+    </style>
+    <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1.5L8 5L2 8.5" fill="none" stroke="#3182F6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1.5L8 5L2 8.5" fill="none" stroke="#B0B8C1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="820" fill="#F2F4F6"/>
+
+  <text class="h1" x="20" y="44">private-form-filler 아키텍처</text>
+  <text class="h1s" x="20" y="68">브라우저 기반 · AI 필드 추출 · 개인정보 비저장 설계</text>
+
+  <rect x="20" y="102" width="200" height="44" rx="22" fill="#3182F6"/>
+  <text class="wt" x="120" y="129" text-anchor="middle">사용자 · 파일 업로드</text>
+
+  <rect x="20" y="164" width="920" height="298" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="920" y="190" text-anchor="end">클라이언트 (브라우저)</text>
+  <text class="s" x="920" y="208" text-anchor="end">Next.js 15 · TypeScript · Canvas API</text>
+
+  <rect x="40" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="62" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="62" y="250" text-anchor="middle">1</text>
+  <text class="t" x="80" y="251">파일 업로드</text>
+  <text class="s" x="56" y="278">Drag &amp; Drop</text>
+  <text class="s" x="56" y="298">HWP·HWPX·PDF</text>
+
+  <rect x="220" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="242" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="242" y="250" text-anchor="middle">2</text>
+  <text class="t" x="260" y="251">문서 파싱·추출</text>
+  <text class="s" x="236" y="278">readStructure()</text>
+  <text class="s" x="236" y="298">셀·문단 텍스트</text>
+
+  <rect x="400" y="222" width="160" height="96" rx="16" fill="#3182F6"/>
+  <circle cx="422" cy="246" r="10" fill="#FFFFFF"/>
+  <text class="bn" x="422" y="250" text-anchor="middle" fill="#3182F6">3</text>
+  <text class="wt" x="440" y="251">필드 목록·상태</text>
+  <text class="ws" x="416" y="278">WorkspaceProvider</text>
+  <text class="ws" x="416" y="298">필드 상태 · 값 관리</text>
+
+  <rect x="580" y="222" width="160" height="96" rx="16" fill="#F2F4F6"/>
+  <circle cx="602" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="602" y="250" text-anchor="middle">4</text>
+  <text class="t" x="620" y="251">완성본 생성</text>
+  <text class="s" x="596" y="278">fillHwpx()</text>
+  <text class="s" x="596" y="298">채워진 HWPX 생성</text>
+
+  <rect x="760" y="222" width="160" height="96" rx="16" fill="#E8F3FF"/>
+  <circle cx="782" cy="246" r="10" fill="#3182F6"/>
+  <text class="bn w" x="782" y="250" text-anchor="middle">5</text>
+  <text class="t" x="800" y="251" style="fill:#1B64DA">완성본 렌더링</text>
+  <text class="s" x="776" y="278" style="fill:#4E7FC4">@rhwp/core 캔버스</text>
+  <text class="s" x="776" y="298" style="fill:#4E7FC4">미리보기 이미지 표시</text>
+
+  <line x1="120" y1="148" x2="120" y2="220" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="203" y1="270" x2="217" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="383" y1="270" x2="397" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="563" y1="270" x2="577" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <line x1="743" y1="270" x2="757" y2="270" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+
+  <rect x="400" y="350" width="160" height="88" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="416" y="376">IndexedDB</text>
+  <text class="s" x="416" y="398">파일 · 필드 상태 저장</text>
+  <text class="s" x="416" y="418">이미지 Blob 보관</text>
+
+  <rect x="580" y="350" width="160" height="88" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="596" y="376">이미지 처리</text>
+  <text class="s" x="596" y="398">normalizeImage()</text>
+  <text class="s" x="596" y="418">→ 좌표·크기 조정</text>
+
+  <line x1="480" y1="320" x2="480" y2="348" stroke="#B0B8C1" stroke-width="2" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <line x1="660" y1="348" x2="660" y2="320" stroke="#B0B8C1" stroke-width="2" marker-end="url(#ag)"/>
+  <line x1="578" y1="394" x2="562" y2="394" stroke="#B0B8C1" stroke-width="2" marker-end="url(#ag)"/>
+
+  <rect x="20" y="498" width="520" height="150" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="520" y="524" text-anchor="end">Next.js 서버</text>
+  <text class="s" x="520" y="542" text-anchor="end">API Routes</text>
+
+  <rect x="40" y="560" width="200" height="72" rx="16" fill="#F2F4F6"/>
+  <text class="t" x="56" y="584">HWP→HWPX 변환</text>
+  <text class="m" x="56" y="603">POST /api/hwp/convert</text>
+  <text class="s" x="56" y="621">HWP → HWPX 반환</text>
+
+  <rect x="260" y="560" width="260" height="72" rx="16" fill="#E8F3FF"/>
+  <text class="t" x="276" y="584" style="fill:#1B64DA">AI 필드 추출</text>
+  <text class="m" x="276" y="603">POST /api/ai/extract-fields</text>
+  <text class="s" x="276" y="621" style="fill:#4E7FC4">라벨 텍스트 → Upstage 호출</text>
+
+  <line x1="120" y1="320" x2="120" y2="556" stroke="#B0B8C1" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <text class="s" x="132" y="414">HWP 전송</text>
+  <line x1="300" y1="320" x2="300" y2="556" stroke="#B0B8C1" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ag)" marker-end="url(#ag)"/>
+  <text class="s" x="312" y="414">라벨만 전송</text>
+
+  <rect x="610" y="572" width="220" height="76" rx="20" fill="#FFFFFF"/>
+  <text class="t" x="628" y="602">Upstage API</text>
+  <rect x="772" y="586" width="44" height="22" rx="11" fill="#E8F3FF"/>
+  <text class="lb" x="794" y="601" text-anchor="middle">외부</text>
+  <text class="s" x="628" y="628">문서 라벨 → 빈 칸 위치 반환</text>
+  <line x1="522" y1="596" x2="608" y2="596" stroke="#3182F6" stroke-width="2" stroke-dasharray="5 4" marker-start="url(#ab)" marker-end="url(#ab)"/>
+  <text class="lb" x="565" y="588" text-anchor="middle">API 호출</text>
+
+  <line x1="840" y1="320" x2="840" y2="496" stroke="#3182F6" stroke-width="2" marker-end="url(#ab)"/>
+  <text class="s" x="852" y="414" style="fill:#3182F6">확인 후 저장</text>
+  <rect x="740" y="498" width="200" height="44" rx="22" fill="#3182F6"/>
+  <text class="wt" x="840" y="525" text-anchor="middle">사용자 · 완성본 다운로드</text>
+
+  <rect x="20" y="676" width="920" height="120" rx="24" fill="#FFFFFF"/>
+  <text class="t" x="44" y="710">개인정보 처리 원칙</text>
+  <circle cx="53" cy="740" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="53" y="744" text-anchor="middle" fill="#3182F6">1</text>
+  <text class="s" x="72" y="744" style="fill:#4E5968">프로필 값(이름·주소·계좌 등)은 서버로 전송하지 않음</text>
+  <circle cx="499" cy="740" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="499" y="744" text-anchor="middle" fill="#3182F6">2</text>
+  <text class="s" x="518" y="744" style="fill:#4E5968">서버는 문서의 라벨 텍스트만 Upstage API로 전달</text>
+  <circle cx="53" cy="770" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="53" y="774" text-anchor="middle" fill="#3182F6">3</text>
+  <text class="s" x="72" y="774" style="fill:#4E5968">이미지·신분증·서명 등 민감 파일은 브라우저 안에서만 처리</text>
+  <circle cx="499" cy="770" r="9" fill="#E8F3FF"/>
+  <text class="bn" x="499" y="774" text-anchor="middle" fill="#3182F6">4</text>
+  <text class="s" x="518" y="774" style="fill:#4E5968">체험 데모 프로필은 메모리에만 두고 IndexedDB에 저장 안 함</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjMWJmODY5OS00MWYzLTRkODQtODM0ZS1mNjJmYWRjYTNkZTYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEZbOVqZzfPj895xwk3WQcYAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5MTQ1Nzg4OS1lNjYzLTRkMzQtYjk0Mi1iNDlmM2MzM2RjYzdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoyS8EydK421oGJtApT5Q+uQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggDLOY3et7UGZ8HzkNKjmF7QKKxSwntA9qtTogizFoOVqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMokc1JQPEPutUS7zXb02GkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEXnTVxwqE5B1uOo0Xx5QJ4lOsbGRX0UI1rSL76Y6mm7ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSNnZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmMxYmY4Njk5LTQxZjMtNGQ4NC04MzRlLWY2MmZhZGNhM2RlNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmU2MTNhOWI2LWVhNTMtNGZmZi05ZjZjLWVhYWMzMjc3NGRlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAMs5jd63tQZnwfOQ0qOYXtAorFLCe0D2q1OiCLMWg5WqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggXI5C2Ts+gLXBSCZeyBqqcwumXkly/gqfMql5TFOKUnuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggLo8knDEfbzfzWkZEJSNWCGaS6fXZh1vxowcVIlodyCx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQP/N9Yb4iPLrESg6vX7fM4+CaVPuME/4kcytM2WSxPGc3Ta6NliUFO+6RZufvPxpDuTv64jttfG4tDX2wKG+MD0=</c2pa:manifest></metadata></svg>
