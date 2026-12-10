@@ -399,7 +399,6 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>① 메인화면 (최초 진입 화면 `/`)</h3>
-  <img src="screen-hero-combined.png" alt="메인화면 전체" style="border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <div style="margin-top:10px;">
     <ul>
       <li><strong>시작하기</strong> 버튼(오른쪽): 파일 올려서 실제 작업 시작할 때 누른다. 이미 작업 중이면 이어서 하기.</li>
@@ -409,71 +408,85 @@
 </div>
 
 <div class="screen-spec">
-  <h3>② 첫 진입 화면 (빈 상태)</h3>
-  <p class="caption">← 캡처 대상: 파일 올리기 전 최초 화면</p>
-  <img src="screen-2.png" alt="첫 진입 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+  <h3>② 문서 올리기 전 (빈 상태)</h3>
+  <p class="caption">파일 올리기 전 최초 화면.</p>
   <ul>
-    <li>아무것도 올리지 않은 상태. 상단에 로고, 내려받기 버튼(아직 안 눌림), 체험하기 버튼.</li>
-    <li>왼쪽: '아직 양식이 없어요. 양식을 올리면 여기서 관리해요.'</li>
+    <li>상단: 로고, 내려받기 버튼(아직 안 눌림), 체험하기 버튼.</li>
+    <li>왼쪽 사이드바: '아직 양식이 없어요. 양식을 올리면 여기서 관리해요.'</li>
     <li>가운데: '양식을 올려주세요' 안내</li>
     <li>오른쪽: '아직 칸이 없어요. 양식을 올리면 AI가 칸을 찾아요.'</li>
   </ul>
 </div>
 
-<div class="screen-spec" style="margin-top:16px;">
+<div class="screen-spec" style="margin-top:12px;">
   <h3>③ 문서 업로드 후 작업 화면 (3단 레이아웃)</h3>
-  <p class="caption">← 캡처 대상: 양식 업로드 완료 후 전체 화면</p>
-  <img src="screen-3.png" alt="문서 업로드 후 작업 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+  <p class="caption">양식 업로드 완료 후 전체 화면.</p>
   <ul>
-    <li>왼쪽: 올린 파일 목록 (파일명, 형식, 처리 상태)</li>
-    <li>가운데: 올린 문서 + 빈 칸 위치 표시 (색 박스로 강조). 스크롤하면서 빈 칸 클릭 가능.</li>
-    <li>오른쪽: AI가 찾은 칸 목록 + 현재 선택된 칸의 값 입력 카드</li>
-    <li>위 toolbar: '편집 보기' / '완성본 보기' 토글 (HWPX만)</li>
+    <li><strong>왼쪽 사이드바 (파일 목록)</strong>: 올린 파일 목록(파일명, 형식, 처리 상태). 파일 검색 입력창. '+ 파일 추가' 버튼.</li>
+    <li><strong>가운데 (문서 뷰어)</strong>: 올린 문서 + 빈 칸 위치 표시(색 박스로 강조). 스크롤하면서 빈 칸 클릭 가능. 상단 툴바에 '편집 보기' / '완성본 보기' 토글(HWPX만).</li>
+    <li><strong>오른쪽 패널 (칸 목록 + 필드카드)</strong>: AI가 찾은 칸 목록(상태별 필터 가능), 현재 선택된 칸의 값 입력 카드.</li>
   </ul>
 </div>
 
-<div class="screen-spec" style="margin-top:16px;">
-  <h3>④ 필드 클릭 → 입력 화면</h3>
-  <p class="caption">← 캡처 대상: 문서 내 칸 클릭 후 입력 중인 화면</p>
-  <img src="screen-4.png" alt="필드 클릭 및 입력 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+<div class="screen-spec" style="margin-top:12px;">
+  <h3>④ 칸 추가 — "+ 이 셀에 칸 추가" 팝오버</h3>
+  <p class="caption">칸이 하나 이상 있는 셀에서 "+ 이 셀에 칸 추가" 버튼 클릭 시 표시되는 팝오버.</p>
+  <h4>빈 셀을 클릭하면 열리는 팝오버</h4>
   <ul>
-    <li>가운데 문서에서 빈 칸 클릭 → 오른쪽 패널이 열리면서 해당 칸의 값 입력 가능</li>
-    <li>글자 칸: 직접 입력하거나, AI가 프로필과 매칭해서 추천한 값 중 하나를 클릭해서 넣기</li>
-    <li>이미지 칸: '새 이미지 올리기' 눌러서 사진 파일 선택 → 이미지가 문서에 들어갈 위치를 클릭해서 배치</li>
+    <li>칸 이름 입력란 (placeholder: "칸 이름")</li>
+    <li>선택지 칩: <strong>텍스트·이미지·체크·날짜</strong> — 모두 표시</li>
+    <li>라벨 입력란 (placeholder: "라벨 텍스트 (예: 신청인 :)") — 텍스트/날짜 선택 시 표시, 이미지 선택 시 숨김</li>
+    <li>"칸으로 추가" 버튼, "닫기" 버튼</li>
+  </ul>
+  <h4>기존 칸 있는 셀에서 "+ 이 셀에 칸 추가" 버튼으로 여는 팝오버</h4>
+  <ul>
+    <li>칸 이름 입력란</li>
+    <li>선택지 칩: <strong>라벨 뒤 글자·이미지·날짜</strong> — 버튼으로 열었을 때만 이 세 가지</li>
+    <li>라벨 입력란 — 텍스트/날짜 선택 시 표시, 이미지 선택 시 숨김</li>
+    <li><strong>이미지 칸 제한</strong>: 이미 이미지 칸이 있는 셀에서 열면 이미지 칩 비활성화 (한 셀에 이미지 칸 하나 only)</li>
   </ul>
 </div>
 
-<div class="screen-spec" style="margin-top:16px;">
-  <h3>⑤ 이미지 업로드 및 배치 화면</h3>
-  <p class="caption">← 캡처 대상: 이미지 업로드 ~ 배치 완료까지 (연속 캡처 권장)</p>
-  <img src="screen-5a.png" alt="이미지 첨부" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+<div class="screen-spec" style="margin-top:12px;">
+  <h3>⑤ 이미지 칸 선택 시 필드카드</h3>
+  <p class="caption">오른쪽 패널에서 이미지 칸 선택 시 표시되는 입력 카드.</p>
   <ul>
-    <li>이미지 칸에서 '새 이미지 올리기' 클릭 → 파일 선택 창 → 선택한 파일이 미리보기와 함께 열림</li>
-    <li>문서에 들어갈 위치 클릭 → 이미지가 그 자리에 놓임</li>
-    <img src="screen-5b.png" alt="이미지 세부 조정" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin:8px 0;">
-    <li>놓인 이미지의 크기와 위치를 슬라이드(막대)로 조절</li>
-    <li>조절 끝나면 자동 반영</li>
+    <li><strong>이미지 미리보기</strong>: 썸네일 + "새 이미지 올리기" 버튼 (IndexedDB에 저장된 이미지 선택)</li>
+    <li><strong>너비 입력</strong>: number input (px 단위, placeholder: "비우면 셀 너비"). 비우면 imageWidth 제거, imageX/imageY 유지.</li>
+    <li><strong>위치 조정 토글</strong>: 켜면 X·Y 좌표 입력란 표시 (비율 0~1, 0.5 = 가운데). 끄면 imageX/imageY 제거.</li>
+    <li>이미지 위치·크기는 기존 위치 조정 슬라이더(X·Y 좌표)로 이동.</li>
   </ul>
 </div>
 
-<div class="screen-spec" style="margin-top:16px;">
-  <h3>⑥ 완성본 보기 화면</h3>
-  <p class="caption">← 캡처 대상: 완성본 보기 전환 후 화면</p>
-  <img src="screen-6.png" alt="완성본 보기 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+<div class="screen-spec" style="margin-top:12px;">
+  <h3>⑥ 한 셀에 여러 칸 (이미지 포함)</h3>
+  <p class="caption">같은 셀에 텍스트·날짜·이미지 칸이 함께 표시된 편집 화면.</p>
   <ul>
-    <li>'완성본 보기' 탭 누르면 채워진 문서를 원본과 똑같은 모습으로 확인</li>
+    <li>각 칸이 셀 내에서 밑줄 하이라이트로 구분 표시 (상태별 색상: auto=초록, needs=주황, manual=빨강)</li>
+    <li><strong>이미지 칸 표시</strong>: 셀 텍스트 끝에 작은 표시로 나타남.
+      <ul>
+        <li>이미지 업로드됨: 20px 높이 썸네일 + 칸 이름</li>
+        <li>이미지 없음: "[칸 이름]" 텍스트 표시</li>
+        <li>표시 클릭 시 해당 이미지 칸 선택 (data-field, 상태 색상 적용)</li>
+      </ul>
+    </li>
+    <li>이미지 너비: <strong>다른 칸과 같이 있으면 80px</strong>, 단독이면 셀 너비에 맞춤 (determineImageWidth 로직). 화면과 내려받은 파일 크기 동일.</li>
+    <li>셀에 "+ 이 셀에 칸 추가" 버튼 표시 (기존 칸 있으면 숨김)</li>
+  </ul>
+</div>
+
+<div class="screen-spec" style="margin-top:12px;">
+  <h3>⑦ 완성본 보기 화면</h3>
+  <p class="caption">'완성본 보기' 탭 전환 후 화면.</p>
+  <ul>
+    <li>채워진 문서를 원본과 똑같은 모습으로 확인 (HWPX만 지원, @rhwp/core로 렌더링)</li>
     <li>페이지가 여러 장이면 차례로 보여줌</li>
-    <li>'내려받기' 버튼 누르면 채워진 파일 다운로드</li>
+    <li>'내려받기' 버튼: 채워진 HWPX 파일 다운로드. <strong>fillHwpx에는 !f.excluded인 모든 필드를 넘김</strong>(값 없는 칸도 포함).</li>
   </ul>
 </div>
 
-<div class="note" style="margin-top:16px;"><strong>캡처 가이드:</strong> ①~⑥ 순서로 각 화면의 핵심 UI가 잘 보이게 캡처한다. 이미지는 <code>docs/screen-N.png</code>(N=1~6)로 저장하고, 각 항목 옆 img 주석에 파일명을 기재한다.</div>
-    <li>상단 '내려받기' 버튼: 채워진 HWPX 파일 다운로드</li>
-  </ul>
-</div>
-
-<div class="note" style="margin-top:16px;"><strong>캡처 가이드:</strong><br>
-①~⑥ 순서로 캡처하되, 각 화면의 핵심 UI 요소가 잘 보이도록 캡처한다. 이미지 파일은 <code>docs/screen-N.png</code>(N=1~6)로 저장하고, 위 각 항목의 <code>&lt;img&gt;</code> 주석에 파일명을 기재한다. 캡처 후 이 절의 이미지 태그 src를 해당 파일명으로 교체한다.</div>
+<div class="note" style="margin-top:16px;"><strong>화면 캡처 가이드:</strong><br>
+①~⑦ 순서로 각 화면의 핵심 UI가 잘 보이게 캡처한다. 이미지는 <code>docs/screen-N.png</code>(N=1~7)로 저장하고, 캡처 후 이 절의 설명에 맞게 참고 이미지로 첨부할 수 있다.</div>
 
 <div class="page-break"></div>
 
