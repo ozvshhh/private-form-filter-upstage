@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const MAX_IMG_WIDTH = 1000;
+const MAX_IMG_WIDTH = 1200;
+const JPEG_QUALITY = 96;
 const htmlPath = '/Users/dlgkdms4660/DEV/sw_ai_competition/private-form-filler/docs/PRD.html';
 const docsDir = '/Users/dlgkdms4660/DEV/sw_ai_competition/private-form-filler/docs/';
 
@@ -20,7 +21,7 @@ async function imgToDataUri(src, filePath) {
     if (meta.width > MAX_IMG_WIDTH) {
       processedBuf = await sharp(buf)
         .resize(MAX_IMG_WIDTH, null, { withoutEnlargement: true, fit: 'inside' })
-        .jpeg({ quality: 92, mozjpeg: true })
+        .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
         .toBuffer();
       isJpeg = true;
     } else {
