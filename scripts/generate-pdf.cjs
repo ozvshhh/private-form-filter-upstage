@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const MAX_IMG_WIDTH = 700;
+const MAX_IMG_WIDTH = 1000;
 const htmlPath = '/Users/dlgkdms4660/DEV/sw_ai_competition/private-form-filler/docs/PRD.html';
 const docsDir = '/Users/dlgkdms4660/DEV/sw_ai_competition/private-form-filler/docs/';
 
@@ -16,15 +16,18 @@ async function imgToDataUri(src, filePath) {
     }
     const meta = await sharp(buf).metadata();
     let processedBuf;
+    let isJpeg = false;
     if (meta.width > MAX_IMG_WIDTH) {
       processedBuf = await sharp(buf)
         .resize(MAX_IMG_WIDTH, null, { withoutEnlargement: true, fit: 'inside' })
-        .png()
+        .jpeg({ quality: 92, mozjpeg: true })
         .toBuffer();
+      isJpeg = true;
     } else {
       processedBuf = buf;
     }
-    return 'data:image/png;base64,' + processedBuf.toString('base64');
+    const mimeType = isJpeg ? 'jpeg' : 'png';
+    return 'data:image/' + mimeType + ';base64,' + processedBuf.toString('base64');
   } catch (e) {
     console.warn('이미지 처리 실패:', filePath, e.message);
     if (ext === '.svg') {
