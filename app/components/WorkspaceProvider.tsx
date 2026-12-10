@@ -319,6 +319,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         const blob = await resp.blob();
         const file = new File([blob], url.split('/').pop() || 'demo.hwpx', { type: 'application/hwp+zip' });
         mockFiles.push(file);
+      } else {
+        console.warn(`[enterDemoMode] 데모 파일 불러오기 실패: ${url} (상태: ${resp.status})`);
       }
     }
 
