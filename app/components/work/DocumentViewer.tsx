@@ -30,6 +30,7 @@ function fillCellText(
   allFields: FormField[],
   text: string,
   selectedId: string | null,
+  imageUrls: Record<string, string>,
 ): string {
   // cellIds에 해당하는 필드만 필터링
   const cellFields = allFields.filter((f) => {
@@ -81,8 +82,8 @@ function fillCellText(
           const hasImage = imgField.value?.imageId != null;
           const statusClass = imgField.status === 'auto' ? 'st-auto' : imgField.status === 'needs' ? 'st-needs' : imgField.status === 'manual' ? 'st-manual' : '';
           const selectedClass = imgField.id === selectedId ? ' selected' : '';
-          const filled = hasImage
-            ? `<img src="unsafe-http-localhost-3000-image" alt="" style="height:20px; width:auto; vertical-align:middle; margin-right:4px; border:1px solid #d1d6db; border-radius:3px;">`
+          const filled = hasImage && imgField.value?.imageId
+            ? `<img src="${imageUrls[imgField.value.imageId] || ''}" alt="" style="height:20px; width:auto; vertical-align:middle; margin-right:4px; border:1px solid #d1d6db; border-radius:3px;">`
             : '';
           return `<span class="field-hit ${statusClass}${selectedClass}" data-field="${imgField.id}" style="display:inline-flex; align-items:center; gap:2px;">${filled}${escapeHtml(imgField.name)}</span>`;
         }).join('')}
@@ -216,6 +217,7 @@ function renderCell(
   cell: { id: string; text: string; rowSpan: number; colSpan: number },
   fieldMap: FieldMap,
   selectedId: string | null,
+  imageUrls: Record<string, string>,
 ): string {
   // 해당 셀에 속한 모든 필드 수집 (byTargetId + byLabelCellId)
   const targetFields = fieldMap.byTargetId.get(cell.id) ?? [];
@@ -240,9 +242,8 @@ function renderCell(
   const isField = allFieldsInCell.length > 0;
 
   // fillCellText로 여러 필드 반영한 텍스트 생성
-  const allFieldsFlat = Array.from(fieldMap.byTargetId.values()).flatMap((a) => a)
-    .concat(Array.from(fieldMap.byLabelCellId.values()).flatMap((a) => a));
-  const content = fillCellText([cell.id], allFieldsFlat, cell.text, selectedId);
+  const allFieldsFlat = Array.from(fieldMap.byId.values());
+  const content = fillCellText([cell.id], allFieldsFlat, cell.text, selectedId, imageUrls);
 
   const cls = `doc-table-cell${isField ? ' field-hit' : ''}${allFieldsInCell.some(f => f.id === selectedId) ? ' selected' : ''}${isField ? ` st-${st}` : ''}`;
 
@@ -253,6 +254,7 @@ function renderTable(
   table: ParsedDoc['tables'][string],
   fieldMap: FieldMap,
   selectedId: string | null,
+  imageUrls: Record<string, string>,
 ): string {
   const n = Math.max(1, table.colCnt);
 
@@ -335,7 +337,7 @@ function renderTable(
         : '';
 
       cells.push(
-        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${renderCell(cell, fieldMap, selectedId)}${addBtnHtml}</div></td>`,
+        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${renderCell(cell, fieldMap, selectedId, imageUrls)}${addBtnHtml}</div></td>`,
       );
 
       // 병합된 열만큼 건너뛰기 (이미 렌더링됨)
@@ -355,6 +357,7 @@ function renderParagraph(
   p: ParsedDoc['paragraphs'][string],
   fieldMap: FieldMap,
   selectedId: string | null,
+  imageUrls: Record<string, string>,
 ): string {
   if (p.inCell) return '';
 
@@ -365,7 +368,7 @@ function renderParagraph(
     } else if (item.t === 'pic') {
       parts.push('<span class="pic-placeholder">[이미지]</span>');
     } else if (item.t === 'table') {
-      parts.push(renderTable(item.table, fieldMap, selectedId));
+      parts.push(renderTable(item.table, fieldMap, selectedId, imageUrls));
     }
   }
 
@@ -391,13 +394,14 @@ function renderDoc(
   doc: ParsedDoc,
   fieldMap: FieldMap,
   selectedId: string | null,
+  imageUrls: Record<string, string>,
 ): string {
   const sectionsHtml: string[] = [];
   const sections = doc.sections.length > 0 ? doc.sections : [Object.values(doc.paragraphs)];
   for (const section of sections) {
     const paras: string[] = [];
     for (const p of section) {
-      paras.push(renderParagraph(p, fieldMap, selectedId));
+      paras.push(renderParagraph(p, fieldMap, selectedId, imageUrls));
     }
     sectionsHtml.push(`<div class="doc-section">${paras.join('')}</div>`);
   }
@@ -457,8 +461,25 @@ export default function DocumentViewer() {
     return { byId, byTargetId, byLabelCellId };
   }, [fields]);
 
+  // 이미지 URL (셀 내 이미지 표시용)
+  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const urls: Record<string, string> = {};
+    for (const f of fields) {
+      const imageId = f.value?.imageId;
+      if (f.valueType === 'image' && imageId && !urls[imageId]) {
+        imageUrl(imageId).then(url => {
+          if (url) {
+            urls[imageId] = url;
+            setImageUrls(prev => ({ ...prev, [imageId]: url }));
+          }
+        });
+      }
+    }
+  }, [fields]);
+
   const html = doc && Object.keys(doc.cells).length > 0
-    ? renderDoc(doc, fieldMap, selectedFieldId)
+    ? renderDoc(doc, fieldMap, selectedFieldId, imageUrls)
     : null;
 
   // 디버깅: 셀 구조 로그
