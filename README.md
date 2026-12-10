@@ -1,4 +1,4 @@
-# private-form-filler
+# 민감정보_서류작성_자동화
 
 개인정보 보호형 AI 양식 작성 서비스.
 
@@ -143,7 +143,7 @@
 ## 프로젝트 구조
 
 ```
-private-form-filler/
+민감정보_서류작성_자동화/
 ├── app/
 │   ├── components/       # React 컴포넌트 (AppShell, WorkspaceProvider, DocumentViewer 등)
 │   ├── lib/

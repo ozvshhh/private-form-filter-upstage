@@ -1,4 +1,4 @@
-# private-form-filler — 사용자 플로우
+# 민감정보_서류작성_자동화 — 사용자 플로우
 
 > 사용자가 서비스를 열어서 파일을 내려받기까지의 **흐름과 분기**를 정리한다.
 > 기준: `docs/SRS/requirements.md`. 스토리: `docs/user-stories.md`.

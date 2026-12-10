@@ -118,7 +118,7 @@ export default function MainScreen() {
       </section>
 
       <footer className={styles.footer}>
-        <span className={styles.footerText}>private-form-filler</span>
+        <span className={styles.footerText}>민감정보_서류작성_자동화</span>
       </footer>
     </div>
   );

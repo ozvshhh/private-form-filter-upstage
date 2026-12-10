@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
     const out = await Promise.race([
-      hwpToHwpx(buffer, { title: '', creator: 'private-form-filler' }),
+      hwpToHwpx(buffer, { title: '', creator: '민감정보_서류작성_자동화' }),
       new Promise<never>((_, rej) => setTimeout(() => rej(new Error('timeout')), TIMEOUT_MS)),
     ]);
     return new NextResponse(Buffer.from(out), {

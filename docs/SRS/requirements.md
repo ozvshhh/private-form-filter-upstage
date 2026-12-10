@@ -1,4 +1,4 @@
-# private-form-filler — 요구사항 문서 (SRS)
+# 민감정보_서류작성_자동화 — 요구사항 문서 (SRS)
 
 > **이 문서가 기준 문서다.** 다른 문서(유저 스토리, 유저 플로우, ADR, 디자인)와 내용이 다르면 이 문서를 따르고, 다른 문서를 고친다.
 > 용어는 `docs/terminology.md`, 결정 근거는 `docs/decisions.md`를 따른다.
@@ -9,7 +9,7 @@
 
 ## 1. 서비스 개요
 
-**서비스 이름**: private-form-filler
+**서비스 이름**: 민감정보_서류작성_자동화
 **저장소**: https://github.com/ozvshhh/private-form-filler
 
 **한 줄 정의**:

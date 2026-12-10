@@ -1,4 +1,4 @@
-# private-form-filler — 유저 스토리 & 인수조건
+# 민감정보_서류작성_자동화 — 유저 스토리 & 인수조건
 
 > 기준: `docs/SRS/requirements.md`. 흐름: `docs/user-flow/user-flow.md`. 용어: `docs/terminology.md`.
 > 인수조건은 테스트케이스 작성과 구현 완료 확인의 기준이다.

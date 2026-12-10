@@ -109,7 +109,7 @@ export default function AppHeader() {
       <div className={styles.left}>
         <div className={styles.logo}>
           <LogoMark />
-          <span className={styles.wordmark}>private-form-filler</span>
+          <span className={styles.wordmark}>민감정보_서류작성_자동화</span>
         </div>
         {demoMode && (
           <span className={styles.demoBadge}>
