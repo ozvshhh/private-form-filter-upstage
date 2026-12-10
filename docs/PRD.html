@@ -83,7 +83,10 @@
 
 <h3>1.2 핵심 가치</h3>
 <ul>
-  <li><strong>개인정보 보호</strong>: 입력된 프로필 값은 서버 저장 없이 브라우저에서만 처리된다. 텍스트 프로필은 localStorage, 이미지 프로필은 IndexedDB에 저장되며 서버는 이 값들을 받지 않는다. AI 추출은 문서 구조 텍스트(라벨)만 전송하며 프로필 값은 서버에 보내지 않는다.</li>
+  <li><strong>개인정보 보호</strong>: 입력된 프로필 값은 서버 저장 없이 브라우저에서만 처리된다. 텍스트 프로필은 localStorage, 이미지 프로필은 IndexedDB에 저장되며 서버는 이 값들을 받지 않는다. AI 추출은 문서 구조 텍스트(라벨)만 전송하며 프로필 값은 서버에 보내지 않는다.
+    <div style="margin-top:8px; text-align:center;"><img src="screen-capture/screen-1-2-privacy-example.png" alt="개인정보 보호 예시: 구조 텍스트(라벨)와 실제 값의 분리" style="max-width:90%; border:1px solid #d1d6db; border-radius:6px;"></div>
+    <div style="text-align:center; font-size:9pt; color:#6b7684; margin-top:4px;">위 예시에서 <strong>주민등록번호는 라벨(구조 텍스트)</strong>이며 <strong>900101-1234567이 실제 값</strong>이다. 서버에 전송되는 것은 라벨 텍스트 "주민등록번호"뿐이며, 실제 개인정보 "900101-1234567"은 브라우저 밖으로 나가지 않는다.</div>
+  </li>
   <li><strong>AI 칸 자동 인식</strong>: 한글(HWP·HWPX) 문서의 표·문단에서 빈 칸을 자동으로 찾아 목록을 제공한다.</li>
   <li><strong>이미지 필드 지원</strong>: 신분증·통장사본·서명 등 이미지 칸을 업로드하고 문서 위에 자유롭게 배치(크기·위치 조정)할 수 있다.</li>
   <li><strong>체험하기</strong>: 로그인 없이 샘플 문서와 더미 프로필로 즉시 서비스 흐름을 경험할 수 있다.</li>
@@ -261,7 +264,7 @@
 
 <h3>5.1 양식 업로드</h3>
 <ul>
-  <li><strong>방식</strong>: 화면 중앙 드래그 앤 드롭 또는 '파일 선택' 클릭</li>
+  <li><strong>방식</strong>: '파일 선택' 클릭</li>
   <li><strong>지원 형식</strong>: HWP, HWPX</li>
   <li><strong>처리</strong>: HWP는 서버에서 HWPX로 변환 후 클라이언트에서 파싱. HWPX는 변환 없이 클라이언트에서 직접 처리.</li>
   <li><strong>다중 파일</strong>: 여러 양식을 동시에 올릴 수 있으며 각각 별도 파일로 관리</li>
@@ -412,6 +415,7 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>① 메인화면 (최초 진입 화면 `/`)</h3>
+  <img src="screen-capture/screen-1-main.png" alt="메인화면 전체" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <div style="margin-top:10px;">
     <ul>
       <li><strong>시작하기</strong> 버튼(오른쪽): 파일 올려서 실제 작업 시작할 때 누른다. 이미 작업 중이면 이어서 하기.</li>
@@ -422,6 +426,7 @@
 
 <div class="screen-spec">
   <h3>② 문서 올리기 전 (빈 상태)</h3>
+  <img src="screen-capture/screen-2-before-upload.png" alt="파일 올리기 전 최초 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <p class="caption">파일 올리기 전 최초 화면.</p>
   <ul>
     <li>상단: 로고, 내려받기 버튼(아직 안 눌림), 체험하기 버튼.</li>
@@ -433,6 +438,7 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>③ 문서 업로드 후 작업 화면 (3단 레이아웃)</h3>
+  <img src="screen-capture/screen-3-after-upload.png" alt="양식 업로드 완료 후 전체 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <p class="caption">양식 업로드 완료 후 전체 화면.</p>
   <ul>
     <li><strong>왼쪽 사이드바 (파일 목록)</strong>: 올린 파일 목록(파일명, 형식, 처리 상태). 파일 검색 입력창. '+ 파일 추가' 버튼.</li>
@@ -443,6 +449,7 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>④ 칸 추가 — "+ 이 셀에 칸 추가" 팝오버</h3>
+  <img src="screen-capture/screen-4-add-field-popover.png" alt="'+ 이 셀에 칸 추가' 팝오버" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <p class="caption">칸이 하나 이상 있는 셀에서 "+ 이 셀에 칸 추가" 버튼 클릭 시 표시되는 팝오버.</p>
   <h4>빈 셀을 클릭하면 열리는 팝오버</h4>
   <ul>
@@ -462,7 +469,9 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>⑤ 이미지 칸 선택 시 필드카드</h3>
-  <p class="caption">오른쪽 패널에서 이미지 칸 선택 시 표시되는 입력 카드.</p>
+  <img src="screen-capture/screen-5-image-field-card-1.png" alt="이미지 칸 선택 시 필드카드 (첫 번째)" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+  <img src="screen-capture/screen-5-image-field-card-2.png" alt="이미지 칸 선택 시 필드카드 (두 번째)" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
+  <p class="caption">오른쪽 패널에서 이미지 칸 선택 시 표시되는 입력 카드. 위·아래 두 화면은 동일 칸의 서로 다른 상태.</p>
   <ul>
     <li><strong>이미지 미리보기</strong>: 썸네일 + "새 이미지 올리기" 버튼 (IndexedDB에 저장된 이미지 선택)</li>
     <li><strong>너비 입력</strong>: number input (px 단위, placeholder: "비우면 셀 너비"). 비우면 imageWidth 제거, imageX/imageY 유지.</li>
@@ -473,6 +482,7 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>⑥ 한 셀에 여러 칸 (이미지 포함)</h3>
+  <img src="screen-capture/screen-6-multi-field-cell.png" alt="한 셀에 여러 칸 (이미지 포함)" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <p class="caption">같은 셀에 텍스트·날짜·이미지 칸이 함께 표시된 편집 화면.</p>
   <ul>
     <li>각 칸이 셀 내에서 밑줄 하이라이트로 구분 표시 (상태별 색상: auto=초록, needs=주황, manual=빨강)</li>
@@ -490,6 +500,7 @@
 
 <div class="screen-spec" style="margin-top:12px;">
   <h3>⑦ 완성본 보기 화면</h3>
+  <img src="screen-capture/screen-7-completed-view.png" alt="완성본 보기 화면" style="width:100%; max-width:640px; border:1px solid #d1d6db; border-radius:8px; margin-top:8px;">
   <p class="caption">'완성본 보기' 탭 전환 후 화면.</p>
   <ul>
     <li>채워진 문서를 원본과 똑같은 모습으로 확인 (HWPX만 지원, @rhwp/core로 렌더링)</li>
@@ -508,7 +519,7 @@
 
 <div class="flow">
 <strong>① 입력 (업로드)</strong><br>
-사용자 → 파일 드래그/선택 → File 객체로 받음 → format 판별(HWP/HWPX)<br>
+사용자 → 파일 선택 → File 객체로 받음 → format 판별(HWP/HWPX)<br>
 HWP → 서버 /api/hwp/convert로 HWPX 변환 요청 → ArrayBuffer 수신<br>
 HWPX → 클라이언트에서 직접 ArrayBuffer 읽기 (서버 처리 없음)<br>
 모든 형식 → FileSidebar에 파일 등록 (workId, name, format, stage)
