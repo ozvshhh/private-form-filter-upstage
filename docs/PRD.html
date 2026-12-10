@@ -97,6 +97,8 @@
   <tr><th>입력 형식</th><th>처리 방식</th><th>비고</th></tr>
   <tr><td>HWP (한글 바이너리)</td><td>서버 /api/hwp/convert로 HWPX 변환 → 클라이언트 HWPX 파싱</td><td>hwp-convert 서버 패키지 사용</td></tr>
   <tr><td>HWPX (OWPML)</td><td>클라이언트에서 직접 HWPX 파싱</td><td>@rhwp/core로 페이지 렌더링</td></tr>
+  <tr><td>PDF</td><td>클라이언트에서 pdfjs-dist로 텍스트·필드 읽기, pdf-lib로 값 채우기·생성 (향후 계획)</td><td>PDF 양식 채우기 기능 개발 중</td></tr>
+  <tr><td>DOCX</td><td>jszip+XML로 문서 구조 읽기·값 채우기 (향후 계획)</td><td>mammoth·docx 패키지 사용 안 함</td></tr>
 </table>
 
 <div class="page-break"></div>
@@ -265,7 +267,7 @@
 <h3>5.1 양식 업로드</h3>
 <ul>
   <li><strong>방식</strong>: '파일 선택' 클릭</li>
-  <li><strong>지원 형식</strong>: HWP, HWPX</li>
+  <li><strong>지원 형식</strong>: HWP, HWPX (PDF·DOCX는 향후 지원 계획)</li>
   <li><strong>처리</strong>: HWP는 서버에서 HWPX로 변환 후 클라이언트에서 파싱. HWPX는 변환 없이 클라이언트에서 직접 처리.</li>
   <li><strong>다중 파일</strong>: 여러 양식을 동시에 올릴 수 있으며 각각 별도 파일로 관리</li>
 </ul>
@@ -617,7 +619,7 @@ processFile() 호출 → readStructure(ArrayBuffer) → 셀·문단 텍스트 �
   <li><strong>사용성 개선 (AI 자동 매칭 + 편집기 UX)</strong>: AI 자동 매칭 정확도를 높이고, 한글 문서편집기 수준의 직관적인 UX 제공. 필드 클릭 흐름·이미지 배치·완성본 보기를 일반 문서편집기처럼 자연스럽게 다듬는다.</li>
   <li><strong>AI 라벨 매칭 확률 99% 급 개선</strong>: 라벨 매칭 유사도 알고리즘 고도화, 도메인 특화 프롬프트 개선, 규칙 기반 매칭과 AI 결과 결합으로 매칭 확률 99% 목표. 수동 오버라이드 UI 보완.</li>
   <li><strong>프로필 저장·불러오기</strong>: 현재는 매번 입력. IndexedDB에 프로필 저장·복원 기능 추가</li>
-  <li><strong>추가 문서 형식</strong>: Excel(xlsx) 양식 지원 검토</li>
+  <li><strong>추가 문서 형식</strong>: PDF·DOCX·Excel(xlsx) 추가 문서 형식 지원 검토</li>
   <li><strong>접근성</strong>: 키보드 탐색, 스크린리더 대응 개선</li>
 </ol>
 
