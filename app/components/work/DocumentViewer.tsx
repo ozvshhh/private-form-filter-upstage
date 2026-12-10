@@ -30,7 +30,6 @@ function fillCellText(
   allFields: FormField[],
   text: string,
   selectedId: string | null,
-  imageUrls: Record<string, string>,
 ): string {
   // cellIds에 해당하는 필드만 필터링
   const cellFields = allFields.filter((f) => {
@@ -40,6 +39,9 @@ function fillCellText(
     }
     return false;
   });
+
+  // 이미지 필드 추출 (텍스트 범위와 별도로 표시)
+  const imageFields = cellFields.filter(f => f.valueType === 'image');
 
   if (cellFields.length === 0) return escapeHtml(text);
 
@@ -60,7 +62,7 @@ function fillCellText(
   const ranges: { field: FormField; start: number; end: number }[] = [];
   for (const f of cellFields) {
     if (f.valueType === 'check') continue;  // 체크박스는 별도 처리됨
-    if (f.valueType === 'image') continue;  // 이미지는 오버레이로 표시, 텍스트 범위 제외
+    if (f.valueType === 'image') continue;  // 이미지는 셀 끝에 별도로 표시
     if (f.target.kind === 'cell-after-label' && f.target.labelText) {
       const r = locateAfterLabel(text, f.target.labelText);
       if (r) ranges.push({ field: f, start: r[0], end: r[1] });
@@ -72,7 +74,25 @@ function fillCellText(
     }
   }
 
-  if (ranges.length === 0) return escapeHtml(text);
+  // 이미지 표시 HTML 생성 (셀 텍스트 끝에 추가)
+  const imageIndicatorHtml = imageFields.length > 0
+    ? `<span class="cell-image-indicator" style="display:inline-flex; align-items:center; gap:4px; margin-left:8px; padding:2px 6px; border-radius:4px; background:#fff; border:1px solid #d1d6db; cursor:pointer; font-size:11px;">
+        ${imageFields.map(imgField => {
+          const hasImage = imgField.value?.imageId != null;
+          const statusClass = imgField.status === 'auto' ? 'st-auto' : imgField.status === 'needs' ? 'st-needs' : imgField.status === 'manual' ? 'st-manual' : '';
+          const selectedClass = imgField.id === selectedId ? ' selected' : '';
+          const filled = hasImage
+            ? `<img src="unsafe-http-localhost-3000-image" alt="" style="height:20px; width:auto; vertical-align:middle; margin-right:4px; border:1px solid #d1d6db; border-radius:3px;">`
+            : '';
+          return `<span class="field-hit ${statusClass}${selectedClass}" data-field="${imgField.id}" style="display:inline-flex; align-items:center; gap:2px;">${filled}${escapeHtml(imgField.name)}</span>`;
+        }).join('')}
+      </span>`
+    : '';
+
+  if (ranges.length === 0) {
+    // 텍스트 필드 범위가 없으면 원본 텍스트 + 이미지 표시
+    return escapeHtml(text) + (imageIndicatorHtml || '');
+  }
 
   // 겹치는 범위 제거
   const nonOverlapping: { field: FormField; start: number; end: number }[] = [];
@@ -104,7 +124,7 @@ function fillCellText(
     parts.push(escapeHtml(text.slice(lastEnd)));
   }
 
-  return parts.join('');
+  return parts.join('') + imageIndicatorHtml;
 }
 
 // ── 유틸리티 ──────────────────────────────────────────────────────────────
@@ -196,7 +216,6 @@ function renderCell(
   cell: { id: string; text: string; rowSpan: number; colSpan: number },
   fieldMap: FieldMap,
   selectedId: string | null,
-  imageUrls: Record<string, string>,
 ): string {
   // 해당 셀에 속한 모든 필드 수집 (byTargetId + byLabelCellId)
   const targetFields = fieldMap.byTargetId.get(cell.id) ?? [];
@@ -223,7 +242,7 @@ function renderCell(
   // fillCellText로 여러 필드 반영한 텍스트 생성
   const allFieldsFlat = Array.from(fieldMap.byTargetId.values()).flatMap((a) => a)
     .concat(Array.from(fieldMap.byLabelCellId.values()).flatMap((a) => a));
-  const content = fillCellText([cell.id], allFieldsFlat, cell.text, selectedId, imageUrls);
+  const content = fillCellText([cell.id], allFieldsFlat, cell.text, selectedId);
 
   const cls = `doc-table-cell${isField ? ' field-hit' : ''}${allFieldsInCell.some(f => f.id === selectedId) ? ' selected' : ''}${isField ? ` st-${st}` : ''}`;
 
@@ -234,7 +253,6 @@ function renderTable(
   table: ParsedDoc['tables'][string],
   fieldMap: FieldMap,
   selectedId: string | null,
-  imageUrls: Record<string, string>,
 ): string {
   const n = Math.max(1, table.colCnt);
 
@@ -317,7 +335,7 @@ function renderTable(
         : '';
 
       cells.push(
-        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${renderCell(cell, fieldMap, selectedId, imageUrls)}${addBtnHtml}</div></td>`,
+        `<td class="${cls}" data-field="${cell.id}"${style}${rowspan}${colspan}><div class="doc-cell-inner">${renderCell(cell, fieldMap, selectedId)}${addBtnHtml}</div></td>`,
       );
 
       // 병합된 열만큼 건너뛰기 (이미 렌더링됨)
@@ -337,7 +355,6 @@ function renderParagraph(
   p: ParsedDoc['paragraphs'][string],
   fieldMap: FieldMap,
   selectedId: string | null,
-  imageUrls: Record<string, string>,
 ): string {
   if (p.inCell) return '';
 
@@ -348,7 +365,7 @@ function renderParagraph(
     } else if (item.t === 'pic') {
       parts.push('<span class="pic-placeholder">[이미지]</span>');
     } else if (item.t === 'table') {
-      parts.push(renderTable(item.table, fieldMap, selectedId, imageUrls));
+      parts.push(renderTable(item.table, fieldMap, selectedId));
     }
   }
 
@@ -374,14 +391,13 @@ function renderDoc(
   doc: ParsedDoc,
   fieldMap: FieldMap,
   selectedId: string | null,
-  imageUrls: Record<string, string>,
 ): string {
   const sectionsHtml: string[] = [];
   const sections = doc.sections.length > 0 ? doc.sections : [Object.values(doc.paragraphs)];
   for (const section of sections) {
     const paras: string[] = [];
     for (const p of section) {
-      paras.push(renderParagraph(p, fieldMap, selectedId, imageUrls));
+      paras.push(renderParagraph(p, fieldMap, selectedId));
     }
     sectionsHtml.push(`<div class="doc-section">${paras.join('')}</div>`);
   }
@@ -441,88 +457,8 @@ export default function DocumentViewer() {
     return { byId, byTargetId, byLabelCellId };
   }, [fields]);
 
-  const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
-  useEffect(() => {
-    const urls: Record<string, string> = {};
-    for (const f of fields) {
-      const imageId = f.value?.imageId;
-      if (f.valueType === 'image' && imageId && !urls[imageId]) {
-        imageUrl(imageId).then(url => {
-          if (url) {
-            urls[imageId] = url;
-            setImageUrls(prev => ({ ...prev, [imageId]: url }));
-          }
-        });
-      }
-    }
-  }, [fields]);
-
-  const imageFieldsWithPosition = useMemo(() => {
-    return fields.filter(
-      (f) => f.valueType === 'image' && f.value?.imageId
-    );
-  }, [fields]);
-
-  // 이미지 위치 미리보기 오버레이 이미지 URL
-  const [positionImageUrls, setPositionImageUrls] = useState<Record<string, string>>({});
-  useEffect(() => {
-    const urls: Record<string, string> = {};
-    for (const f of imageFieldsWithPosition) {
-      const imageId = f.value?.imageId!;
-      if (!urls[imageId]) {
-        imageUrl(imageId).then((url) => {
-          if (url) {
-            urls[imageId] = url;
-            setPositionImageUrls((prev) => ({ ...prev, [imageId]: url }));
-          }
-        });
-      }
-    }
-  }, [imageFieldsWithPosition]);
-
-  // 오버레이 위치: 셀 기준 + imageX/imageY 오프셋 (원본 위치 기준)
-  const [overlayPositions, setOverlayPositions] = useState<Record<string, { left: number; top: number }>>({});
-
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container || imageFieldsWithPosition.length === 0) return;
-
-    const positions: Record<string, { left: number; top: number }> = {};
-    const paperRect = container.getBoundingClientRect();
-
-    for (const f of imageFieldsWithPosition) {
-      // 셀 요소 찾기 (data-field = 필드 target.id)
-      const cellEl = container.querySelector(`td[data-field="${f.target.id}"]`);
-      if (cellEl) {
-        const cellRect = cellEl.getBoundingClientRect();
-        const xSet = f.value?.imageX != null;
-        const ySet = f.value?.imageY != null;
-        const x = f.value?.imageX ?? 0.5;  // 기본값: 셀 가운데 (비율 0.5)
-        const y = f.value?.imageY ?? 0.5;
-        // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
-        const allFields = Array.from(fieldMap.byTargetId.values()).flatMap(a => a);
-        const cellWidth = cellRect.width;
-        const displayWidth = determineImageWidth(f, allFields, cellWidth);
-        // 화면에 표시되는 이미지 크기
-        const displayedWidth = displayWidth != null ? displayWidth : Math.min(cellRect.width, 120);
-        // 높이: width × 기본 비율 (4:3 추정, 정확도는 이미지 업로드 시 저장된 값 필요)
-        const displayedHeight = Math.round(displayedWidth * 0.75);
-        // 위치 = 남은 공간 × 비율 (셀에서 이미지를 뺀 공간에서 어느 위치인지)
-        // 0 = 왼쪽(위) 끝, 0.5 = 가운데, 1 = 오른쪽(아래) 끝
-        const offsetX = xSet ? (cellRect.width - displayedWidth) * x : (cellRect.width - displayedWidth) / 2;
-        const offsetY = ySet ? (cellRect.height - displayedHeight) * y : (cellRect.height - displayedHeight) / 2;
-        positions[f.id] = {
-          left: cellRect.left - paperRect.left + offsetX,
-          top: cellRect.top - paperRect.top + offsetY,
-        };
-      }
-    }
-
-    setOverlayPositions(positions);
-  }, [imageFieldsWithPosition, fieldMap]);
-
   const html = doc && Object.keys(doc.cells).length > 0
-    ? renderDoc(doc, fieldMap, selectedFieldId, imageUrls)
+    ? renderDoc(doc, fieldMap, selectedFieldId)
     : null;
 
   // 디버깅: 셀 구조 로그
@@ -755,38 +691,6 @@ export default function DocumentViewer() {
           />
         )}
       </div>
-
-      {/* 이미지 위치 미리보기 (문서 내부 상대 위치) */}
-      {imageFieldsWithPosition.length > 0 && positionImageUrls && (
-        imageFieldsWithPosition.map((f) => {
-          const imageId = f.value?.imageId!;
-          const url = positionImageUrls[imageId];
-          if (!url) return null;
-          const pos = overlayPositions[f.id];
-          if (!pos) return null;
-          // 이미지 표시 너비 결정 (저장값 → 다른 필드 있으면 80 → 셀 맞춤)
-          const allFields = Array.from(fieldMap.byTargetId.values()).flatMap(a => a);
-          const displayWidth = determineImageWidth(f, allFields, 120);
-          const style: React.CSSProperties = {
-            position: 'absolute',
-            left: `${pos.left}px`,
-            top: `${pos.top}px`,
-            maxWidth: displayWidth != null ? `${displayWidth}px` : '120px',
-            maxHeight: displayWidth != null ? 'auto' : '120px',
-            width: 'auto',
-            height: 'auto',
-          };
-          return (
-            <img
-              key={f.id}
-              src={url}
-              alt={f.name}
-              className={styles.imageOverlayImg}
-              style={style}
-            />
-          );
-        })
-      )}
 
       {/* HTML 렌더링용 전역 스타일 (CSS Module 해시는 dangerouslySetInnerHTML에 적용 안 됨) */}
       <style>{`
