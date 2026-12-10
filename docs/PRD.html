@@ -83,7 +83,7 @@
 
 <h3>1.2 핵심 가치</h3>
 <ul>
-  <li><strong>개인정보 보호</strong>: 입력된 프로필 값은 서버 저장 없이 브라우저(IndexedDB·메모리)에서만 처리된다. AI 추출은 문서 구조 텍스트만 전송하며 프로필 값은 서버에 보내지 않는다.</li>
+  <li><strong>개인정보 보호</strong>: 입력된 프로필 값은 서버 저장 없이 브라우저에서만 처리된다. 텍스트 프로필은 localStorage, 이미지 프로필은 IndexedDB에 저장되며 서버는 이 값들을 받지 않는다. AI 추출은 문서 구조 텍스트(라벨)만 전송하며 프로필 값은 서버에 보내지 않는다.</li>
   <li><strong>AI 칸 자동 인식</strong>: 한글(HWP·HWPX) 문서의 표·문단에서 빈 칸을 자동으로 찾아 목록을 제공한다.</li>
   <li><strong>이미지 필드 지원</strong>: 신분증·통장사본·서명 등 이미지 칸을 업로드하고 문서 위에 자유롭게 배치(크기·위치 조정)할 수 있다.</li>
   <li><strong>체험하기</strong>: 로그인 없이 샘플 문서와 더미 프로필로 즉시 서비스 흐름을 경험할 수 있다.</li>
@@ -131,7 +131,7 @@
     <td>서버 AI 처리</td>
     <td>HWP 중심</td>
     <td>서버 전송 (보호 설계 언급 없음)</td>
-    <td>HWP 특화 이메일이지만 서버 처리 방식. 이미지 칸 배치 에디터 없음. 개인정보 보호를 핵심 가치로 내세우지 않음</td>
+    <td>HWP 특화 웹 서비스로 서버에서 AI 처리. 이미지 칸 배치 에디터 없음. 개인정보 보호를 핵심 가치로 내세우지 않음</td>
   </tr>
   <tr>
     <td>modu-ai (decimal.ai)</td>
@@ -139,6 +139,20 @@
     <td>HWP·HWPX·XLSX·DOCX</td>
     <td>서버 전송</td>
     <td>문서 파싱·필드 추출·비교 API. UI·프로필 저장·이미지 배치 없음. 서버 방식</td>
+  </tr>
+  <tr>
+    <td>Instafill (instafill.io)</td>
+    <td>서버 AI 처리</td>
+    <td>PDF 중심 (HWP 미지원)</td>
+    <td>서버 전송</td>
+    <td>PDF 양식 자동 채우기 서비스. 개인정보 서버 전송, HWP·HWPX 미지원, 이미지 칸 배치 에디터 없음</td>
+  </tr>
+  <tr>
+    <td>FillWise (fillwise.com)</td>
+    <td>서버 AI 처리</td>
+    <td>PDF·일부 Office (HWP 미지원)</td>
+    <td>서버 전송</td>
+    <td>AI 기반 양식 작성 보조. 개인정보 서버 전송, HWP·HWPX 미지원, 이미지 칸 배치 에디터 없음</td>
   </tr>
   <tr>
     <td>auto-hwp (GitHub, kwakseongjae)</td>
@@ -163,7 +177,7 @@
   </tr>
 </table>
 
-<div class="note"><strong>요약:</strong> 서버 방식 서비스(genDOC·Instafill·FillWise 등)는 HWP 지원이 약하거나 없고, 개인정보를 서버로 보내는 구조다. 로컬 방식(auto-hwp·kordoc·LeapLabs·Pyeol)은 파일이 서버를 안 거친다는 점은 같지만, AI 칸 추출·유사항 매칭·이미지 배치 에디터가 없다. <strong>이 셋을 모두 갖춘 서비스는 현재 없다.</strong></div>
+<div class="note"><strong>요약:</strong> 서버 방식 서비스(genDOC·Instafill·FillWise 등)는 HWP 지원이 약하거나 없고, 개인정보를 서버로 보내는 구조다. 로컬 방식(auto-hwp·kordoc·LeapLabs·Pyeol)은 파일이 서버를 안 거친다는 점은 같지만, AI 칸 추출·유사항 매칭·이미지 배치 에디터가 없다. <strong>조사한 서비스 범위 내에서는 개인정보 보호 + HWP·HWPX 지원 + 이미지 배치 에디터를 함께 제공하는 서비스는 없다.</strong></div>
 
 <h4>(3) Claude·ChatGPT 같은 일반 LLM 챗봇과의 차이</h4>
 
@@ -351,11 +365,11 @@
   <tr><td>3</td><td>02 문서에서 자동 채움 칸 훑어보기</td><td>성명·학번·휴대전화번호·대회명이 이미 채워짐</td></tr>
   <tr><td>4</td><td>"이메일" 카드 → 목록에서 하나 고르기</td><td>값이 여러 개인 키는 사용자가 고른다</td></tr>
   <tr><td>5</td><td>"소속(학과)" 카드 → "학과 · 컴퓨터공학과" 선택</td><td>후보 키가 여러 개(학과·학부)일 때 고르는 장면</td></tr>
-  <tr><td>6</td><td>"관리번호" 카드 → "칸 아님"</td><td>AI가 잘못 찾은 칸을 사용자가 제외 (AI가 뽑았을 경우)</td></tr>
+  <tr><td>6</td><td>"관리번호" 카드 → "칸 아님"</td><td>AI가 잘못 찾은 칸을 사용자가 제외 (AI가 관리번호를 잘못 추출했을 경우에만 성립)</td></tr>
   <tr><td>7</td><td>"학년" 카드 → "2학년" 입력 → 적용</td><td>직접 입력 + "내 정보에 저장"으로 프로필 적립</td></tr>
   <tr><td>8</td><td>왼쪽 파일사이드바에서 03 결과보고서 선택</td><td>03의 "학년" 칸이 방금 저장한 값으로 이미 채워짐 — 여러 파일 값 공유</td></tr>
   <tr><td>9</td><td>06 개인정보 동의서로 이동</td><td>동의 체크 3개, 작성일(오늘) 적용, 서명 이미지 자동 채움</td></tr>
-  <tr><td>10</td><td>"내려받기" 버튼 클릭</td><td>미해결 칸 남아 있으면 경고 모달 → "그래도 받기" → HWPX 내려받기</td></tr>
+  <tr><td>10</td><td>"내려받기" 버튼 클릭</td><td>미해결 칸 남아 있으면 경고 모달 → "그래도 받기" → HWPX 내려받기 (미해결 칸이 남아 있는 경우에만 모달이 뜬다)</td></tr>
   <tr><td>11</td><td>내려받은 파일을 한글에서 열기</td><td>원본 서식 그대로 채워짐. 긴 값은 글자 크기가 줄어 칸에 맞음</td></tr>
   <tr><td>12</td><td>브라우저 개발자 도구 네트워크 탭 확인 (발표용)</td><td>서버로 간 것은 양식 구조·칸 이름·프로필 키뿐. 실제 값은 없음</td></tr>
 </table>
@@ -363,7 +377,7 @@
 <div class="note"><strong>체험 모드 규칙</strong><br>
 - 프로필은 메모리에서만 사용한다. "내 정보에 저장"은 <strong>메모리 프로필</strong>에 저장되어 8번 장면이 동작한다. localStorage·IndexedDB에는 쓰지 않는다.<br>
 - 업로드 경고창은 띄우지 않는다 (예시 양식이므로). 단, 체험 중 "+ 파일 추가"로 실제 파일을 올리면 경고창이 뜬다.<br>
-- 키 추천 기준값(ADR 003)에 따라 "소속(학과)"가 자동 채움으로 분류될 수 있다. 이 경우 시나리오를 예시 양식으로 먼저 돌려 보고, 장면이 안 나오면 프로필 키 이름을 수정해 맞춘다 (기준값을 체험용으로 바꾸지 않는다).</div>
+- 키 추천 기준값(ADR 003)에 따라 "소속(학과)"가 자동 채움으로 분류될 수 있다. 이 경우 시나리오를 예시 양식으로 먼저 돌려 보고, 장면이 안 나오면 프로필 키 이름을 수정해 맞춘다 (기준값을 체험용으로 바꾸지 않는다). 기준값이 변경되어 "소속(학과)"가 자동 채움으로 내려오면, 확인 필요(needs) 장면을 위해 프로필 키 이름을 "학과", "학부" 등으로 분리해 두는 방식으로 대응한다.</div>
 
 <div class="page-break"></div>
 
@@ -372,6 +386,7 @@
 
 <h3>6.1 전체 아키텍처</h3>
 <div class="arch"><img src="architecture.svg" alt="시스템 아키텍처 다이어그램" style="width:100%; max-width:720px; display:block; margin:0 auto; border-radius:8px;"></div>
+<p class="caption" style="margin-top:8px; font-size:9pt; color:#6b7684;">사용자 브라우저 ↔ Caddy 리버스 프록시 ↔ 앱 서버(API) 구성. 주요 흐름: (1) 브라우저에서 HWP/HWPX 파일 선택 → HWP면 서버 /api/hwp/convert로 HWPX 변환 요청 → ArrayBuffer 수신, HWPX면 클라이언트에서 직접 읽음. (2) 클라이언트에서 문서 파싱해 셀·문단 텍스트 추출 → Upstage Solar LLM에 라벨 텍스트만 전송 → 빈 칸(필드) 목록 수신. (3) 프로필 키 임베딩과 코사인 유사도 매칭으로 칸 상태·추천값 결정. (4) 필드값 변경 시 브라우저에서 fillHwpx로 원본 HWPX에 값·이미지를 채워 새 Uint8Array 생성 → 브라우저에서 다운로드. 서버에는 문서 라벨 텍스트만 전달되며 프로필 값·이미지·채워진 파일은 서버로 전송되지 않는다.</p>
 
 <h3>6.2 주요 모듈</h3>
 <table>
@@ -489,6 +504,7 @@
 <h2>7. 데이터 흐름 (입력 → 처리 → 출력)</h2>
 
 <div class="arch" style="margin-bottom:12px;"><img src="data-flow-toss.svg" alt="데이터 흐름 다이어그램" style="width:100%; max-width:680px; display:block; margin:0 auto; border-radius:8px;"></div>
+<p class="caption" style="margin-top:8px; font-size:9pt; color:#6b7684;">데이터 흐름 4단계: ① 입력(업로드) — 사용자가 파일을 올리면 HWP는 서버에서 HWPX로 변환, HWPX는 클라이언트에서 직접 읽음. 파일 정보를 FileSidebar에 등록. ② 처리(파싱·추출·채우기) — 클라이언트에서 문서 구조를 파싱해 셀·문단 텍스트 추출 → Upstage Solar LLM에 라벨 텍스트만 전송 → 빈 칸 목록 수신 → 프로필 키 임베딩과 코사인 유사도로 라벨 매칭 및 칸 상태 결정. ③ 입력(값 적용) — 사용자가 칸을 클릭하면 오른쪽 필드패널에서 값 직접 입력, 추천값 선택, 또는 이미지 업로드. WorkspaceProvider의 fields 상태 갱신, 칸 상태가 auto→done으로 변경. ④ 출력(완성본·다운로드) — 필드값 변경 시 브라우저에서 fillHwpx로 원본 HWPX에 값·이미지를 채워 새 Uint8Array 생성 → @rhwp/core로 페이지 렌더링 → img 표시 → 내려받기 버튼 클릭 시 Blob 생성 후 다운로드. 서버에는 문서 라벨 텍스트만 전달되며 프로필 값·이미지·채워진 파일은 서버로 전송되지 않는다.</p>
 
 <div class="flow">
 <strong>① 입력 (업로드)</strong><br>
@@ -570,7 +586,7 @@ processFile() 호출 → readStructure(ArrayBuffer) → 셀·문단 텍스트 �
   <tr><th>상황</th><th>처리</th></tr>
   <tr><td>지원하지 않는 파일 형식</td><td>업로드 시 format 미식별 → FileSidebar에 등록되지 않거나 '지원하지 않는 형식' 안내</td></tr>
   <tr><td>손상된 문서</td><td>readStructure 실패 → '양식을 읽을 수 없었어요' 안내, 필드 추출 단계 진입 안 함</td></tr>
-  <tr><td>AI 추출 실패 (API 오류)</td><td>extract-fields API 502/500 → 'AI 처리 중 오류가 발생했어요' 안내. 필드 목록 없이 종료</td></tr>
+  <tr><td>AI 추출 실패 (API 오류)</td><td>extract-fields API 502/500 → 'AI 처리 중 오류가 발생했어요' 안내 + '다시 시도' 버튼. 재시도도 실패하면 규칙 기반(표 라벨) 기본 방식으로 필드 목록 추출 → 'AI 처리에 실패해 기본 방식으로 칸을 찾았어요' 안내. 필드 목록 없이 종료하지 않음</td></tr>
   <tr><td>칸 2,000개 초과</td><td>추출 전 단계에서 중단, '칸이 너무 많아요 (최대 2,000칸)' 안내</td></tr>
   <tr><td>이미지 업로드 실패</td><td>파일 선택 후 normalizeImage 실패 → '이미지 처리에 실패했어요' 안내, IndexedDB 저장 안 함</td></tr>
   <tr><td>셀 선택 모드에서 취소</td><td>모달 닫기 → 선택되지 않은 상태로 돌아감. 업로드한 이미지는 IndexedDB에 남아 있음</td></tr>
